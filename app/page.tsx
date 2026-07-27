@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { SITE_NAME } from '@/lib/constants';
 
 /**
@@ -45,6 +46,14 @@ export default function HomePage() {
             Building something extraordinary
           </span>
         </div>
+
+        {/* Vision Link */}
+        <Link 
+          href="/vision" 
+          className="mt-6 border border-border bg-surface/50 backdrop-blur-sm rounded-full px-6 py-2.5 text-sm font-medium text-text-secondary transition-all hover:bg-surface hover:text-text-primary hover:border-border-hover"
+        >
+          See what we&apos;re building &rarr;
+        </Link>
       </div>
 
       {/* Footer tagline */}
