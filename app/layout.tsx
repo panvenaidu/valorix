@@ -21,7 +21,6 @@ export const metadata: Metadata = {
     'VALORANT',
     'Valorix',
     'VALORANT companion',
-    'VALORANT store',
     'VALORANT match history',
     'VALORANT stats',
     'VALORANT tracker',

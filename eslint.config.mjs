@@ -10,7 +10,8 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
-  { ignores: ['.next/**', 'next-env.d.ts'] },
+  // Generated output — build artifacts, not authored source.
+  { ignores: ['.next/**', '.vercel/**', 'next-env.d.ts'] },
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
 ];
 

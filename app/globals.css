@@ -124,3 +124,144 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-text-secondary);
 }
+
+/* ── Liquid Glass ──────────────────────────────────────── */
+
+/*
+ * A glass surface built from stacked layers. The root owns everything
+ * static — the fill, the blur and the depth shadow. Each thing that changes
+ * on hover lives on its own layer so only `opacity` is ever transitioned;
+ * `backdrop-filter` and `box-shadow` are never animated.
+ *
+ * Layer order (bottom to top): fill · glow · edges · content.
+ */
+
+.liquid-glass {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  /* Radial hotspot at the top-left, as if light were catching the surface. */
+  background:
+    radial-gradient(140% 120% at 0% 0%, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0) 62%),
+    rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+/* Hover lift of the base fill: 0.04 → ~0.07. */
+.lg-fill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.03);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+
+/* Soft glow tracking the cursor inside the card. */
+.lg-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: radial-gradient(
+    220px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0) 72%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+/*
+ * 1px gradient hairline. Painted as a padding box masked down to its own
+ * border so the gradient survives the rounded corners.
+ */
+.lg-edge {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.03));
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* Brighter twin of the hairline, faded in on hover. */
+.lg-edge--bright {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.08));
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.lg-content {
+  position: relative;
+  z-index: 3;
+}
+
+.liquid-glass:hover .lg-fill,
+.liquid-glass:hover .lg-glow,
+.liquid-glass:hover .lg-edge--bright {
+  opacity: 1;
+}
+
+/* Lock glyph on a locked card: rgba(255,70,85,0.4) at rest, 0.6 on hover. */
+.liquid-glass:hover .lg-lock-icon {
+  opacity: 0.6;
+}
+
+/* ── Background Geometry ───────────────────────────────── */
+
+/*
+ * Autonomous rotation for the drifting background shapes. Transform only —
+ * duration is set per shape from the component.
+ */
+@keyframes geo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.geo-spin {
+  transform-origin: 50% 50%;
+  animation-name: geo-spin;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+/* ── Reduced Motion ────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* The glass keeps its static appearance; only the motion stops. */
+  .geo-spin {
+    animation: none !important;
+  }
+}

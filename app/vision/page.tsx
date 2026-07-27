@@ -1,20 +1,30 @@
-export const metadata = {
-  title: 'Vision - Valorix',
-  description: 'The complete vision of Valorix.',
+import type { Metadata } from 'next';
+import { VisionPreview } from '@/components/preview/VisionPreview';
+import { BackgroundGeometry } from '@/components/ui/BackgroundGeometry';
+
+export const metadata: Metadata = {
+  title: 'Product Preview',
+  description:
+    'A preview of the Valorix interface — player profile, match history, performance analytics, insights and progress tracking. Riot API production access is pending, so the data shown is placeholder.',
+  openGraph: {
+    title: 'Product Preview | Valorix',
+    description:
+      'A preview of the Valorix interface, ahead of Riot API production approval. The screens are real; the data is placeholder.',
+  },
 };
 
 export default function VisionPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-6 overflow-hidden">
-      {/* Ambient glow effect (matching homepage) */}
-      <div
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-        aria-hidden="true"
-      >
-        <div className="bg-brand/5 h-[500px] w-[500px] rounded-full blur-[120px]" />
-      </div>
+    <>
+      {/*
+       * Sits outside <main> on purpose: `overflow-x-clip` there would clip a
+       * fixed-position child. Out of flow, so it costs the layout nothing.
+       */}
+      <BackgroundGeometry />
 
-      {/* Blank canvas ready for future design */}
-    </main>
+      <main className="relative z-10 flex flex-1 flex-col overflow-x-clip">
+        <VisionPreview />
+      </main>
+    </>
   );
 }
