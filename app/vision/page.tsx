@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { ScrollScene } from '@/components/spline/ScrollScene';
 
 export const metadata = {
@@ -8,25 +7,18 @@ export const metadata = {
 
 export default function VisionPage() {
   return (
-    <main className="flex min-h-screen flex-col bg-background">
-      {/* Intro section */}
-      <div className="flex h-screen flex-col items-center justify-center p-6 text-center">
-        <div className="max-w-2xl space-y-6">
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl text-text-primary">
-            What We&apos;re Building
-          </h1>
-          <p className="text-text-secondary text-lg leading-relaxed">
-            Experience the future of Valorix interactions. Scroll down.
-          </p>
-          <div className="pt-8">
-            <Link 
-              href="/" 
-              className="inline-flex items-center gap-2 text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
-            >
-              &larr; Back to home
-            </Link>
-          </div>
-        </div>
+    <main className="relative flex min-h-[300vh] flex-col bg-[#08080A] selection:bg-brand/30">
+      {/* Subtle Crimson Ambient Lighting */}
+      <div 
+        className="pointer-events-none fixed left-1/2 top-1/2 z-0 h-[800px] w-[800px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[rgba(220,20,60,0.08)] blur-[150px]" 
+        aria-hidden="true" 
+      />
+
+      {/* Massive Background Typography */}
+      <div className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center opacity-5">
+        <h1 className="text-[18vw] font-black tracking-tighter text-white">
+          VALORIX
+        </h1>
       </div>
 
       {/* Reusable GSAP + Spline component */}

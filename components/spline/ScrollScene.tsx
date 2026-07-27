@@ -115,52 +115,40 @@ export function ScrollScene({ sceneUrl, targetObjectName }: ScrollSceneProps) {
 
   return (
     <div ref={containerRef} className="relative w-full">
-      {/* 
-        The Spline canvas sits fixed in the background of this container.
-        The wrapper sections provide the scrollable height.
-      */}
+      {/* Fixed Spline Canvas & WASD Overlay */}
       <div className="sticky top-0 h-screen w-full overflow-hidden">
+        
+        {/* The 3D Scene */}
         <Spline scene={sceneUrl} onLoad={onLoad} />
+
+        {/* Floating W A S D Keys UI Overlay */}
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+          {/* We position this slightly offset to look like it's floating near the 3D keyboard */}
+          <div className="flex translate-x-12 translate-y-32 flex-col items-center gap-2 opacity-80 mix-blend-screen">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-brand/30 bg-brand/10 text-lg font-bold text-brand shadow-[0_0_15px_rgba(220,20,60,0.2)] backdrop-blur-md transition-all">
+              W
+            </div>
+            <div className="flex gap-2">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-brand/30 bg-brand/10 text-lg font-bold text-brand shadow-[0_0_15px_rgba(220,20,60,0.2)] backdrop-blur-md transition-all">
+                A
+              </div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-brand/30 bg-brand/10 text-lg font-bold text-brand shadow-[0_0_15px_rgba(220,20,60,0.2)] backdrop-blur-md transition-all">
+                S
+              </div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-brand/30 bg-brand/10 text-lg font-bold text-brand shadow-[0_0_15px_rgba(220,20,60,0.2)] backdrop-blur-md transition-all">
+                D
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
 
-      {/* GSAP Scroll Triggers */}
+      {/* Invisible GSAP Scroll Triggers */}
       <div className="relative z-10">
-        <section
-          id="scroll-section-1"
-          className="flex min-h-screen items-center justify-end px-6 md:px-24"
-        >
-          {/* Content placeholder for section 1 */}
-          <div className="max-w-md rounded-2xl border border-white/5 bg-black/50 p-8 backdrop-blur-md">
-            <h2 className="text-3xl font-bold text-white">Precision Control</h2>
-            <p className="mt-4 text-gray-400">
-              The keyboard animation is driven entirely by scroll events.
-            </p>
-          </div>
-        </section>
-
-        <section
-          id="scroll-section-2"
-          className="flex min-h-screen items-center justify-start px-6 md:px-24"
-        >
-          {/* Content placeholder for section 2 */}
-          <div className="max-w-md rounded-2xl border border-white/5 bg-black/50 p-8 backdrop-blur-md">
-            <h2 className="text-3xl font-bold text-white">Interactive Elements</h2>
-            <p className="mt-4 text-gray-400">
-              Native Spline events like `keyDown` are emitted seamlessly during the
-              GSAP timeline.
-            </p>
-          </div>
-        </section>
-
-        <section
-          id="scroll-section-3"
-          className="flex min-h-screen items-center justify-center px-6 md:px-24"
-        >
-          {/* Content placeholder for section 3 */}
-          <div className="max-w-md text-center">
-            <h2 className="text-4xl font-bold text-white">Ready for the Future</h2>
-          </div>
-        </section>
+        <section id="scroll-section-1" className="h-screen w-full" />
+        <section id="scroll-section-2" className="h-screen w-full" />
+        <section id="scroll-section-3" className="h-[50vh] w-full" />
       </div>
     </div>
   );
