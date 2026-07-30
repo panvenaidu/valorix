@@ -1,5 +1,8 @@
+'use client';
+
 import Link from 'next/link';
 import { SITE_NAME } from '@/lib/constants';
+import { useEntranceAnimation } from '@/hooks/useEntranceAnimation';
 
 /**
  * Valorix — Landing Page
@@ -8,6 +11,12 @@ import { SITE_NAME } from '@/lib/constants';
  * This is NOT the final landing page — it's a visual proof-of-concept.
  */
 export default function HomePage() {
+  const titleRef = useEntranceAnimation<HTMLSpanElement>({
+    variant: 'fade',
+    duration: 1200,
+    delay: 150,
+  });
+
   return (
     <main className="flex flex-1 flex-col items-center justify-center px-6">
       {/* Ambient glow effect */}
@@ -22,7 +31,10 @@ export default function HomePage() {
       <div className="relative z-10 flex flex-col items-center gap-6 text-center">
         {/* Logo wordmark */}
         <h1 className="text-5xl font-extrabold tracking-tight sm:text-6xl md:text-7xl">
-          <span className="from-brand-light via-brand to-brand-dark bg-gradient-to-r bg-clip-text text-transparent">
+          <span
+            ref={titleRef}
+            className="from-brand-light via-brand to-brand-dark bg-gradient-to-r bg-clip-text text-transparent"
+          >
             {SITE_NAME}
           </span>
         </h1>
@@ -48,9 +60,9 @@ export default function HomePage() {
         </div>
 
         {/* Vision Link */}
-        <Link 
-          href="/vision" 
-          className="mt-6 border border-border bg-surface/50 backdrop-blur-sm rounded-full px-6 py-2.5 text-sm font-medium text-text-secondary transition-all hover:bg-surface hover:text-text-primary hover:border-border-hover"
+        <Link
+          href="/vision"
+          className="border-border bg-surface/50 text-text-secondary hover:bg-surface hover:text-text-primary hover:border-border-hover mt-6 rounded-full border px-6 py-2.5 text-sm font-medium backdrop-blur-sm transition-all"
         >
           See what we&apos;re building &rarr;
         </Link>

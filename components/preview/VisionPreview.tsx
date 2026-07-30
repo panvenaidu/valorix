@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import { FUTURE_FEATURES } from '@/lib/constants';
 import { AnalyticsMockup } from '@/components/preview/AnalyticsMockup';
@@ -10,12 +12,15 @@ import { FeatureSection } from '@/components/ui/FeatureSection';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { RevealOnScroll } from '@/components/ui/RevealOnScroll';
 import { Section } from '@/components/ui/Section';
+import { useEntranceAnimation } from '@/hooks/useEntranceAnimation';
 
-/**
- * The /vision product preview. Server-rendered end to end — only the scroll
- * reveal wrapper ships client JavaScript.
- */
 export function VisionPreview() {
+  const headingRef = useEntranceAnimation<HTMLHeadingElement>({
+    variant: 'scale',
+    duration: 1200,
+    delay: 200,
+  });
+
   return (
     <>
       {/* ── Hero ─────────────────────────────────────── */}
@@ -33,7 +38,10 @@ export function VisionPreview() {
             <p className="text-brand text-xs font-semibold tracking-[0.18em] uppercase">
               Product preview
             </p>
-            <h1 className="text-text-primary mt-4 text-3xl font-semibold tracking-tight text-balance sm:text-4xl md:text-5xl">
+            <h1
+              ref={headingRef}
+              className="text-text-primary mt-4 text-3xl font-semibold tracking-tight text-balance sm:text-4xl md:text-5xl"
+            >
               This is what Valorix looks like
             </h1>
           </RevealOnScroll>
@@ -146,7 +154,10 @@ export function VisionPreview() {
       </Section>
 
       {/* ── Status + CTA ─────────────────────────────── */}
-      <Section aria-labelledby="status-heading" className="flex flex-col items-center gap-8 text-center">
+      <Section
+        aria-labelledby="status-heading"
+        className="flex flex-col items-center gap-8 text-center"
+      >
         <div className="mx-auto max-w-xl">
           <RevealOnScroll>
             <h2 id="status-heading" className="text-text-secondary text-sm font-semibold">
