@@ -7,12 +7,6 @@ interface SegmentedBarProps {
   className?: string;
 }
 
-/**
- * Stacked proportion bar with a legend beneath — used for hit distribution.
- * `role="img"` on the wrapper flattens the legend out of the accessibility
- * tree so it isn't announced a second time; the computed `aria-label`
- * carries the same figures the legend shows.
- */
 export function SegmentedBar({ segments, className }: SegmentedBarProps) {
   const ariaLabel = `Hit distribution: ${segments
     .map((segment) => `${segment.label} ${segment.percent}%`)

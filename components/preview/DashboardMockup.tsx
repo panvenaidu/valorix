@@ -19,10 +19,6 @@ interface DashboardMockupProps {
   className?: string;
 }
 
-/**
- * The flagship screen: full application chrome with the dashboard inside.
- * Below lg the frame scrolls horizontally; a right-edge fade signals that.
- */
 export function DashboardMockup({ className }: DashboardMockupProps) {
   return (
     <div className={cn('relative', className)}>
@@ -48,7 +44,7 @@ function DashboardFrame() {
         <PreviewSidebar activeId="dashboard" />
 
         <div className="min-w-0 flex-1">
-          {/* Top bar */}
+
           <div className="border-border flex h-14 items-center justify-between gap-4 border-b px-6">
             <div>
               <p className="text-text-primary text-sm font-semibold">Dashboard</p>

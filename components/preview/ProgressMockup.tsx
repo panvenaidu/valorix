@@ -5,7 +5,6 @@ import { LineChart } from '@/components/ui/LineChart';
 import { cn } from '@/utils/cn';
 import { describeSeriesTrend } from '@/utils/chart';
 
-/** Progress panel: rank trajectory over the act plus milestone checkpoints. */
 export function ProgressMockup() {
   return (
     <BrowserFrame
@@ -41,7 +40,7 @@ export function ProgressMockup() {
               const isLast = index === PROGRESS_MILESTONES.length - 1;
               return (
                 <li key={milestone.id} className="relative flex gap-3 pb-4 last:pb-0">
-                  {/* Connector */}
+
                   {!isLast ? (
                     <span
                       className="bg-border absolute top-3 bottom-0 left-[4.5px] w-px"

@@ -4,19 +4,15 @@ import { cn } from '@/utils/cn';
 
 interface LineChartProps {
   points: SeriesPoint[];
-  /** Stroke/fill colour as a CSS value. */
+
   color?: string;
-  /** Draw a soft gradient fill under the line. */
+
   showArea?: boolean;
-  /** Mark the final point with a dot. */
+
   markLast?: boolean;
-  /** Unique id — required so multiple gradients on one page do not collide. */
+
   gradientId: string;
-  /**
-   * What the chart shows, for screen readers — e.g. "Combat score trend
-   * across the last 10 matches, rising from 198 to 301." Required, since a
-   * generic fallback can't know the unit or the story the numbers tell.
-   */
+
   ariaLabel: string;
   className?: string;
 }
@@ -26,10 +22,6 @@ const HEIGHT = 132;
 const PADDING = 12;
 const AXIS_ROOM = 18;
 
-/**
- * Line/area chart drawn by hand. Horizontal grid lines, a smooth path, and
- * sparse x labels — restrained enough to read as real product UI.
- */
 export function LineChart({
   points,
   color = 'var(--color-brand)',
@@ -53,7 +45,6 @@ export function LineChart({
   const areaPath = buildAreaPath(scaled, baselineY);
   const lastPoint = scaled[scaled.length - 1];
 
-  // Label the first, middle and last ticks only — a full axis is too noisy here.
   const labelIndexes = new Set([0, Math.floor((points.length - 1) / 2), points.length - 1]);
 
   return (
@@ -72,7 +63,6 @@ export function LineChart({
         </linearGradient>
       </defs>
 
-      {/* Horizontal grid */}
       {[0, 0.5, 1].map((fraction) => {
         const y = PADDING + (baselineY - PADDING) * fraction;
         return (
@@ -99,7 +89,6 @@ export function LineChart({
         </>
       ) : null}
 
-      {/* Sparse x-axis labels */}
       {points.map((point, index) => {
         const scaledPoint = scaled[index];
         if (!scaledPoint || !labelIndexes.has(index)) return null;

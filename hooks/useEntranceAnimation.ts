@@ -11,11 +11,6 @@ interface EntranceAnimationOptions {
   delay?: number;
 }
 
-/**
- * Runs a one-shot anime.js entrance animation on mount. The target element
- * is set to its hidden starting state inline (before anime runs) so there is
- * no flash of the final state before the animation kicks in.
- */
 export function useEntranceAnimation<T extends HTMLElement>(options: EntranceAnimationOptions) {
   const ref = useRef<T>(null);
 

@@ -3,7 +3,7 @@ import { cn } from '@/utils/cn';
 
 interface SparklineProps {
   values: number[];
-  /** Stroke colour as a CSS value; defaults to the muted text token. */
+
   color?: string;
   className?: string;
 }
@@ -11,7 +11,6 @@ interface SparklineProps {
 const WIDTH = 72;
 const HEIGHT = 22;
 
-/** Minimal trend line for stat cards. No axes, no labels. */
 export function Sparkline({ values, color = 'var(--color-text-tertiary)', className }: SparklineProps) {
   const points = scalePoints(values, { width: WIDTH, height: HEIGHT, padding: 3 });
   const path = buildSmoothPath(points);

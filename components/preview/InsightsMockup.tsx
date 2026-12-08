@@ -15,7 +15,6 @@ const KIND_STYLE: Record<InsightItem['kind'], string> = {
   pattern: 'border-border-hover text-text-tertiary',
 };
 
-/** Insights panel: plain-language observations, each with its sample size. */
 export function InsightsMockup() {
   return (
     <BrowserFrame

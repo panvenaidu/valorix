@@ -4,9 +4,9 @@ import { cn } from '@/utils/cn';
 
 interface StatCardProps {
   stat: HeadlineStat;
-  /** Highlights the headline metric in brand red. Use for one card per group. */
+
   emphasis?: boolean;
-  /** Comparison window shown beside the delta. */
+
   comparison?: string;
   className?: string;
 }
@@ -20,7 +20,7 @@ const TREND_COLOR: Record<HeadlineStat['trend'], string> = {
 export function StatCard({ stat, emphasis = false, comparison = 'vs last 20', className }: StatCardProps) {
   return (
     <div className={cn('border-border bg-surface rounded-lg border p-4', className)}>
-      {/* Label owns a full row so it never wraps against the sparkline. */}
+
       <p className="text-text-tertiary truncate text-[10px] font-medium tracking-[0.08em] whitespace-nowrap uppercase">
         {stat.label}
       </p>

@@ -3,7 +3,6 @@ import { AgentTile } from '@/components/ui/AgentTile';
 import { BrowserFrame } from '@/components/ui/BrowserFrame';
 import { StatCard } from '@/components/ui/StatCard';
 
-/** Player profile panel: identity, rank progress, headline numbers, agent pool. */
 export function ProfileMockup() {
   return (
     <BrowserFrame
@@ -12,7 +11,7 @@ export function ProfileMockup() {
       label="Preview of the Valorix player profile: a placeholder player handle with rank, level and rank-rating progress, four headline stats, and an agent pool table listing agents with matches played, win rate and K/D. All figures shown are placeholder data."
     >
       <div className="space-y-4 p-4">
-        {/* Identity */}
+
         <div className="flex items-center gap-3">
           <span
             className="from-brand/25 to-brand/5 text-brand grid size-12 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-sm font-bold"
@@ -34,7 +33,6 @@ export function ProfileMockup() {
           </span>
         </div>
 
-        {/* Rank progress */}
         <div className="border-border bg-surface rounded-lg border p-4">
           <div className="mb-2 flex items-baseline justify-between">
             <span className="text-text-secondary text-xs font-medium">Rank rating</span>
@@ -49,14 +47,12 @@ export function ProfileMockup() {
           <p className="text-text-tertiary mt-2 text-[11px]">Peak this act · {PREVIEW_PLAYER.peakRank}</p>
         </div>
 
-        {/* Headline numbers */}
         <div className="grid grid-cols-2 gap-3">
           {PROFILE_STATS.map((stat, index) => (
             <StatCard key={stat.id} stat={stat} emphasis={index === 2} comparison="vs last act" />
           ))}
         </div>
 
-        {/* Agent pool */}
         <div className="border-border bg-surface overflow-hidden rounded-lg border">
           <div className="border-border text-text-tertiary grid grid-cols-[1fr_auto_auto_auto] items-center gap-3 border-b px-4 py-2 text-[10px] tracking-wide uppercase">
             <span>Agent</span>

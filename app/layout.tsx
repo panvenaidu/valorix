@@ -3,14 +3,12 @@ import { Inter } from 'next/font/google';
 import { SITE_NAME, SITE_DESCRIPTION, SITE_URL } from '@/lib/constants';
 import './globals.css';
 
-// ── Font Configuration ────────────────────────────────
 const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-inter',
 });
 
-// ── Metadata ──────────────────────────────────────────
 export const metadata: Metadata = {
   title: {
     default: `${SITE_NAME} — Your Premium VALORANT Companion`,

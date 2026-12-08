@@ -1,9 +1,3 @@
-/**
- * Small helpers for the hand-built SVG charts on the product preview.
- * No charting library — just enough maths to place points and draw a
- * smooth path through them.
- */
-
 export interface ChartPoint {
   x: number;
   y: number;
@@ -12,23 +6,19 @@ export interface ChartPoint {
 interface ScaleOptions {
   width: number;
   height: number;
-  /** Inset from each edge so strokes and dots are not clipped. */
+
   padding: number;
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
-/**
- * Map raw values onto SVG coordinates, with y inverted so larger values
- * sit higher. Returns an empty array for empty input.
- */
 export function scalePoints(values: number[], options: ScaleOptions): ChartPoint[] {
   if (values.length === 0) return [];
 
   const { width, height, padding } = options;
   const min = Math.min(...values);
   const max = Math.max(...values);
-  // Guard against a flat series producing a divide-by-zero.
+
   const span = max - min || 1;
 
   const innerWidth = width - padding * 2;
@@ -41,10 +31,6 @@ export function scalePoints(values: number[], options: ScaleOptions): ChartPoint
   }));
 }
 
-/**
- * Catmull-Rom style smoothing expressed as cubic beziers. Keeps the curve
- * passing through every point while avoiding the wobble of a naive spline.
- */
 export function buildSmoothPath(points: ChartPoint[], tension = 0.8): string {
   const first = points[0];
   if (!first) return '';

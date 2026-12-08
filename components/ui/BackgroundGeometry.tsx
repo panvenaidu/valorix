@@ -3,11 +3,6 @@
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion';
 import { memo, useEffect, useState } from 'react';
 
-/*
- * Polygon outlines, all drawn in a shared 0–100 viewBox so a single `size`
- * scales them. Strokes are non-scaling, so every shape keeps a hairline edge
- * whatever size it is drawn at.
- */
 const POLYGON = {
   triangle: '50,4 96,88 4,88',
   hexagon: '50,3 91,26 91,74 50,97 9,74 9,26',
@@ -20,24 +15,19 @@ const POLYGON = {
 interface GeoShape {
   id: string;
   points: string;
-  /** Position within the fixed viewport layer. Values outside 0–100% clip at the edges. */
+
   left: string;
   top: string;
-  /** Rendered edge length in px. */
+
   size: number;
-  /** Parallax multiplier applied to scrollY — larger reads as nearer. */
+
   depth: number;
-  /** Seconds for one full rotation. */
+
   spin: number;
   reverse?: boolean;
   stroke: string;
 }
 
-/*
- * Eight shapes at four depths. Slower shapes sit high in the viewport and
- * barely move; faster ones start low or below the fold and drift up through
- * the page as it scrolls.
- */
 const DESKTOP_SHAPES: GeoShape[] = [
   { id: 'g-1', points: POLYGON.hexagon, left: '-7%', top: '54%', size: 460, depth: 0.1, spin: 76, stroke: 'rgba(255,70,85,0.11)' },
   { id: 'g-2', points: POLYGON.triangle, left: '68%', top: '70%', size: 520, depth: 0.16, spin: 62, reverse: true, stroke: 'rgba(255,70,85,0.1)' },
@@ -49,10 +39,6 @@ const DESKTOP_SHAPES: GeoShape[] = [
   { id: 'g-8', points: POLYGON.triangle, left: '4%', top: '84%', size: 220, depth: 0.18, spin: 56, stroke: 'rgba(255,70,85,0.09)' },
 ];
 
-/*
- * Below 768px: three shapes, all slow. Fewer composited layers and shorter
- * transforms keep the scroll cheap on a phone.
- */
 const MOBILE_SHAPES: GeoShape[] = [
   { id: 'g-1', points: POLYGON.hexagon, left: '-18%', top: '58%', size: 300, depth: 0.06, spin: 76, stroke: 'rgba(255,70,85,0.06)' },
   { id: 'g-4', points: POLYGON.pentagon, left: '68%', top: '12%', size: 340, depth: 0.04, spin: 84, reverse: true, stroke: 'rgba(255,70,85,0.05)' },
@@ -61,19 +47,10 @@ const MOBILE_SHAPES: GeoShape[] = [
 
 const DESKTOP_QUERY = '(min-width: 768px)';
 
-/**
- * Fixed field of thin-stroked polygons behind the page. Each shape drifts at
- * its own rate as the page scrolls and rotates on its own slow cycle.
- * Decorative only — never hit-tested, never announced.
- */
 export const BackgroundGeometry = memo(function BackgroundGeometry() {
   const { scrollY } = useScroll();
   const reduceMotion = useReducedMotion();
 
-  /*
-   * Starts on the mobile set so the server and the first client render agree,
-   * then widens once the media query can actually be read.
-   */
   const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
@@ -103,7 +80,7 @@ export const BackgroundGeometry = memo(function BackgroundGeometry() {
 
 interface GeometryShapeProps {
   shape: GeoShape;
-  /** Owned by the parent — `useScroll` is called once for the whole layer. */
+
   scrollY: MotionValue<number>;
   reduceMotion: boolean;
 }

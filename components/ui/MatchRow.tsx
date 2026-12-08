@@ -7,7 +7,6 @@ interface MatchRowProps {
   className?: string;
 }
 
-/** One row of the match list. Wins carry the brand accent; losses stay neutral. */
 export function MatchRow({ match, className }: MatchRowProps) {
   const isWin = match.result === 'win';
 
@@ -18,7 +17,7 @@ export function MatchRow({ match, className }: MatchRowProps) {
         className,
       )}
     >
-      {/* Result edge — always on, colored by outcome. */}
+
       <span
         className={cn(
           'absolute top-2 bottom-2 left-0 w-[3px] rounded-full',
@@ -27,7 +26,6 @@ export function MatchRow({ match, className }: MatchRowProps) {
         aria-hidden="true"
       />
 
-      {/* Hover accent — grows in from the left, independent of the result edge above. */}
       <span
         className="bg-brand pointer-events-none absolute top-2 bottom-2 left-0 w-[2px] origin-left scale-x-0 rounded-full opacity-0 transition-[transform,opacity] duration-150 ease-out group-hover:scale-x-100 group-hover:opacity-100"
         aria-hidden="true"

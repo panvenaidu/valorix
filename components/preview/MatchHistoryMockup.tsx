@@ -5,7 +5,6 @@ import { cn } from '@/utils/cn';
 
 const FILTERS = ['All', 'Competitive', 'Unrated'] as const;
 
-/** Match history panel: filter tabs over a list of match rows. */
 export function MatchHistoryMockup() {
   return (
     <BrowserFrame
@@ -13,7 +12,7 @@ export function MatchHistoryMockup() {
       title="Matches"
       label="Preview of the Valorix match history: filter tabs for all, competitive and unrated, over a list of matches. Each row shows a win or loss, the map and agent played, the round score, and the kills, deaths and assists. All results are placeholder data."
     >
-      {/* Filters */}
+
       <div className="border-border flex items-center justify-between gap-3 border-b px-4 py-3">
         <div className="flex gap-1">
           {FILTERS.map((filter, index) => (

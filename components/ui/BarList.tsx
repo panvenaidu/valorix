@@ -3,17 +3,11 @@ import { cn } from '@/utils/cn';
 
 interface BarListProps {
   items: MapPerformance[];
-  /** Rows at or above this value get the brand accent. */
+
   highlightAbove?: number;
   className?: string;
 }
 
-/**
- * Horizontal bars for per-map win rate. Track + fill, no chart library.
- * `role="img"` flattens the rows out of the accessibility tree so they
- * aren't announced a second time; the computed `aria-label` carries the
- * same figures each row shows.
- */
 export function BarList({ items, highlightAbove = 60, className }: BarListProps) {
   const ariaLabel = `Win rate by map: ${items
     .map((item) => `${item.map} ${item.winRate}%`)

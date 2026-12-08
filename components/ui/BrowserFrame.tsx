@@ -7,14 +7,11 @@ import { cn } from '@/utils/cn';
 
 interface BrowserFrameProps {
   children: ReactNode;
-  /**
-   * Description of the screen for assistive technology. The frame is exposed
-   * as a single image so the placeholder data inside is not read out row by row.
-   */
+
   label: string;
-  /** 'browser' adds window chrome and an address bar; 'panel' is a titled card. */
+
   chrome?: 'browser' | 'panel';
-  /** Address-bar text, or the panel's title. */
+
   title?: string;
   className?: string;
   bodyClassName?: string;
@@ -24,16 +21,8 @@ const MAX_ROTATE_X = 3;
 const MAX_ROTATE_Y = 4;
 const TILT_SPRING = { stiffness: 150, damping: 15 };
 
-/** Tilt is a pointer affordance — touch devices get none of it. */
 const POINTER_QUERY = '(hover: hover) and (pointer: fine)';
 
-/**
- * Window chrome around a product mockup. Used for both the flagship dashboard
- * (browser chrome) and the smaller feature panels (panel chrome).
- *
- * Reveals with a small scale-up as it enters view, then tilts subtly toward
- * the cursor while the pointer is inside it.
- */
 export function BrowserFrame({
   children,
   label,
@@ -54,13 +43,11 @@ export function BrowserFrame({
     return () => query.removeEventListener('change', sync);
   }, []);
 
-  // Normalised cursor position within the frame, -0.5 → 0.5 on each axis.
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
   const springX = useSpring(pointerX, TILT_SPRING);
   const springY = useSpring(pointerY, TILT_SPRING);
 
-  // Pointer above centre tips the frame back, so the sign is inverted on X.
   const rotateX = useTransform(springY, [-0.5, 0.5], [MAX_ROTATE_X, -MAX_ROTATE_X]);
   const rotateY = useTransform(springX, [-0.5, 0.5], [-MAX_ROTATE_Y, MAX_ROTATE_Y]);
 

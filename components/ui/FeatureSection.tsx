@@ -9,18 +9,13 @@ interface FeatureSectionProps {
   title: string;
   description: string;
   mockup: ReactNode;
-  /** Places the mockup on the right at lg and above. Sections alternate. */
+
   reversed?: boolean;
   className?: string;
 }
 
-/** Horizontal travel (px) for the mockup's entrance. */
 const MOCKUP_TRAVEL = 40;
 
-/**
- * One feature: a mockup on one side, copy on the other, alternating down the
- * page. Stacks to a single column below lg with the mockup always first.
- */
 export function FeatureSection({
   id,
   eyebrow,
@@ -35,7 +30,7 @@ export function FeatureSection({
   return (
     <Section aria-labelledby={headingId} className={cn('max-w-6xl', className)}>
       <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
-        {/* The mockup enters from whichever side it sits on. */}
+
         <RevealOnScroll
           x={reversed ? MOCKUP_TRAVEL : -MOCKUP_TRAVEL}
           y={0}

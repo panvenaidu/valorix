@@ -16,10 +16,7 @@ export const metadata: Metadata = {
 export default function VisionPage() {
   return (
     <>
-      {/*
-       * Sits outside <main> on purpose: `overflow-x-clip` there would clip a
-       * fixed-position child. Out of flow, so it costs the layout nothing.
-       */}
+
       <BackgroundGeometry />
 
       <main className="relative z-10 flex flex-1 flex-col overflow-x-clip">

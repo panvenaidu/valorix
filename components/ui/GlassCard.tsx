@@ -7,22 +7,13 @@ import { cn } from '@/utils/cn';
 interface GlassCardProps {
   title: string;
   description: string;
-  /** 'primary' cards are in-focus; 'muted' cards sit dimmer, for exploratory work. */
+
   tier?: 'primary' | 'muted';
-  /**
-   * Marks a feature as not yet available: full-opacity glass (regardless of
-   * `tier`) with a "Coming Soon" badge and a lock glyph, rather than a
-   * dimmed card. Signals "not yet" without looking unfinished.
-   */
+
   locked?: boolean;
   className?: string;
 }
 
-/**
- * Liquid glass surface. The layered look lives in `.liquid-glass` and its
- * `.lg-*` layers in globals.css; this component adds the cursor tracking and
- * the hover lift.
- */
 export function GlassCard({
   title,
   description,
@@ -34,10 +25,6 @@ export function GlassCard({
   const reduceMotion = useReducedMotion();
   const isPrimary = locked || tier === 'primary';
 
-  /*
-   * Written straight onto the element rather than through state — a mousemove
-   * should move the glow, not re-render the card.
-   */
   const handleMouseMove = useCallback((event: MouseEvent<HTMLDivElement>) => {
     const element = ref.current;
     if (!element) return;

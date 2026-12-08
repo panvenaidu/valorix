@@ -23,9 +23,9 @@ export function VisionPreview() {
 
   return (
     <>
-      {/* ── Hero ─────────────────────────────────────── */}
+
       <Section className="max-w-6xl">
-        {/* Ambient brand glow, matching the landing page */}
+
         <div
           className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2"
           aria-hidden="true"
@@ -61,7 +61,6 @@ export function VisionPreview() {
         </RevealOnScroll>
       </Section>
 
-      {/* ── What it does ─────────────────────────────── */}
       <Section aria-labelledby="what-heading">
         <div className="mx-auto max-w-3xl">
           <RevealOnScroll>
@@ -84,7 +83,6 @@ export function VisionPreview() {
         </div>
       </Section>
 
-      {/* ── Features ─────────────────────────────────── */}
       <FeatureSection
         id="profile"
         eyebrow="Player profile"
@@ -127,7 +125,6 @@ export function VisionPreview() {
         mockup={<ProgressMockup />}
       />
 
-      {/* ── Coming later ─────────────────────────────── */}
       <Section aria-labelledby="later-heading" className="max-w-6xl">
         <div className="mb-8">
           <RevealOnScroll>
@@ -143,7 +140,6 @@ export function VisionPreview() {
           </RevealOnScroll>
         </div>
 
-        {/* CARD_GAP (32px). Staggered so the cards arrive one after another, not as a block. */}
         <div className="grid gap-8 sm:grid-cols-2">
           {FUTURE_FEATURES.map((feature, index) => (
             <RevealOnScroll key={feature.title} delay={index * 0.08}>
@@ -153,7 +149,6 @@ export function VisionPreview() {
         </div>
       </Section>
 
-      {/* ── Status + CTA ─────────────────────────────── */}
       <Section
         aria-labelledby="status-heading"
         className="flex flex-col items-center gap-8 text-center"

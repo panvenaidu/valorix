@@ -9,10 +9,6 @@ interface AgentTileProps {
   className?: string;
 }
 
-/**
- * Rounded square holding an agent's initials. Stands in for a portrait —
- * no character artwork is used anywhere in the preview.
- */
 export function AgentTile({ initials, accent, size = 'md', className }: AgentTileProps) {
   return (
     <span

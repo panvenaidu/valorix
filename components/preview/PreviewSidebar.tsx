@@ -3,15 +3,14 @@ import { NavGlyph } from '@/components/ui/NavGlyph';
 import { cn } from '@/utils/cn';
 
 interface PreviewSidebarProps {
-  /** Nav item rendered in the active state. */
+
   activeId: string;
 }
 
-/** Sidebar chrome for the full-application mockup. */
 export function PreviewSidebar({ activeId }: PreviewSidebarProps) {
   return (
     <div className="border-border bg-bg-secondary/60 flex w-44 shrink-0 flex-col border-r">
-      {/* Wordmark — Valorix's own mark, drawn here as simple geometry. */}
+
       <div className="flex h-14 items-center gap-2 px-4">
         <span
           className="from-brand-light to-brand-dark grid size-6 place-items-center rounded-md bg-gradient-to-br text-[11px] font-bold text-white"

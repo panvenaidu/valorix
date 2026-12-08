@@ -6,7 +6,6 @@ import { LineChart } from '@/components/ui/LineChart';
 import { SegmentedBar } from '@/components/ui/SegmentedBar';
 import { describeSeriesTrend } from '@/utils/chart';
 
-/** Analytics panel: trend line, hit distribution, per-map win rate. */
 export function AnalyticsMockup() {
   return (
     <BrowserFrame

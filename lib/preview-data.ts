@@ -1,29 +1,10 @@
-/**
- * Valorix — Product Preview Data
- *
- * Placeholder data used to render the /vision product mockups.
- *
- * Map and agent names are the real VALORANT ones, so the screens read as the
- * product they are previewing. Everything else — player handle, ranks, scores,
- * K/D/A, win rates and observations — is invented. No Riot Games artwork,
- * portraits or other assets are referenced anywhere in this file.
- */
-
-// ── Shared ────────────────────────────────────────────
-
-/**
- * Restrained accent set used for agent tiles and chart series.
- * Deliberately small and low-saturation so the brand red stays dominant.
- */
 export type Accent = 'brand' | 'amber' | 'emerald' | 'slate';
 
 export interface SeriesPoint {
-  /** Short axis label, e.g. a match index or a week. */
+
   label: string;
   value: number;
 }
-
-// ── Player ────────────────────────────────────────────
 
 export interface PreviewPlayer {
   handle: string;
@@ -35,7 +16,6 @@ export interface PreviewPlayer {
   level: number;
 }
 
-/** Invented player. */
 export const PREVIEW_PLAYER: PreviewPlayer = {
   handle: 'kestrel',
   tagline: 'NA1',
@@ -46,16 +26,14 @@ export const PREVIEW_PLAYER: PreviewPlayer = {
   level: 187,
 };
 
-// ── Headline stats ────────────────────────────────────
-
 export interface HeadlineStat {
   id: string;
   label: string;
   value: string;
-  /** Change vs. the previous window, pre-formatted. */
+
   delta: string;
   trend: 'up' | 'down' | 'flat';
-  /** Optional sparkline series rendered inside the stat card. */
+
   series?: number[];
 }
 
@@ -101,8 +79,6 @@ export const PROFILE_STATS: HeadlineStat[] = [
   { id: 'clutch', label: 'Clutch rate', value: '31%', delta: '+2.8', trend: 'up' },
 ];
 
-// ── Agent pool ────────────────────────────────────────
-
 export interface AgentPoolEntry {
   name: string;
   initials: string;
@@ -113,15 +89,12 @@ export interface AgentPoolEntry {
   accent: Accent;
 }
 
-/** Real agent names with their real roles; the figures beside them are invented. */
 export const AGENT_POOL: AgentPoolEntry[] = [
   { name: 'Jett', initials: 'JT', role: 'Duelist', matches: 138, winRate: 61, kd: 1.42, accent: 'brand' },
   { name: 'Sova', initials: 'SV', role: 'Initiator', matches: 96, winRate: 57, kd: 1.28, accent: 'amber' },
   { name: 'Killjoy', initials: 'KJ', role: 'Sentinel', matches: 74, winRate: 54, kd: 1.19, accent: 'emerald' },
   { name: 'Omen', initials: 'OM', role: 'Controller', matches: 52, winRate: 49, kd: 1.06, accent: 'slate' },
 ];
-
-// ── Match history ─────────────────────────────────────
 
 export interface MatchRecord {
   id: string;
@@ -139,7 +112,6 @@ export interface MatchRecord {
   playedAgo: string;
 }
 
-/** Real maps and agents; every result and figure is invented. */
 export const MATCH_HISTORY: MatchRecord[] = [
   {
     id: 'm-1',
@@ -233,9 +205,6 @@ export const MATCH_HISTORY: MatchRecord[] = [
   },
 ];
 
-// ── Analytics ─────────────────────────────────────────
-
-/** Average combat score across the last ten matches. */
 export const COMBAT_SCORE_TREND: SeriesPoint[] = [
   { label: '1', value: 198 },
   { label: '2', value: 214 },
@@ -267,7 +236,6 @@ export interface MapPerformance {
   matches: number;
 }
 
-/** Real maps; the win rates and sample sizes are invented. */
 export const MAP_PERFORMANCE: MapPerformance[] = [
   { map: 'Ascent', winRate: 71, matches: 48 },
   { map: 'Haven', winRate: 62, matches: 39 },
@@ -276,14 +244,12 @@ export const MAP_PERFORMANCE: MapPerformance[] = [
   { map: 'Sunset', winRate: 38, matches: 26 },
 ];
 
-// ── Insights ──────────────────────────────────────────
-
 export interface InsightItem {
   id: string;
   kind: 'strength' | 'watch' | 'pattern';
   title: string;
   body: string;
-  /** Sample size the observation is drawn from. */
+
   basis: string;
 }
 
@@ -311,9 +277,6 @@ export const INSIGHTS: InsightItem[] = [
   },
 ];
 
-// ── Progress tracking ─────────────────────────────────
-
-/** Rank rating across the current act. */
 export const RANK_TRAJECTORY: SeriesPoint[] = [
   { label: 'Wk 1', value: 12 },
   { label: 'Wk 2', value: 28 },
@@ -339,12 +302,10 @@ export const PROGRESS_MILESTONES: ProgressMilestone[] = [
   { id: 'p-4', label: 'Diamond III', detail: '36 RR away', reached: false },
 ];
 
-// ── App navigation (mockup chrome) ────────────────────
-
 export interface PreviewNavItem {
   id: string;
   label: string;
-  /** Key into the hand-drawn glyph set. */
+
   glyph: 'dashboard' | 'profile' | 'matches' | 'analytics' | 'insights' | 'progress' | 'settings';
 }
 

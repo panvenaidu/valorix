@@ -3,16 +3,12 @@ import { cn } from '@/utils/cn';
 
 interface ChartCardProps {
   title: string;
-  /** Small right-aligned value or range, e.g. "Last 10 matches". */
+
   meta?: string;
   children: ReactNode;
   className?: string;
 }
 
-/**
- * Titled sub-panel used inside the mockups. Plain divs rather than headings —
- * mockup internals stay out of the page's heading outline.
- */
 export function ChartCard({ title, meta, children, className }: ChartCardProps) {
   return (
     <div className={cn('border-border bg-surface rounded-lg border p-4', className)}>
