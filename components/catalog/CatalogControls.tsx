@@ -1,0 +1,89 @@
+import type { CatalogOption } from '@/lib/valorant-catalog';
+
+export interface CatalogControl {
+  name: string;
+  label: string;
+  options?: CatalogOption[];
+  type: 'select' | 'text';
+  value: string;
+}
+
+export function CatalogControls({
+  controls,
+  action,
+  hidden = {},
+  resetHref = action,
+}: {
+  controls: CatalogControl[];
+  action: string;
+  hidden?: Record<string, string>;
+  resetHref?: string;
+}) {
+  return (
+    <form
+      action={action}
+      method="get"
+      className="liquid-glass mb-6 grid gap-3 rounded-2xl p-4 sm:grid-cols-2 lg:grid-cols-[minmax(220px,1fr)_repeat(3,minmax(150px,200px))_auto]"
+    >
+      <label className="text-text-tertiary flex flex-col gap-1 text-xs font-medium">
+        Search this catalog
+        <input
+          name="q"
+          type="search"
+          defaultValue={controls.find((item) => item.name === 'q')?.value ?? ''}
+          placeholder="Name or ID"
+          className="border-border bg-bg-primary/60 text-text-primary placeholder:text-text-tertiary focus:border-border-brand h-10 rounded-lg border px-3 text-sm outline-none"
+        />
+      </label>
+      {controls
+        .filter((item) => item.name !== 'q')
+        .map((control) => (
+          <label
+            key={control.name}
+            className="text-text-tertiary flex flex-col gap-1 text-xs font-medium"
+          >
+            {control.label}
+            {control.type === 'text' ? (
+              <input
+                name={control.name}
+                defaultValue={control.value}
+                placeholder={control.label}
+                className="border-border bg-bg-primary/60 text-text-primary focus:border-border-brand h-10 rounded-lg border px-3 text-sm outline-none"
+              />
+            ) : (
+              <select
+                name={control.name}
+                defaultValue={control.value}
+                className="border-border bg-bg-primary/60 text-text-primary focus:border-border-brand h-10 rounded-lg border px-3 text-sm outline-none"
+              >
+                {control.name !== 'language' ? <option value="">All</option> : null}
+                {control.options?.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            )}
+          </label>
+        ))}
+      <div className="flex items-end gap-2">
+        <button
+          className="bg-brand hover:bg-brand-dark h-10 rounded-lg px-4 text-sm font-semibold text-white transition-colors"
+          type="submit"
+        >
+          Apply
+        </button>
+        <a
+          href={resetHref}
+          className="border-border bg-surface hover:bg-surface-hover text-text-secondary inline-flex h-10 items-center rounded-lg border px-3 text-sm"
+        >
+          Reset
+        </a>
+      </div>
+      <input type="hidden" name="page" value="1" />
+      {Object.entries(hidden).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
+    </form>
+  );
+}

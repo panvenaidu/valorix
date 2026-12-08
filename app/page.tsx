@@ -13,7 +13,6 @@ export default function HomePage() {
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center px-6">
-
       <div
         className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
         aria-hidden="true"
@@ -22,7 +21,6 @@ export default function HomePage() {
       </div>
 
       <div className="relative z-10 flex flex-col items-center gap-6 text-center">
-
         <h1 className="text-5xl font-extrabold tracking-tight sm:text-6xl md:text-7xl">
           <span
             ref={titleRef}
@@ -54,6 +52,12 @@ export default function HomePage() {
           className="border-border bg-surface/50 text-text-secondary hover:bg-surface hover:text-text-primary hover:border-border-hover mt-6 rounded-full border px-6 py-2.5 text-sm font-medium backdrop-blur-sm transition-all"
         >
           See what we&apos;re building &rarr;
+        </Link>
+        <Link
+          href="/catalog"
+          className="border-border bg-surface/50 text-text-secondary hover:bg-surface hover:text-text-primary hover:border-border-hover rounded-full border px-6 py-2.5 text-sm font-medium backdrop-blur-sm transition-all"
+        >
+          Browse the VALORANT catalog &rarr;
         </Link>
       </div>
 

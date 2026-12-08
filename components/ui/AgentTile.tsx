@@ -1,15 +1,20 @@
+'use client';
+
 import type { Accent } from '@/lib/preview-data';
 import { ACCENT_COLOR, accentSurface } from '@/lib/accents';
 import { cn } from '@/utils/cn';
+import { useState } from 'react';
 
 interface AgentTileProps {
   initials: string;
   accent: Accent;
   size?: 'sm' | 'md';
   className?: string;
+  image?: string;
 }
 
-export function AgentTile({ initials, accent, size = 'md', className }: AgentTileProps) {
+export function AgentTile({ initials, accent, size = 'md', className, image }: AgentTileProps) {
+  const [imageFailed, setImageFailed] = useState(false);
   return (
     <span
       className={cn(
@@ -20,7 +25,14 @@ export function AgentTile({ initials, accent, size = 'md', className }: AgentTil
       style={{ backgroundColor: accentSurface(accent), color: ACCENT_COLOR[accent] }}
       aria-hidden="true"
     >
-      {initials}
+      {image && !imageFailed ? (
+        <img
+          src={image}
+          alt=""
+          className="size-full rounded-[inherit] object-cover"
+          onError={() => setImageFailed(true)}
+        />
+      ) : initials}
     </span>
   );
 }

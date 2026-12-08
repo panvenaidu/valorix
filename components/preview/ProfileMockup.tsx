@@ -2,8 +2,9 @@ import { AGENT_POOL, PREVIEW_PLAYER, PROFILE_STATS } from '@/lib/preview-data';
 import { AgentTile } from '@/components/ui/AgentTile';
 import { BrowserFrame } from '@/components/ui/BrowserFrame';
 import { StatCard } from '@/components/ui/StatCard';
+import type { AgentMetadata } from '@/components/preview/VisionPreview';
 
-export function ProfileMockup() {
+export function ProfileMockup({ agentMetadata = {} }: { agentMetadata?: Record<string, AgentMetadata> }) {
   return (
     <BrowserFrame
       chrome="panel"
@@ -61,16 +62,18 @@ export function ProfileMockup() {
             <span className="w-8 text-right">K/D</span>
           </div>
           <div className="divide-border divide-y">
-            {AGENT_POOL.map((agent) => (
+            {AGENT_POOL.map((agent) => {
+              const metadata = agentMetadata[agent.name.toLowerCase()];
+              return (
               <div
                 key={agent.name}
                 className="hover:bg-surface-hover grid grid-cols-[1fr_auto_auto_auto] items-center gap-3 px-4 py-2.5 transition-colors"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <AgentTile initials={agent.initials} accent={agent.accent} size="sm" />
+                  <AgentTile initials={agent.initials} accent={agent.accent} size="sm" image={metadata?.image} />
                   <div className="min-w-0">
                     <p className="text-text-primary truncate text-[12px] font-medium">{agent.name}</p>
-                    <p className="text-text-tertiary truncate text-[10px]">{agent.role}</p>
+                    <p className="text-text-tertiary truncate text-[10px]">{metadata?.role || agent.role}</p>
                   </div>
                 </div>
                 <span className="text-text-secondary w-8 text-right text-[11px] tabular-nums">
@@ -83,7 +86,8 @@ export function ProfileMockup() {
                   {agent.kd.toFixed(2)}
                 </span>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

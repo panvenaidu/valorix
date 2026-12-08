@@ -14,7 +14,12 @@ import { RevealOnScroll } from '@/components/ui/RevealOnScroll';
 import { Section } from '@/components/ui/Section';
 import { useEntranceAnimation } from '@/hooks/useEntranceAnimation';
 
-export function VisionPreview() {
+export interface AgentMetadata {
+  image: string;
+  role: string;
+}
+
+export function VisionPreview({ agentMetadata }: { agentMetadata: Record<string, AgentMetadata> }) {
   const headingRef = useEntranceAnimation<HTMLHeadingElement>({
     variant: 'scale',
     duration: 1200,
@@ -23,9 +28,7 @@ export function VisionPreview() {
 
   return (
     <>
-
       <Section className="max-w-6xl">
-
         <div
           className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2"
           aria-hidden="true"
@@ -88,7 +91,7 @@ export function VisionPreview() {
         eyebrow="Player profile"
         title="Your rank, your agents, your numbers"
         description="Rank progress, the agents you actually play, and the handful of figures worth watching — on one screen, without digging through tabs."
-        mockup={<ProfileMockup />}
+        mockup={<ProfileMockup agentMetadata={agentMetadata} />}
       />
 
       <FeatureSection
@@ -175,6 +178,14 @@ export function VisionPreview() {
             className="border-border bg-surface/50 text-text-secondary hover:bg-surface hover:text-text-primary hover:border-border-hover rounded-full border px-6 py-2.5 text-sm font-medium transition-colors"
           >
             &larr; Back home
+          </Link>
+        </RevealOnScroll>
+        <RevealOnScroll delay={0.16}>
+          <Link
+            href="/catalog"
+            className="border-border bg-surface/50 text-text-secondary hover:bg-surface hover:text-text-primary hover:border-border-hover rounded-full border px-6 py-2.5 text-sm font-medium transition-colors"
+          >
+            Browse the VALORANT catalog &rarr;
           </Link>
         </RevealOnScroll>
       </Section>

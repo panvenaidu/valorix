@@ -4,6 +4,8 @@ export { GlassCard } from './ui/GlassCard';
 export { RevealOnScroll } from './ui/RevealOnScroll';
 export { Section } from './ui/Section';
 
+export { CatalogRecord } from './catalog/CatalogRecord';
+
 export { AgentTile } from './ui/AgentTile';
 export { BarList } from './ui/BarList';
 export { BrowserFrame } from './ui/BrowserFrame';
