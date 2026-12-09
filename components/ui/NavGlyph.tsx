@@ -1,6 +1,17 @@
-import type { PreviewNavItem } from '@/lib/preview-data';
-
-type GlyphName = PreviewNavItem['glyph'];
+type GlyphName =
+  | 'dashboard'
+  | 'profile'
+  | 'matches'
+  | 'analytics'
+  | 'insights'
+  | 'progress'
+  | 'settings'
+  | 'home'
+  | 'performance'
+  | 'agent'
+  | 'weapon'
+  | 'map'
+  | 'catalog';
 
 interface NavGlyphProps {
   name: GlyphName;
@@ -26,6 +37,49 @@ export function NavGlyph({ name, className }: NavGlyphProps) {
 }
 
 const GLYPH_PATHS: Record<GlyphName, React.ReactNode> = {
+
+  home: (
+    <>
+      <path d="m2 7 6-4.5L14 7v6.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V7Z" />
+      <path d="M6.25 14v-4.5h3.5V14" />
+    </>
+  ),
+
+  performance: (
+    <>
+      <path d="M2.5 13.5h11" />
+      <path d="M4 11 6.5 8.5l2 1.75L13 5.5" />
+      <path d="M10.5 5.5H13v2.5" />
+    </>
+  ),
+
+  agent: (
+    <>
+      <circle cx="8" cy="5.25" r="2.5" />
+      <path d="M3 13.75a5 5 0 0 1 10 0" />
+    </>
+  ),
+
+  weapon: (
+    <>
+      <path d="M2 5.5h8.5l2-2h1.5v3l-2 2H8.5l-1.25 1.25H5v2.5H3.5v-3L2 7.75V5.5Z" />
+      <path d="M9 8.5v3l1.5 1.5" />
+    </>
+  ),
+
+  map: (
+    <>
+      <path d="m2 3.5 4-1 4 1 4-1v10l-4 1-4-1-4 1v-10Z" />
+      <path d="M6 2.5v10M10 3.5v10" />
+    </>
+  ),
+
+  catalog: (
+    <>
+      <path d="M3 2.5h7l3 3v8a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5Z" />
+      <path d="M10 2.5v3h3M5 8h6M5 10.5h6" />
+    </>
+  ),
 
   dashboard: (
     <>

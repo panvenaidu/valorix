@@ -115,9 +115,6 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
         <div className="mb-7 flex flex-wrap items-end justify-between gap-5">
           <div>
             <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{selected.label}</h1>
-            <p className="text-text-secondary mt-3 max-w-2xl">
-              Browse records, narrow by supported filters, and open an entry for its complete data.
-            </p>
           </div>
           <div className="text-text-tertiary text-sm">
             <span className="text-text-primary font-semibold">{total.toLocaleString()}</span>{' '}
@@ -125,12 +122,12 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
           </div>
         </div>
         {related.length ? (
-          <nav className="mb-5 flex flex-wrap gap-2" aria-label="Related collections">
+          <nav className="mb-5 flex max-w-full gap-2 overflow-x-auto pb-1" aria-label="Related collections">
             {related.map((endpoint) => (
               <Link
                 key={endpoint.id}
                 href={`${collectionHref}?endpoint=${endpoint.id}&language=${encodeURIComponent(language)}`}
-                className="border-border bg-surface hover:bg-surface-hover text-text-secondary rounded-full border px-3 py-1.5 text-xs"
+                className="border-border bg-surface hover:bg-surface-hover text-text-secondary shrink-0 rounded-full border px-3 py-1.5 text-xs"
               >
                 {endpoint.label}
               </Link>

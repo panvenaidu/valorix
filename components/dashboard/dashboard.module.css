@@ -1,0 +1,243 @@
+.home {
+  width: 100%;
+  padding-bottom: 22px;
+  color: #f4f2ef;
+}
+
+.hero {
+  min-height: 465px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, .12);
+  background: #111416;
+  box-shadow: 0 26px 75px rgba(0, 0, 0, .38);
+}
+
+.heroBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image: linear-gradient(90deg, rgba(9, 11, 13, .97) 0%, rgba(9, 11, 13, .86) 37%, rgba(9, 11, 13, .28) 73%, rgba(9, 11, 13, .1)), linear-gradient(0deg, rgba(9, 11, 13, .8), transparent 45%), url('/dashboard/ascent.webp');
+  background-size: cover;
+  background-position: center 45%;
+  transform: scale(1.02);
+}
+
+.heroGrid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .16;
+  background-image: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(90deg, transparent, black 30%, black 80%, transparent);
+}
+
+.heroCopy {
+  position: relative;
+  z-index: 2;
+  max-width: 620px;
+  padding: 58px clamp(26px, 6vw, 84px);
+}
+
+.kicker, .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #ff6671;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .19em;
+  line-height: 1.3;
+}
+
+.kicker i {
+  width: 7px;
+  height: 7px;
+  background: #ff4655;
+  display: inline-block;
+  box-shadow: 0 0 14px #ff4655;
+}
+
+.hero h1, .section h2, .bottomPanel h2 {
+  margin: 22px 0 0;
+  font-family: var(--font-display), Impact, sans-serif;
+  font-weight: 900;
+  letter-spacing: -.035em;
+  line-height: .82;
+}
+
+.hero h1 {
+  font-size: clamp(66px, 9vw, 112px);
+  text-shadow: 0 5px 26px rgba(0,0,0,.28);
+}
+
+.hero h1 em, .section h2 em, .bottomPanel h2 em {
+  color: #ff4655;
+  font-style: italic;
+}
+
+.heroCopy p {
+  max-width: 370px;
+  margin: 24px 0 0;
+  color: #c4c6c7;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.heroLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  margin-top: 30px;
+}
+
+.primaryLink, .secondaryLink, .textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 44px;
+  text-decoration: none;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  transition: color .18s ease, background .18s ease, border-color .18s ease;
+}
+
+.primaryLink {
+  background: #ff4655;
+  color: #131416;
+  padding: 0 18px;
+}
+
+.primaryLink:hover { background: #ff6975; }
+.secondaryLink { color: #f5f4f1; }
+.secondaryLink:hover, .textLink:hover { color: #ff6671; }
+.heroLinks span, .textLink span { font-size: 15px; }
+
+.heroAgent {
+  position: absolute;
+  z-index: 1;
+  right: 6%;
+  bottom: -18%;
+  width: min(49%, 550px);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 38px rgba(0,0,0,.55));
+  pointer-events: none;
+}
+
+.heroStamp {
+  position: absolute;
+  top: 28px;
+  right: 28px;
+  z-index: 2;
+  padding-left: 11px;
+  border-left: 1px solid rgba(255,255,255,.4);
+  color: rgba(255,255,255,.61);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  line-height: 1.45;
+}
+.heroStamp b { color: white; font-size: 9px; }
+.heroStamp span { display: block; margin-top: 7px; color: #ff6671; }
+
+.heroIndex {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: absolute;
+  bottom: 24px;
+  right: 28px;
+  z-index: 2;
+  color: rgba(255,255,255,.56);
+  font-size: 9px;
+  letter-spacing: .12em;
+}
+.heroIndex span:first-child { color: white; }
+.indexLine { width: 48px; height: 1px; background: #ff4655; }
+
+.section { margin-top: 60px; }
+.sectionHead {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 19px;
+}
+.section h2, .bottomPanel h2 { margin-top: 9px; font-size: clamp(36px, 5vw, 53px); }
+.textLink { min-height: 32px; gap: 13px; color: #c8c9ca; white-space: nowrap; }
+
+.mapGrid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+.mapCard {
+  height: clamp(150px, 19vw, 218px);
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: #202426;
+  border: 1px solid rgba(255,255,255,.11);
+  color: white;
+  text-decoration: none;
+}
+.mapArt { object-fit: cover; transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+.mapCard:hover .mapArt { transform: scale(1.07); }
+.mapShade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(7,9,11,.9), rgba(7,9,11,.03) 75%), linear-gradient(90deg, rgba(0,0,0,.24), transparent); }
+.mapNumber { position: absolute; top: 12px; left: 13px; color: rgba(255,255,255,.8); font-family: var(--font-display), Impact, sans-serif; font-size: 15px; }
+.mapInfo { position: absolute; bottom: 14px; left: 15px; display: flex; flex-direction: column; gap: 4px; }
+.mapInfo > span, .agentMeta > span { color: #ff7680; font-size: 8px; font-weight: 800; letter-spacing: .16em; }
+.mapInfo b { font-family: var(--font-display), Impact, sans-serif; font-size: 30px; line-height: 1; letter-spacing: .015em; }
+.cardArrow { position: absolute; right: 13px; bottom: 14px; color: white; font-size: 16px; opacity: .7; transition: transform .2s ease, opacity .2s ease; }
+.mapCard:hover .cardArrow { transform: translate(2px,-2px); opacity: 1; }
+
+.rosterSection { margin-top: 58px; }
+.roster { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.agentCard { min-width: 0; position: relative; display: flex; flex-direction: column; background: linear-gradient(150deg, #191d1f, #111416); border: 1px solid rgba(255,255,255,.1); color: white; text-decoration: none; overflow: hidden; transition: border-color .2s ease, transform .2s ease; }
+.agentCard:hover { border-color: rgba(255,70,85,.55); transform: translateY(-3px); }
+.agentPortrait { position: relative; height: clamp(130px, 17vw, 195px); overflow: hidden; background: radial-gradient(ellipse at 50% 45%, rgba(255,70,85,.18), transparent 70%); }
+.agentPortrait img { object-fit: contain; padding: 5px; transition: transform .3s ease; }
+.agentCard:first-child .agentPortrait img { object-position: center 18%; }
+.agentCard:hover .agentPortrait img { transform: scale(1.06); }
+.agentMeta { display: flex; flex-direction: column; gap: 3px; padding: 11px 13px 14px; border-top: 1px solid rgba(255,255,255,.08); }
+.agentMeta b { font-family: var(--font-display), Impact, sans-serif; font-size: 23px; letter-spacing: .02em; line-height: 1; }
+.agentArrow { position: absolute; top: 11px; right: 12px; font-size: 14px; color: rgba(255,255,255,.7); }
+
+.bottomPanel { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: end; margin-top: 66px; padding: 26px 0 0; border-top: 1px solid rgba(255,255,255,.12); }
+.panelRule { position: absolute; top: -1px; left: 0; width: 72px; height: 2px; background: #ff4655; }
+.bottomPanel h2 { font-size: clamp(38px, 5vw, 55px); }
+.panelAction { max-width: 390px; justify-self: end; }
+.panelAction p { margin: 0 0 18px; color: #b5b7b8; font-size: 13px; line-height: 1.75; }
+
+@media (max-width: 760px) {
+  .hero { min-height: 465px; align-items: end; }
+  .heroBackdrop { background-position: 57% center; }
+  .heroCopy { padding: 48px 25px 53px; }
+  .heroCopy p { max-width: 300px; }
+  .heroAgent { width: 62%; right: -9%; bottom: 7%; opacity: .65; }
+  .heroStamp { top: 17px; right: 17px; }
+  .heroIndex { right: 17px; bottom: 16px; }
+  .section { margin-top: 45px; }
+  .mapGrid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .mapCard { height: clamp(142px, 34vw, 205px); }
+  .roster { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .agentPortrait { height: clamp(130px, 35vw, 190px); }
+  .bottomPanel { grid-template-columns: 1fr; gap: 20px; margin-top: 50px; }
+  .panelAction { justify-self: start; }
+}
+
+@media (max-width: 430px) {
+  .hero { min-height: 505px; }
+  .hero h1 { font-size: 68px; }
+  .heroLinks { align-items: start; flex-direction: column; gap: 9px; }
+  .heroAgent { width: 75%; right: -20%; bottom: 4%; opacity: .5; }
+  .sectionHead { align-items: start; flex-direction: column; gap: 10px; }
+  .mapGrid { gap: 8px; }
+  .mapInfo { left: 10px; bottom: 11px; }
+  .mapInfo b { font-size: 26px; }
+  .roster { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+  .agentPortrait { height: 170px; }
+}

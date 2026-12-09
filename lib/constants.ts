@@ -1,9 +1,9 @@
 export const SITE_NAME = 'Valorix';
 
 export const SITE_DESCRIPTION =
-  'Your premium VALORANT companion — track your matches, stats, and progress with a beautiful, blazing-fast experience.';
+  'Explore VALORANT agents, maps and weapons, log your matches, and track your performance.';
 
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://valorix.gg';
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://playvalorix.vercel.app';
 
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
 export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';

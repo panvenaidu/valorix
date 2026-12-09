@@ -23,7 +23,7 @@ export function CatalogControls({
     <form
       action={action}
       method="get"
-      className="liquid-glass mb-6 grid gap-3 rounded-2xl p-4 sm:grid-cols-2 lg:grid-cols-[minmax(220px,1fr)_repeat(3,minmax(150px,200px))_auto]"
+      className="liquid-glass mb-6 grid min-w-0 gap-3 rounded-2xl p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-[minmax(180px,1fr)_repeat(3,minmax(120px,170px))_auto]"
     >
       <label className="text-text-tertiary flex flex-col gap-1 text-xs font-medium">
         Search this catalog
@@ -31,7 +31,7 @@ export function CatalogControls({
           name="q"
           type="search"
           defaultValue={controls.find((item) => item.name === 'q')?.value ?? ''}
-          placeholder="Name or ID"
+          placeholder="Name"
           className="border-border bg-bg-primary/60 text-text-primary placeholder:text-text-tertiary focus:border-border-brand h-10 rounded-lg border px-3 text-sm outline-none"
         />
       </label>
@@ -40,7 +40,7 @@ export function CatalogControls({
         .map((control) => (
           <label
             key={control.name}
-            className="text-text-tertiary flex flex-col gap-1 text-xs font-medium"
+            className="text-text-tertiary flex min-w-0 flex-col gap-1 text-xs font-medium"
           >
             {control.label}
             {control.type === 'text' ? (
@@ -48,13 +48,13 @@ export function CatalogControls({
                 name={control.name}
                 defaultValue={control.value}
                 placeholder={control.label}
-                className="border-border bg-bg-primary/60 text-text-primary focus:border-border-brand h-10 rounded-lg border px-3 text-sm outline-none"
+                className="border-border bg-bg-primary/60 text-text-primary focus:border-border-brand h-9 min-w-0 rounded-lg border px-2.5 text-sm outline-none"
               />
             ) : (
               <select
                 name={control.name}
                 defaultValue={control.value}
-                className="border-border bg-bg-primary/60 text-text-primary focus:border-border-brand h-10 rounded-lg border px-3 text-sm outline-none"
+                className="border-border bg-bg-primary/60 text-text-primary focus:border-border-brand h-9 min-w-0 rounded-lg border px-2.5 text-sm outline-none"
               >
                 {control.name !== 'language' ? <option value="">All</option> : null}
                 {control.options?.map((option) => (

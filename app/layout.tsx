@@ -11,7 +11,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: `${SITE_NAME} — Your Premium VALORANT Companion`,
+    default: `${SITE_NAME} — VALORANT Dashboard`,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -31,12 +31,12 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — Your Premium VALORANT Companion`,
+    title: `${SITE_NAME} — VALORANT Dashboard`,
     description: SITE_DESCRIPTION,
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${SITE_NAME} — Your Premium VALORANT Companion`,
+    title: `${SITE_NAME} — VALORANT Dashboard`,
     description: SITE_DESCRIPTION,
   },
   robots: {
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0a0a0f',
+  themeColor: '#101014',
   width: 'device-width',
   initialScale: 1,
 };

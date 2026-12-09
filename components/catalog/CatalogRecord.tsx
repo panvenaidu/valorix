@@ -78,6 +78,11 @@ export function CatalogRecord({ record, title, locale, backHref, collectionHref 
   const recordObject = isObject(record) ? record : null;
   const heroImage = getHeroImage(recordObject);
   const highlights = getHighlights(recordObject);
+  const description = recordObject ? localizedText(recordObject.description, locale) ?? localizedText(recordObject.tacticalDescription, locale) : undefined;
+  const role = recordObject && isObject(recordObject.role) ? localizedText(recordObject.role.displayName, locale) : undefined;
+  const abilities = recordObject && Array.isArray(recordObject.abilities) ? recordObject.abilities.filter(isObject) : [];
+  const weaponStats = recordObject && isObject(recordObject.weaponStats) ? recordObject.weaponStats : null;
+  const callouts = recordObject && Array.isArray(recordObject.callouts) ? recordObject.callouts : [];
   return (
     <article className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
       <nav aria-label="Breadcrumb" className="mb-7 flex items-center gap-2 text-sm text-text-tertiary">
@@ -94,36 +99,29 @@ export function CatalogRecord({ record, title, locale, backHref, collectionHref 
         </span>
       </nav>
 
-      <header className="mb-8 border-b border-white/10 pb-6">
-        <h1 className="break-words text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl">
-          {title || inferTitle(record) || 'Untitled record'}
-        </h1>
-        {locale ? <p className="mt-2 text-sm text-text-tertiary">Preferred language: {locale}</p> : null}
-      </header>
-
-      {heroImage || highlights.length ? (
-        <section aria-label="Record overview" className="mb-8 grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <section aria-label="Record overview" className="mb-10 overflow-hidden rounded-3xl border border-white/10 bg-white/[0.025]">
+        <div className={`grid min-w-0 ${heroImage ? 'lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]' : ''}`}>
           {heroImage ? (
-            <a href={heroImage} target="_blank" rel="noreferrer" className="group flex min-h-64 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(ellipse_at_center,rgba(255,70,85,0.12),rgba(20,20,28,0.9)_68%)] p-5">
+            <a href={heroImage} target="_blank" rel="noreferrer" className="group flex min-h-64 items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,rgba(255,70,85,0.15),rgba(20,20,28,0.88)_72%)] p-6 sm:min-h-80">
               {/* eslint-disable-next-line @next/next/no-img-element -- Arbitrary API hosts cannot be enumerated in next.config. */}
-              <img src={heroImage} alt={title || inferTitle(record) || 'Record artwork'} loading="eager" className="max-h-[28rem] max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]" />
+              <img src={heroImage} alt={title || inferTitle(record) || 'Record artwork'} loading="eager" className="max-h-[32rem] max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]" />
             </a>
           ) : null}
-          {highlights.length ? (
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6">
-              <h2 className="mb-4 text-sm font-semibold text-text-primary">Overview</h2>
-              <dl className="space-y-4">
-                {highlights.map(([key, value]) => (
-                  <div key={key} className="border-b border-white/[0.07] pb-4 last:border-0 last:pb-0">
-                    <dt className="mb-1.5 text-xs font-medium uppercase tracking-wide text-text-tertiary">{displayLabel(key)}</dt>
-                    <dd className="text-sm leading-relaxed text-text-primary"><RecordValue value={value} locale={locale} depth={1} root /></dd>
-                  </div>
-                ))}
+          <div className="min-w-0 p-6 sm:p-8">
+            {role ? <p className="mb-3 text-xs font-semibold tracking-[0.18em] text-brand uppercase">{role}</p> : null}
+            <h1 className="break-words text-3xl font-semibold tracking-tight text-text-primary sm:text-5xl">{title || inferTitle(record) || 'Untitled record'}</h1>
+            {description ? <p className="mt-4 max-w-2xl whitespace-pre-wrap text-sm leading-7 text-text-secondary sm:text-base">{description}</p> : null}
+            {weaponStats ? <WeaponStats value={weaponStats} /> : null}
+            {abilities.length ? <AbilityList abilities={abilities} locale={locale} /> : null}
+            {callouts.length ? <CalloutList callouts={callouts} locale={locale} /> : null}
+            {!description && !role && !weaponStats && !abilities.length && !callouts.length && highlights.length ? (
+              <dl className="mt-6 space-y-4">
+                {highlights.map(([key, value]) => <div key={key}><dt className="mb-1 text-[10px] font-semibold tracking-[0.15em] text-text-tertiary uppercase">{displayLabel(key)}</dt><dd className="text-sm leading-relaxed text-text-primary"><RecordValue value={value} locale={locale} depth={1} root /></dd></div>)}
               </dl>
-            </div>
-          ) : null}
-        </section>
-      ) : null}
+            ) : null}
+          </div>
+        </div>
+      </section>
 
       {record === null || record === undefined ? (
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-sm text-text-secondary">
@@ -131,18 +129,21 @@ export function CatalogRecord({ record, title, locale, backHref, collectionHref 
         </div>
       ) : (
         <section aria-label="All record data">
-          <h2 className="mb-3 text-sm font-semibold text-text-secondary">All record data</h2>
-          <RecordValue value={record} locale={locale} depth={0} root />
+          <details className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02]">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-semibold text-text-secondary hover:text-text-primary">
+              Complete data <span className="text-xs font-normal text-text-tertiary">{recordObject ? Object.keys(recordObject).length : 0} fields</span>
+            </summary>
+            <div className="border-t border-white/[0.08]">
+              <RecordValue value={record} locale={locale} depth={0} root />
+            </div>
+          </details>
         </section>
       )}
     </article>
   );
 }
 
-const HERO_IMAGE_KEYS = [
-  'fullPortrait', 'fullPortraitV2', 'displayIcon', 'displayIconSmall', 'splash',
-  'listViewIcon', 'killStreamIcon', 'imageUrl', 'image', 'icon', 'cover', 'wallpaper',
-];
+const HERO_IMAGE_KEYS = ['fullPortrait', 'fullPortraitV2', 'splash', 'displayIcon', 'displayIconSmall', 'listViewIcon', 'killStreamIcon', 'imageUrl', 'image', 'icon', 'cover', 'wallpaper'];
 const HIGHLIGHT_KEYS = [
   'description', 'narrativeDescription', 'tacticalDescription', 'role', 'abilities', 'weaponStats', 'skins', 'callouts', 'coordinates',
   'cost', 'shopData', 'damageRanges', 'gear', 'levels', 'chromas', 'timers',
@@ -150,11 +151,50 @@ const HIGHLIGHT_KEYS = [
 
 function getHeroImage(record: Record<string, unknown> | null): string | null {
   if (!record) return null;
-  for (const key of HERO_IMAGE_KEYS) {
+  const keys = typeof record.tacticalDescription === 'string'
+    ? ['splash', 'displayIcon', 'listViewIcon', ...HERO_IMAGE_KEYS]
+    : record.weaponStats
+      ? ['displayIcon', 'killStreamIcon', ...HERO_IMAGE_KEYS]
+      : HERO_IMAGE_KEYS;
+  for (const key of keys) {
     const candidate = record[key];
     if (typeof candidate === 'string' && isSafeLink(candidate) && mediaKind(candidate) === 'image') return candidate;
   }
   return null;
+}
+
+function localizedText(value: unknown, locale?: string): string | undefined {
+  if (typeof value === 'string') return value;
+  if (!isObject(value)) return undefined;
+  if (locale && typeof value[locale] === 'string') return value[locale] as string;
+  const english = value['en-US'] ?? value.en;
+  if (typeof english === 'string') return english;
+  const first = Object.values(value).find((entry) => typeof entry === 'string');
+  return typeof first === 'string' ? first : undefined;
+}
+
+function AbilityList({ abilities, locale }: { abilities: Record<string, unknown>[]; locale?: string }) {
+  const visible = abilities.filter((ability) => ability.slot !== 'Passive');
+  if (!visible.length) return null;
+  return <div className="mt-7"><h2 className="mb-3 text-[10px] font-semibold tracking-[0.16em] text-text-tertiary uppercase">Abilities</h2><div className="grid gap-2 sm:grid-cols-2">{visible.map((ability, index) => {
+    const name = localizedText(ability.displayName, locale) ?? `Ability ${index + 1}`;
+    const detail = localizedText(ability.description, locale);
+    const icon = typeof ability.displayIcon === 'string' ? ability.displayIcon : undefined;
+    return <div key={`${name}-${index}`} className="flex min-w-0 gap-3 rounded-xl border border-white/[0.08] bg-black/15 p-3">{icon ? <img src={icon} alt="" loading="lazy" className="h-9 w-9 shrink-0 object-contain" /> : null}<div className="min-w-0"><p className="text-sm font-medium text-text-primary">{name}</p>{detail ? <p className="mt-1 line-clamp-3 text-xs leading-5 text-text-tertiary">{detail}</p> : null}</div></div>;
+  })}</div></div>;
+}
+
+function WeaponStats({ value }: { value: Record<string, unknown> }) {
+  const keys = ['fireRate', 'magazineSize', 'runSpeedMultiplier', 'equipTimeSeconds', 'reloadTimeSeconds', 'firstBulletAccuracy'];
+  const stats = keys.filter((key) => value[key] !== undefined && value[key] !== null);
+  const damage = Array.isArray(value.damageRanges) ? value.damageRanges.filter(isObject) : [];
+  if (!stats.length && !damage.length) return null;
+  return <div className="mt-7"><h2 className="mb-3 text-[10px] font-semibold tracking-[0.16em] text-text-tertiary uppercase">Weapon stats</h2>{stats.length ? <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">{stats.map((key) => <div key={key} className="rounded-xl border border-white/[0.08] bg-black/15 px-3 py-2"><dt className="text-[10px] text-text-tertiary">{displayLabel(key)}</dt><dd className="mt-1 font-mono text-sm tabular-nums text-text-primary">{String(value[key])}</dd></div>)}</dl> : null}{damage.length ? <div className="mt-3 overflow-x-auto rounded-xl border border-white/[0.08]"><table className="w-full min-w-[26rem] text-left text-xs"><thead className="bg-white/[0.04] text-text-tertiary"><tr><th className="px-3 py-2">Range</th><th className="px-3 py-2">Head</th><th className="px-3 py-2">Body</th><th className="px-3 py-2">Leg</th></tr></thead><tbody>{damage.map((range, index) => <tr key={index} className="border-t border-white/[0.07] text-text-primary"><td className="px-3 py-2">{String(range.rangeStartMeters ?? '—')}–{String(range.rangeEndMeters ?? '—')} m</td>{['headDamage', 'bodyDamage', 'legDamage'].map((key) => <td key={key} className="px-3 py-2 font-mono tabular-nums">{String(range[key] ?? '—')}</td>)}</tr>)}</tbody></table></div> : null}</div>;
+}
+
+function CalloutList({ callouts, locale }: { callouts: unknown[]; locale?: string }) {
+  const names = callouts.map((item) => isObject(item) ? localizedText(item.regionName, locale) ?? localizedText(item.name, locale) : undefined).filter((name): name is string => Boolean(name));
+  return names.length ? <div className="mt-6"><h2 className="mb-2 text-[10px] font-semibold tracking-[0.16em] text-text-tertiary uppercase">Callouts</h2><div className="flex flex-wrap gap-1.5">{names.slice(0, 24).map((name, index) => <span key={`${name}-${index}`} className="rounded-full border border-white/10 bg-black/15 px-2.5 py-1 text-xs text-text-secondary">{name}</span>)}</div></div> : null;
 }
 
 function getHighlights(record: Record<string, unknown> | null): [string, unknown][] {

@@ -1,6 +1,15 @@
 @import 'tailwindcss';
 
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/fonts/BarlowCondensed-Bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 @theme inline {
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
 
   --font-sans:
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
@@ -11,7 +20,7 @@
   --color-brand-dark: #d6293a;
   --color-brand-muted: rgba(255, 70, 85, 0.15);
 
-  --color-bg-primary: #0a0a0f;
+  --color-bg-primary: #101014;
   --color-bg-secondary: #12121a;
   --color-bg-tertiary: #1a1a2e;
   --color-bg-elevated: #1e1e32;
@@ -26,7 +35,7 @@
 
   --color-text-primary: #f0f0f5;
   --color-text-secondary: #a0a0b4;
-  --color-text-tertiary: #6b6b80;
+  --color-text-tertiary: #9898a7;
   --color-text-inverse: #0a0a0f;
 
   --color-success: #34d399;

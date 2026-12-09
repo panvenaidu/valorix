@@ -145,7 +145,15 @@ export function RecordCard({
     ? (record.role as Record<string, unknown>).displayName
     : record.role;
   const description = localizedString(record.description, locale) ?? localizedString(role, locale);
-  const image = ['displayIcon', 'displayIconSmall', 'icon', 'image']
+  const roleName = localizedString(role, locale);
+  const imageKeys = endpoint.category === 'agents'
+    ? ['fullPortrait', 'fullPortraitV2', 'displayIcon']
+    : endpoint.category === 'maps'
+      ? ['listViewIcon', 'splash', 'displayIcon']
+      : endpoint.category === 'weapons'
+      ? ['displayIcon', 'killStreamIcon']
+        : ['displayIcon', 'displayIconSmall', 'icon', 'image'];
+  const image = imageKeys
     .map((key) => record[key])
     .find((candidate) => typeof candidate === 'string');
   const href = id
@@ -154,8 +162,9 @@ export function RecordCard({
   return (
     <article className="border-border bg-surface hover:bg-surface-hover group overflow-hidden rounded-2xl border transition-colors focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-2 focus-within:ring-offset-bg-primary">
       {typeof image === 'string' && image.startsWith('https://') ? (
-        <div className="bg-bg-secondary grid h-36 place-items-center p-4">
-          <img src={image} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
+        <div className={`bg-bg-secondary relative grid h-44 place-items-center overflow-hidden p-4 ${endpoint.category === 'agents' ? 'bg-[radial-gradient(ellipse_at_center,rgba(255,70,85,0.14),transparent_70%)]' : ''}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- Catalog imagery is served by arbitrary upstream hosts. */}
+          <img src={image} alt="" loading="lazy" className={endpoint.category === 'agents' ? 'h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105' : 'max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105'} />
         </div>
       ) : null}
       <div className="p-4">
@@ -172,12 +181,10 @@ export function RecordCard({
             label
           )}
         </h2>
-        {description ? (
-          <p className="text-text-tertiary mt-2 line-clamp-2 text-xs leading-5">{description}</p>
+        {roleName && endpoint.category === 'agents' ? (
+          <p className="text-brand mt-1 text-[10px] font-semibold tracking-[0.16em] uppercase">{roleName}</p>
         ) : null}
-        {record.uuid && typeof record.uuid === 'string' ? (
-          <p className="text-text-tertiary mt-3 truncate font-mono text-[10px]">{record.uuid}</p>
-        ) : null}
+        {description ? <p className="text-text-tertiary mt-2 line-clamp-2 text-xs leading-5">{description}</p> : null}
       </div>
     </article>
   );
