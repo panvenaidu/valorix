@@ -104,7 +104,7 @@ export function makeFilterOptions(
   }> = [
     {
       name: 'language',
-      label: 'Locale',
+      label: 'Language',
       type: 'select',
       value: params.language ?? 'en-US',
       options: locales,
@@ -113,10 +113,7 @@ export function makeFilterOptions(
       .filter((param) => param.name !== 'language')
       .map((param) => ({
         name: param.name,
-        label:
-          param.name === 'isPlayableCharacter'
-            ? 'Playable character'
-            : param.name,
+        label: param.name === 'isPlayableCharacter' ? 'Playable character' : param.name,
         type: param.type === 'string' ? ('text' as const) : ('select' as const),
         value: params[param.name] ?? '',
         options: param.options,
@@ -141,52 +138,82 @@ export function RecordCard({
   const label = recordName(value, locale);
   const id = recordId(value);
   const record = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
-  const role = record.role && typeof record.role === 'object'
-    ? (record.role as Record<string, unknown>).displayName
-    : record.role;
-  const description = localizedString(record.description, locale) ?? localizedString(role, locale);
+  const role =
+    record.role && typeof record.role === 'object'
+      ? (record.role as Record<string, unknown>).displayName
+      : record.role;
+  const description =
+    localizedString(record.description, locale) ??
+    localizedString(record.tacticalDescription, locale);
   const roleName = localizedString(role, locale);
-  const imageKeys = endpoint.category === 'agents'
-    ? ['fullPortrait', 'fullPortraitV2', 'displayIcon']
-    : endpoint.category === 'maps'
-      ? ['listViewIcon', 'splash', 'displayIcon']
-      : endpoint.category === 'weapons'
-      ? ['displayIcon', 'killStreamIcon']
-        : ['displayIcon', 'displayIconSmall', 'icon', 'image'];
+  const imageKeys =
+    endpoint.category === 'agents'
+      ? ['displayIcon', 'bustPortrait', 'fullPortrait']
+      : endpoint.category === 'maps'
+        ? ['listViewIcon', 'splash', 'displayIcon']
+        : endpoint.category === 'weapons'
+          ? ['displayIcon', 'killStreamIcon']
+          : ['displayIcon', 'displayIconSmall', 'icon', 'image'];
   const image = imageKeys
     .map((key) => record[key])
     .find((candidate) => typeof candidate === 'string');
   const href = id
     ? `${categoryHref}/${encodeURIComponent(id)}?${new URLSearchParams({ ...query, source: endpoint.id }).toString()}`
     : undefined;
-  return (
-    <article className="border-border bg-surface hover:bg-surface-hover group overflow-hidden rounded-2xl border transition-colors focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-2 focus-within:ring-offset-bg-primary">
+  const agent = endpoint.category === 'agents';
+  const map = endpoint.category === 'maps';
+  const card = (
+    <article className="group border-border bg-surface hover:border-brand/60 hover:bg-surface-hover h-full overflow-hidden rounded-lg border transition-colors">
       {typeof image === 'string' && image.startsWith('https://') ? (
-        <div className={`bg-bg-secondary relative grid h-44 place-items-center overflow-hidden p-4 ${endpoint.category === 'agents' ? 'bg-[radial-gradient(ellipse_at_center,rgba(255,70,85,0.14),transparent_70%)]' : ''}`}>
+        <div
+          className={
+            agent
+              ? 'aspect-[6/5] overflow-hidden bg-[radial-gradient(ellipse_at_bottom,#58313e,#15202d)]'
+              : map
+                ? 'bg-bg-secondary h-28 overflow-hidden'
+                : 'bg-bg-secondary h-44 overflow-hidden'
+          }
+        >
           {/* eslint-disable-next-line @next/next/no-img-element -- Catalog imagery is served by arbitrary upstream hosts. */}
-          <img src={image} alt="" loading="lazy" className={endpoint.category === 'agents' ? 'h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105' : 'max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105'} />
+          <img
+            src={image}
+            alt=""
+            loading="lazy"
+            className={`h-full w-full transition-transform duration-300 motion-safe:group-hover:scale-105 ${map ? 'object-cover' : agent ? 'object-contain object-bottom' : 'object-contain p-4'}`}
+          />
         </div>
       ) : null}
-      <div className="p-4">
-        <h2 className="text-text-primary truncate text-base font-semibold">
-          {href ? (
-            <Link
-              prefetch={false}
-              href={href}
-              className="group relative after:absolute after:inset-0 focus-visible:outline-none"
-            >
-              {label}
-            </Link>
-          ) : (
-            label
-          )}
+      <div className="p-3 sm:p-4">
+        <h2
+          className={
+            agent || map
+              ? 'font-display text-2xl font-bold break-words uppercase sm:text-3xl'
+              : 'text-base font-semibold break-words'
+          }
+        >
+          {label}
         </h2>
-        {roleName && endpoint.category === 'agents' ? (
-          <p className="text-brand mt-1 text-[10px] font-semibold tracking-[0.16em] uppercase">{roleName}</p>
+        {agent && (
+          <p className="text-brand-light mt-1 text-[11px] font-semibold tracking-widest uppercase">
+            {roleName || 'Non-playable'}
+          </p>
+        )}
+        {!agent && description ? (
+          <p className="text-text-secondary mt-2 line-clamp-2 text-sm leading-5">{description}</p>
         ) : null}
-        {description ? <p className="text-text-tertiary mt-2 line-clamp-2 text-xs leading-5">{description}</p> : null}
       </div>
     </article>
+  );
+  return href ? (
+    <Link
+      href={href}
+      prefetch={false}
+      className="focus-visible:ring-brand min-w-0 rounded-lg focus-visible:ring-2"
+    >
+      {card}
+    </Link>
+  ) : (
+    card
   );
 }
 

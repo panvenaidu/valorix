@@ -57,7 +57,7 @@ function getGroups(): Group[] {
 }
 
 const artwork: Record<string, string> = {
-  agents: '/dashboard/jett.webp',
+  agents: '/spotlight/jett.webp',
   weapons: '/catalog/vandal.webp',
   maps: '/dashboard/ascent.webp',
 };

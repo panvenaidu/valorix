@@ -1,78 +1,211 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
+import { useState } from 'react';
+import { NavGlyph } from '@/components/ui/NavGlyph';
 import styles from './dashboard.module.css';
 
-const maps = [
-  { name: 'Ascent', site: 'VENICE, ITALY', art: '/dashboard/ascent.webp', id: '7eaecc1b-4337-bbf6-6ab9-04b8f06b3319' },
-  { name: 'Haven', site: 'THIMPHU, BHUTAN', art: '/dashboard/haven.webp', id: '2bee0dc9-4ffe-519b-1cbd-7fbe763a6047' },
-  { name: 'Sunset', site: 'LOS ANGELES, USA', art: '/dashboard/sunset.webp', id: '92584fbe-486a-b1b2-9faa-39b0f486b498' },
-  { name: 'Lotus', site: 'WESTERN GHATS, INDIA', art: '/dashboard/lotus.webp', id: '2fe4ed3a-450a-948b-6d6b-e89a78e680a9' },
+const agents = [
+  {
+    name: 'Jett',
+    role: 'Duelist',
+    origin: 'South Korea',
+    id: 'add6443a-41bd-e414-f6ad-e58d267f4e95',
+    description:
+      'Jett rides the wind to reach high ground, dash through danger and strike with a storm of throwing knives.',
+  },
+  {
+    name: 'Phoenix',
+    role: 'Duelist',
+    origin: 'United Kingdom',
+    id: 'eb93336a-449b-9c1b-0a54-a891f7921d69',
+    description:
+      'Phoenix bends fire around corners and turns it into a wall of cover. His own flames can restore his health.',
+  },
+  {
+    name: 'Viper',
+    role: 'Controller',
+    origin: 'United States',
+    id: '707eab51-4836-f488-046a-cda6bf494859',
+    description:
+      'Viper splits a site with a toxic screen and controls sightlines with a poison cloud. Both draw from the same fuel supply.',
+  },
+  {
+    name: 'Omen',
+    role: 'Controller',
+    origin: 'Unknown',
+    id: '8e253930-4c05-31dd-1b6c-968525494517',
+    description:
+      'Omen casts shadows across the map, limits enemy vision and slips into unexpected positions with short teleports.',
+  },
+  {
+    name: 'Reyna',
+    role: 'Duelist',
+    origin: 'Mexico',
+    id: 'a3bfb853-43b2-7238-a4f1-ad90e9e46bcc',
+    description:
+      'Reyna draws power from fallen opponents. Each soul orb gives her a choice between healing and briefly becoming intangible.',
+  },
 ];
 
-const agents = [
-  { name: 'Jett', role: 'DUELIST', art: '/dashboard/jett.webp', id: 'add6443a-41bd-e414-f6ad-e58d267f4e95' },
-  { name: 'Phoenix', role: 'DUELIST', art: '/dashboard/phoenix.webp', id: 'eb93336a-449b-9c1b-0a54-a891f7921d69' },
-  { name: 'Omen', role: 'CONTROLLER', art: '/dashboard/omen.webp', id: '8e253930-4c05-31dd-1b6c-968525494517' },
-  { name: 'Sage', role: 'SENTINEL', art: '/dashboard/sage.webp', id: '569fdd95-4d10-43ab-ca70-79becc718b46' },
-  { name: 'Clove', role: 'CONTROLLER', art: '/dashboard/clove.webp', id: '1dbf2edd-4729-0984-3115-daa5eed44993' },
+const maps = [
+  { name: 'Ascent', place: 'Italy', sites: 2, id: '7eaecc1b-4337-bbf6-6ab9-04b8f06b3319' },
+  { name: 'Haven', place: 'Bhutan', sites: 3, id: '2bee0dc9-4ffe-519b-1cbd-7fbe763a6047' },
+  { name: 'Lotus', place: 'India', sites: 3, id: '2fe4ed3a-450a-948b-6d6b-e89a78e680a9' },
+  { name: 'Sunset', place: 'United States', sites: 2, id: '92584fbe-486a-b1b2-9faa-39b0f486b498' },
 ];
+
+function Arrow() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      aria-hidden="true"
+    >
+      <path d="M3 12h17m-7-7 7 7-7 7" />
+    </svg>
+  );
+}
+
+function Spotlight() {
+  const [agent, setAgent] = useState(agents[0]!);
+  return (
+    <section className={styles.hero} aria-label="Agent spotlight">
+      <div className={styles.art} key={agent.id}>
+        <Image
+          src={`/spotlight/${agent.name.toLowerCase()}.webp`}
+          alt=""
+          fill
+          priority
+          unoptimized
+        />
+      </div>
+      <div className={styles.heroContent}>
+        <div aria-live="polite" className={styles.copy}>
+          <div className={styles.eyebrow}>Agent spotlight</div>
+          <h1>{agent.name}</h1>
+          <div className={styles.meta}>
+            <Image
+              src={`/spotlight/${agent.role.toLowerCase()}-icon.webp`}
+              width={18}
+              height={18}
+              alt=""
+              unoptimized
+            />
+            {agent.role}
+            <span />
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              aria-hidden="true"
+            >
+              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+              <circle cx="12" cy="10" r="2.8" />
+            </svg>
+            {agent.origin}
+          </div>
+          <p>{agent.description}</p>
+          <Link className={styles.cta} href={`/catalog/agents/${agent.id}`}>
+            View agent <Arrow />
+          </Link>
+        </div>
+        <div className={styles.choices} role="group" aria-label="Choose featured agent">
+          {agents.map((item) => (
+            <button
+              key={item.id}
+              aria-label={item.name}
+              title={item.name}
+              aria-pressed={agent.id === item.id}
+              onClick={() => setAgent(item)}
+            >
+              <Image
+                src={`/spotlight/${item.name.toLowerCase()}-icon.webp`}
+                width={80}
+                height={80}
+                alt=""
+                unoptimized
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export function DashboardHome() {
   return (
-    <div className={styles.home}>
-      <section className={styles.hero} aria-labelledby="hero-title">
-        <div className={styles.heroBackdrop} />
-        <div className={styles.heroGrid} />
-        <div className={styles.heroCopy}>
-          <span className={styles.kicker}><i /> AGENT SPOTLIGHT <b> / </b> DUELIST</span>
-          <h1 id="hero-title">JETT<br /><em>THE DUELIST.</em></h1>
-          <p>Take space with Tailwind and Updraft, then turn an opening into a site hit with Blade Storm.</p>
-          <div className={styles.heroLinks}>
-            <Link href="/catalog/agents/add6443a-41bd-e414-f6ad-e58d267f4e95" className={styles.primaryLink}>VIEW JETT PROFILE <span aria-hidden="true">↗</span></Link>
-            <Link href="/catalog/maps" className={styles.secondaryLink}>BROWSE MAPS <span aria-hidden="true">↗</span></Link>
+    <>
+      <Spotlight />
+      <div className={styles.sections}>
+        <section aria-labelledby="maps-title">
+          <div className={styles.heading}>
+            <h2 id="maps-title">Featured maps</h2>
+            <Link href="/catalog/maps">
+              All maps <Arrow />
+            </Link>
           </div>
-        </div>
-        <Image className={styles.heroAgent} src="/dashboard/jett.webp" alt="Jett, VALORANT duelist" width={850} height={772} priority />
-      </section>
-
-      <section className={styles.section} aria-labelledby="maps-title">
-        <div className={styles.sectionHead}>
-          <div><h2 id="maps-title">MAP <em>INTEL</em></h2></div>
-          <Link href="/catalog/maps" className={styles.textLink}>ALL MAPS <span aria-hidden="true">↗</span></Link>
-        </div>
-        <div className={styles.mapGrid}>
-          {maps.map((map) => (
-            <Link href={`/catalog/maps/${map.id}`} className={styles.mapCard} key={map.id}>
-              <Image src={map.art} alt={`${map.name} map environment`} fill sizes="(max-width: 700px) 50vw, 25vw" className={styles.mapArt} />
-              <span className={styles.mapShade} />
-              <span className={styles.mapInfo}><span>{map.site}</span><b>{map.name}</b></span>
-              <span className={styles.cardArrow} aria-hidden="true">↗</span>
+          <div className={styles.maps}>
+            {maps.map((map) => (
+              <Link key={map.id} href={`/catalog/maps/${map.id}`} className={styles.map}>
+                <Image
+                  src={`/dashboard/${map.name.toLowerCase()}.webp`}
+                  alt=""
+                  fill
+                  sizes="(max-width:760px) 50vw, 24vw"
+                />
+                <div>
+                  <h3>{map.name}</h3>
+                  <p>
+                    {map.place} <span /> {map.sites} sites
+                  </p>
+                </div>
+                <Arrow />
+              </Link>
+            ))}
+          </div>
+        </section>
+        <section aria-labelledby="tools-title">
+          <div className={styles.heading}>
+            <h2 id="tools-title">Player tools</h2>
+          </div>
+          <div className={styles.tools}>
+            <Link href="/performance">
+              <NavGlyph name="analytics" />
+              <div>
+                <h3>Match log</h3>
+                <p>Log scores and follow your win rate and K/D over time.</p>
+              </div>
+              <Arrow />
             </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className={`${styles.section} ${styles.rosterSection}`} aria-labelledby="agents-title">
-        <div className={styles.sectionHead}>
-          <div><h2 id="agents-title">AGENT <em>ROSTER</em></h2></div>
-          <Link href="/catalog/agents" className={styles.textLink}>MEET THE ROSTER <span aria-hidden="true">↗</span></Link>
-        </div>
-        <div className={styles.roster}>
-          {agents.map((agent) => (
-            <Link href={`/catalog/agents/${agent.id}`} className={styles.agentCard} key={agent.id}>
-              <div className={styles.agentPortrait}><Image src={agent.art} alt={agent.name} fill sizes="(max-width: 700px) 35vw, 16vw" /></div>
-              <div className={styles.agentMeta}><span>{agent.role}</span><b>{agent.name}</b></div>
-              <span className={styles.agentArrow} aria-hidden="true">↗</span>
+            <Link href="/catalog/weapons?endpoint=weapon-skins">
+              <NavGlyph name="weapon" />
+              <div>
+                <h3>Skin browser</h3>
+                <p>Browse weapon finishes, color variants and upgrade levels.</p>
+              </div>
+              <Arrow />
             </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className={styles.bottomPanel} aria-label="More VALORANT resources">
-        <div className={styles.panelRule} />
-        <div><h2>MATCH<br /><em>PERFORMANCE.</em></h2></div>
-        <div className={styles.panelAction}><p>Keep a personal match log and review your own performance over time.</p><Link href="/performance" className={styles.primaryLink}>OPEN MATCH LOG <span aria-hidden="true">↗</span></Link></div>
-      </section>
-    </div>
+            <Link href="/catalog/competitive-tiers">
+              <NavGlyph name="progress" />
+              <div>
+                <h3>Competitive ranks</h3>
+                <p>Explore rank tiers and badges from Iron to Radiant.</p>
+              </div>
+              <Arrow />
+            </Link>
+          </div>
+        </section>
+      </div>
+    </>
   );
 }

@@ -8,6 +8,7 @@ import {
   Pagination,
   PAGE_SIZE,
   RecordCard,
+  recordName,
   searchText,
   makeFilterOptions,
 } from '@/components/catalog/catalog-utils';
@@ -92,7 +93,21 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
     const data = Array.isArray(response.data) ? response.data : [];
     const matching = q
       ? data.filter((item) => searchText(item, language).includes(q.toLowerCase()))
-      : data;
+      : [...data];
+    if (category === 'agents' || category === 'maps') {
+      const priority = (item: unknown) => {
+        const record = item as Record<string, unknown>;
+        return Number(
+          category === 'agents' ? record.isPlayableCharacter : Boolean(record.tacticalDescription),
+        );
+      };
+      const names = new Intl.Collator(language === 'all' ? 'en-US' : language);
+      matching.sort(
+        (a, b) =>
+          priority(b) - priority(a) ||
+          names.compare(recordName(a, language), recordName(b, language)),
+      );
+    }
     const total = matching.length;
     const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
     const currentPage = Math.min(page, pageCount);
@@ -114,15 +129,20 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
         </div>
         <div className="mb-7 flex flex-wrap items-end justify-between gap-5">
           <div>
-            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{selected.label}</h1>
+            <h1 className="font-display text-5xl font-bold uppercase sm:text-6xl">
+              {selected.label}
+            </h1>
           </div>
           <div className="text-text-tertiary text-sm">
             <span className="text-text-primary font-semibold">{total.toLocaleString()}</span>{' '}
-            records
+            {total === 1 ? 'result' : 'results'}
           </div>
         </div>
         {related.length ? (
-          <nav className="mb-5 flex max-w-full gap-2 overflow-x-auto pb-1" aria-label="Related collections">
+          <nav
+            className="mb-5 flex max-w-full gap-2 overflow-x-auto pb-1"
+            aria-label="Related collections"
+          >
             {related.map((endpoint) => (
               <Link
                 key={endpoint.id}
@@ -143,7 +163,11 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
         />
         {rows.length ? (
           <section
-            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+            className={
+              category === 'agents'
+                ? 'grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
+                : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'
+            }
             aria-label={`${selected.label} records`}
           >
             {rows.map((record, index) => (

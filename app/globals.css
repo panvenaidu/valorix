@@ -8,6 +8,16 @@
   font-display: swap;
 }
 
+:root {
+  --page-width: min(88%, 1440px);
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  color-scheme: dark;
+}
+@media (max-width: 760px) {
+  :root {
+    --page-width: calc(100% - 36px);
+  }
+}
 @theme inline {
   --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
 
@@ -20,8 +30,8 @@
   --color-brand-dark: #d6293a;
   --color-brand-muted: rgba(255, 70, 85, 0.15);
 
-  --color-bg-primary: #101014;
-  --color-bg-secondary: #12121a;
+  --color-bg-primary: #0c1016;
+  --color-bg-secondary: #121922;
   --color-bg-tertiary: #1a1a2e;
   --color-bg-elevated: #1e1e32;
 

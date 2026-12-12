@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useState, type ReactNode } from 'react';
 
 export interface CatalogRecordProps {
@@ -78,13 +79,14 @@ export function CatalogRecord({ record, title, locale, backHref, collectionHref 
   const recordObject = isObject(record) ? record : null;
   const heroImage = getHeroImage(recordObject);
   const highlights = getHighlights(recordObject);
+  const mapBanner = heroImage && recordObject?.splash === heroImage && 'mapUrl' in recordObject;
   const description = recordObject ? localizedText(recordObject.description, locale) ?? localizedText(recordObject.tacticalDescription, locale) : undefined;
   const role = recordObject && isObject(recordObject.role) ? localizedText(recordObject.role.displayName, locale) : undefined;
   const abilities = recordObject && Array.isArray(recordObject.abilities) ? recordObject.abilities.filter(isObject) : [];
   const weaponStats = recordObject && isObject(recordObject.weaponStats) ? recordObject.weaponStats : null;
   const callouts = recordObject && Array.isArray(recordObject.callouts) ? recordObject.callouts : [];
   return (
-    <article className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+    <article className="mx-auto w-full max-w-6xl">
       <nav aria-label="Breadcrumb" className="mb-7 flex items-center gap-2 text-sm text-text-tertiary">
         {collectionLink ? (
           <>
@@ -99,8 +101,15 @@ export function CatalogRecord({ record, title, locale, backHref, collectionHref 
         </span>
       </nav>
 
-      <section aria-label="Record overview" className="mb-10 overflow-hidden rounded-3xl border border-white/10 bg-white/[0.025]">
-        <div className={`grid min-w-0 ${heroImage ? 'lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]' : ''}`}>
+      <section aria-label="Record overview" className="mb-6 overflow-hidden rounded-xl border border-white/10 bg-white/[0.025]">
+        {mapBanner ? (
+          <a href={heroImage} target="_blank" rel="noreferrer" className="relative isolate flex min-h-48 flex-col justify-end overflow-hidden p-6 sm:min-h-64 sm:p-9">
+            <Image src={heroImage} alt="" fill unoptimized priority className="-z-20 object-cover" />
+            <span className="absolute inset-0 -z-10 bg-gradient-to-tr from-black/95 via-black/25 to-transparent" />
+            <h1 className="font-display text-5xl font-bold uppercase sm:text-6xl">{title || inferTitle(record)}</h1>
+            {description && <p className="mt-2 text-sm">{description}</p>}
+          </a>
+        ) : <div className={`grid min-w-0 ${heroImage ? 'lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]' : ''}`}>
           {heroImage ? (
             <a href={heroImage} target="_blank" rel="noreferrer" className="group flex min-h-64 items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,rgba(255,70,85,0.15),rgba(20,20,28,0.88)_72%)] p-6 sm:min-h-80">
               {/* eslint-disable-next-line @next/next/no-img-element -- Arbitrary API hosts cannot be enumerated in next.config. */}
@@ -109,19 +118,20 @@ export function CatalogRecord({ record, title, locale, backHref, collectionHref 
           ) : null}
           <div className="min-w-0 p-6 sm:p-8">
             {role ? <p className="mb-3 text-xs font-semibold tracking-[0.18em] text-brand uppercase">{role}</p> : null}
-            <h1 className="break-words text-3xl font-semibold tracking-tight text-text-primary sm:text-5xl">{title || inferTitle(record) || 'Untitled record'}</h1>
+            <h1 className="font-display break-words text-5xl font-bold uppercase text-text-primary sm:text-6xl">{title || inferTitle(record) || 'Untitled record'}</h1>
             {description ? <p className="mt-4 max-w-2xl whitespace-pre-wrap text-sm leading-7 text-text-secondary sm:text-base">{description}</p> : null}
             {weaponStats ? <WeaponStats value={weaponStats} /> : null}
             {abilities.length ? <AbilityList abilities={abilities} locale={locale} /> : null}
-            {callouts.length ? <CalloutList callouts={callouts} locale={locale} /> : null}
             {!description && !role && !weaponStats && !abilities.length && !callouts.length && highlights.length ? (
               <dl className="mt-6 space-y-4">
                 {highlights.map(([key, value]) => <div key={key}><dt className="mb-1 text-[10px] font-semibold tracking-[0.15em] text-text-tertiary uppercase">{displayLabel(key)}</dt><dd className="text-sm leading-relaxed text-text-primary"><RecordValue value={value} locale={locale} depth={1} root /></dd></div>)}
               </dl>
             ) : null}
           </div>
-        </div>
+        </div>}
       </section>
+
+      {recordObject && callouts.length ? <CalloutList map={recordObject} callouts={callouts} locale={locale} /> : null}
 
       {record === null || record === undefined ? (
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-sm text-text-secondary">
@@ -173,15 +183,40 @@ function localizedText(value: unknown, locale?: string): string | undefined {
   return typeof first === 'string' ? first : undefined;
 }
 
+// The API uses game-specific text tags. Render only known emphasis as React nodes.
+function abilityText(text: string) {
+  return text.split(/(<(?:whitebold|debuffred|teal)>[\s\S]*?<\/>)/g).map((part, index) => {
+    const match = /^<(whitebold|debuffred|teal)>([\s\S]*)<\/>$/.exec(part);
+    if (!match) return part;
+    const color = match[1] === 'debuffred' ? 'text-brand-light' : match[1] === 'teal' ? 'text-teal-300' : 'text-text-primary';
+    return <strong className={color} key={index}>{match[2]}</strong>;
+  });
+}
+
 function AbilityList({ abilities, locale }: { abilities: Record<string, unknown>[]; locale?: string }) {
-  const visible = abilities.filter((ability) => ability.slot !== 'Passive');
-  if (!visible.length) return null;
-  return <div className="mt-7"><h2 className="mb-3 text-[10px] font-semibold tracking-[0.16em] text-text-tertiary uppercase">Abilities</h2><div className="grid gap-2 sm:grid-cols-2">{visible.map((ability, index) => {
-    const name = localizedText(ability.displayName, locale) ?? `Ability ${index + 1}`;
-    const detail = localizedText(ability.description, locale);
-    const icon = typeof ability.displayIcon === 'string' ? ability.displayIcon : undefined;
-    return <div key={`${name}-${index}`} className="flex min-w-0 gap-3 rounded-xl border border-white/[0.08] bg-black/15 p-3">{icon ? <img src={icon} alt="" loading="lazy" className="h-9 w-9 shrink-0 object-contain" /> : null}<div className="min-w-0"><p className="text-sm font-medium text-text-primary">{name}</p>{detail ? <p className="mt-1 line-clamp-3 text-xs leading-5 text-text-tertiary">{detail}</p> : null}</div></div>;
-  })}</div></div>;
+  return (
+    <section className="mt-6">
+      <h2 className="font-display mb-3 text-2xl font-bold uppercase">Abilities</h2>
+      <div className="divide-border divide-y border-y border-border">
+        {abilities.map((ability, index) => {
+          const name = localizedText(ability.displayName, locale) ?? `Ability ${index + 1}`;
+          const detail = localizedText(ability.description, locale);
+          const icon = ability.displayIcon;
+          return (
+            <details key={index} className="group" open={index === 0}>
+              <summary className="flex list-none cursor-pointer items-center gap-3 py-3 text-sm font-semibold hover:text-brand-light">
+                {typeof icon === 'string' && icon.startsWith('https://') &&
+                  <Image src={icon} width={32} height={32} unoptimized alt="" className="size-8 object-contain" />}
+                {name}
+                <span aria-hidden="true" className="ml-auto text-xl text-brand-light group-open:rotate-45">+</span>
+              </summary>
+              <p className="whitespace-pre-wrap pb-4 text-sm leading-6 text-text-secondary">{detail ? abilityText(detail) : 'No description available.'}</p>
+            </details>
+          );
+        })}
+      </div>
+    </section>
+  );
 }
 
 function WeaponStats({ value }: { value: Record<string, unknown> }) {
@@ -192,9 +227,58 @@ function WeaponStats({ value }: { value: Record<string, unknown> }) {
   return <div className="mt-7"><h2 className="mb-3 text-[10px] font-semibold tracking-[0.16em] text-text-tertiary uppercase">Weapon stats</h2>{stats.length ? <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">{stats.map((key) => <div key={key} className="rounded-xl border border-white/[0.08] bg-black/15 px-3 py-2"><dt className="text-[10px] text-text-tertiary">{displayLabel(key)}</dt><dd className="mt-1 font-mono text-sm tabular-nums text-text-primary">{String(value[key])}</dd></div>)}</dl> : null}{damage.length ? <div className="mt-3 overflow-x-auto rounded-xl border border-white/[0.08]"><table className="w-full min-w-[26rem] text-left text-xs"><thead className="bg-white/[0.04] text-text-tertiary"><tr><th className="px-3 py-2">Range</th><th className="px-3 py-2">Head</th><th className="px-3 py-2">Body</th><th className="px-3 py-2">Leg</th></tr></thead><tbody>{damage.map((range, index) => <tr key={index} className="border-t border-white/[0.07] text-text-primary"><td className="px-3 py-2">{String(range.rangeStartMeters ?? '—')}–{String(range.rangeEndMeters ?? '—')} m</td>{['headDamage', 'bodyDamage', 'legDamage'].map((key) => <td key={key} className="px-3 py-2 font-mono tabular-nums">{String(range[key] ?? '—')}</td>)}</tr>)}</tbody></table></div> : null}</div>;
 }
 
-function CalloutList({ callouts, locale }: { callouts: unknown[]; locale?: string }) {
-  const names = callouts.map((item) => isObject(item) ? localizedText(item.regionName, locale) ?? localizedText(item.name, locale) : undefined).filter((name): name is string => Boolean(name));
-  return names.length ? <div className="mt-6"><h2 className="mb-2 text-[10px] font-semibold tracking-[0.16em] text-text-tertiary uppercase">Callouts</h2><div className="flex flex-wrap gap-1.5">{names.slice(0, 24).map((name, index) => <span key={`${name}-${index}`} className="rounded-full border border-white/10 bg-black/15 px-2.5 py-1 text-xs text-text-secondary">{name}</span>)}</div></div> : null;
+function mapPoint(map: Record<string, unknown>, location: unknown) {
+  if (!isObject(location)) return null;
+  const { xMultiplier, yMultiplier, xScalarToAdd, yScalarToAdd } = map;
+  if (typeof xMultiplier !== 'number' || !xMultiplier || typeof yMultiplier !== 'number' || !yMultiplier ||
+      typeof xScalarToAdd !== 'number' || typeof yScalarToAdd !== 'number' ||
+      typeof location.x !== 'number' || typeof location.y !== 'number') return null;
+
+  // The game world's Y axis runs horizontally on the minimap.
+  const left = location.y * xMultiplier + xScalarToAdd;
+  const top = location.x * yMultiplier + yScalarToAdd;
+  if (left < 0 || left > 1 || top < 0 || top > 1) return null;
+  return { left: `${left * 100}%`, top: `${top * 100}%` };
+}
+
+function CalloutList({ map, callouts, locale }: { map: Record<string, unknown>; callouts: unknown[]; locale?: string }) {
+  const [selected, setSelected] = useState(0);
+  const places = callouts.filter(isObject).map(item => ({
+    name: [localizedText(item.superRegionName, locale), localizedText(item.regionName, locale) ?? localizedText(item.name, locale)].filter(Boolean).join(' '),
+    point: mapPoint(map, item.location),
+  })).filter(place => place.name);
+  const current = places[selected] ?? places[0];
+  if (!current) return null;
+  const icon = typeof map.displayIcon === 'string' && map.displayIcon.startsWith('https://') && places.some(place => place.point) ? map.displayIcon : null;
+
+  return (
+    <section aria-label="Map callouts" className="mb-6 rounded-xl border border-border bg-surface p-4 sm:p-7">
+      <h2 className="font-display mb-4 text-3xl font-bold uppercase">Map callouts</h2>
+      <div className={icon ? 'grid items-center gap-5 md:grid-cols-2' : ''}>
+        {icon && <div className="relative mx-auto aspect-square w-full max-w-md">
+          <Image src={icon} fill unoptimized alt="Map layout" className="object-contain" />
+          {current.point && <span role="img" aria-label={current.name} style={current.point} className="absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-brand shadow-[0_0_0_7px_#ff46554d]"/>}
+        </div>}
+        <div>
+          {icon && <>
+            <label className="block text-sm text-text-secondary md:hidden">Show on map
+              <select value={selected} onChange={event => setSelected(Number(event.target.value))} className="mt-2 block w-full rounded-md border bg-bg-secondary p-3 text-base text-text-primary">
+                {places.map(({name}, index) => <option key={index} value={index}>{name}</option>)}
+              </select>
+            </label>
+            <p aria-live="polite" className="mb-4 hidden text-xl font-semibold md:block">{current.name}</p>
+            {!current.point && <p className="my-2 text-sm text-text-secondary">No coordinates available for this callout.</p>}
+          </>}
+          <div className={icon ? 'hidden flex-wrap gap-2 md:flex' : 'flex flex-wrap gap-2'}>
+            {places.map(({name}, index) => icon ?
+              <button key={index} type="button" onClick={() => setSelected(index)} aria-pressed={index === selected}
+                className="cursor-pointer rounded-md border border-border bg-bg-secondary px-3 py-2 text-sm hover:border-brand aria-pressed:border-brand aria-pressed:bg-brand-muted">{name}</button> :
+              <span key={index} className="rounded-md border border-border px-3 py-2 text-sm">{name}</span>)}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 function getHighlights(record: Record<string, unknown> | null): [string, unknown][] {

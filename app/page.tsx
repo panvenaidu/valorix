@@ -3,7 +3,7 @@ import { DashboardHome } from '@/components/dashboard/DashboardHome';
 
 export default function HomePage() {
   return (
-    <CatalogFrame>
+    <CatalogFrame wide>
       <DashboardHome />
     </CatalogFrame>
   );

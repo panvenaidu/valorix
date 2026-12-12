@@ -152,9 +152,9 @@ export function PersonalPerformance() {
         </p>
       </header>
 
-      <section aria-label="Performance summary" className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <section aria-label="Performance summary" className="mb-8 grid grid-cols-3 gap-2 sm:gap-3">
         <SummaryCard label="Win rate" value={summary.winRate === null ? '—' : `${summary.winRate}%`} detail={summary.winRate === null ? 'No decided matches yet' : 'Based on wins and losses'} />
-        <SummaryCard label="K/D" value={summary.kd} detail="Total kills ÷ total deaths" />
+        <SummaryCard label="K/D" value={summary.played ? summary.kd : '—'} detail="Total kills ÷ total deaths" />
         <SummaryCard label="Matches logged" value={String(summary.played)} detail="Saved on this device" />
       </section>
 
@@ -259,10 +259,10 @@ export function PersonalPerformance() {
 
 function SummaryCard({ label, value, detail }: { label: string; value: string; detail: string }) {
   return (
-    <div className="border-border bg-surface rounded-xl border p-5">
-      <p className="text-text-tertiary text-sm">{label}</p>
-      <p className="text-text-primary mt-2 text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
-      <p className="text-text-tertiary mt-1 text-xs">{detail}</p>
+    <div className="border-border bg-surface rounded-lg border p-2.5 sm:p-5">
+      <p className="text-text-tertiary text-xs sm:text-sm">{label}</p>
+      <p className="text-text-primary mt-2 text-xl font-semibold tracking-tight tabular-nums sm:text-3xl">{value}</p>
+      <p className="text-text-tertiary mt-1 hidden text-xs sm:block">{detail}</p>
     </div>
   );
 }
