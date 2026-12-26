@@ -375,6 +375,9 @@ body {
   min-width: 0;
   padding: 0 14px;
   font-size: 14px;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
   color: #f3f1ec;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.1);
