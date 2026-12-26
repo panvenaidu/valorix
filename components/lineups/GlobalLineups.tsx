@@ -27,6 +27,12 @@ const label = 'block text-[10.5px] font-bold tracking-[0.16em] text-[#6f7885] up
 
 export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agents: GlobalAgent[]; maps: string[]; initialAgent: string; initialMap: string }) {
   const { session } = useSession();
+  const chips = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = chips.current;
+    const picked = box?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (box && picked) box.scrollLeft = picked.offsetLeft - box.offsetLeft - 16;
+  }, []);
   const [agent, setAgent] = useState(agents.some((item) => item.uuid === initialAgent) ? initialAgent : '');
   const [map, setMap] = useState(maps.includes(initialMap) ? initialMap : '');
   const [query, setQuery] = useState('');
@@ -116,7 +122,7 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
       </div>
       <div>
         <span className={label}>Map</span>
-        <div className="no-scrollbar mt-2 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by map">
+        <div ref={chips} className="no-scrollbar mt-2 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by map">
           <button type="button" className="chip shrink-0 cursor-pointer" aria-pressed={!map} onClick={() => setMap('')}>All maps</button>
           {maps.map((name) => (
             <button key={name} type="button" className="chip shrink-0 cursor-pointer" aria-pressed={map === name} onClick={() => setMap(map === name ? '' : name)}>
