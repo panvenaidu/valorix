@@ -23,16 +23,16 @@ export function CatalogControls({
     <form
       action={action}
       method="get"
-      className="border-border bg-surface mb-6 flex min-w-0 flex-wrap gap-3 rounded-lg border p-3 sm:p-4"
+      className="panel mb-7 flex min-w-0 flex-wrap gap-3 p-3 sm:p-4"
     >
-      <label className="text-text-tertiary flex min-w-0 flex-[2_1_240px] flex-col gap-1 text-xs font-medium">
-        Search this catalog
+      <label className="flex min-w-0 flex-[2_1_240px] flex-col gap-1.5 text-[10.5px] font-bold tracking-[0.16em] text-[#6f7885] uppercase">
+        Search
         <input
           name="q"
           type="search"
           defaultValue={controls.find((item) => item.name === 'q')?.value ?? ''}
-          placeholder="Name"
-          className="border-border bg-bg-primary/60 text-text-primary placeholder:text-text-tertiary focus:border-border-brand h-10 min-w-0 rounded-lg border px-3 text-sm outline-none"
+          placeholder="Search by name"
+          className="field"
         />
       </label>
       {controls
@@ -40,7 +40,7 @@ export function CatalogControls({
         .map((control) => (
           <label
             key={control.name}
-            className="text-text-tertiary flex min-w-0 flex-[1_1_130px] flex-col gap-1 text-xs font-medium"
+            className="flex min-w-0 flex-[1_1_130px] flex-col gap-1.5 text-[10.5px] font-bold tracking-[0.16em] text-[#6f7885] uppercase"
           >
             {control.label}
             {control.type === 'text' ? (
@@ -48,13 +48,13 @@ export function CatalogControls({
                 name={control.name}
                 defaultValue={control.value}
                 placeholder={control.label}
-                className="border-border bg-bg-primary/60 text-text-primary focus:border-border-brand h-10 min-w-0 rounded-lg border px-2.5 text-sm outline-none"
+                className="field"
               />
             ) : (
               <select
                 name={control.name}
                 defaultValue={control.value}
-                className="border-border bg-bg-primary/60 text-text-primary focus:border-border-brand h-10 min-w-0 rounded-lg border px-2.5 text-sm outline-none"
+                className="field"
               >
                 {control.name !== 'language' ? <option value="">All</option> : null}
                 {control.options?.map((option) => (
@@ -68,14 +68,16 @@ export function CatalogControls({
         ))}
       <div className="flex items-end gap-2">
         <button
-          className="bg-brand hover:bg-brand-dark h-10 cursor-pointer rounded-lg px-4 text-sm font-semibold text-white transition-colors"
+          className="btn btn-primary cursor-pointer"
+          style={{ minHeight: 46 }}
           type="submit"
         >
           Apply
         </button>
         <a
           href={resetHref}
-          className="border-border bg-surface hover:bg-surface-hover text-text-secondary inline-flex h-10 items-center rounded-lg border px-3 text-sm"
+          className="btn btn-ghost"
+          style={{ minHeight: 46 }}
         >
           Reset
         </a>
