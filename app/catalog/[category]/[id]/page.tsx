@@ -5,7 +5,11 @@ import { CatalogFrame } from '@/components/catalog/CatalogFrame';
 import { CatalogRecord } from '@/components/catalog/CatalogRecord';
 import { recordName } from '@/components/catalog/catalog-utils';
 import { getEndpointById, VALORANT_ENDPOINTS } from '@/lib/valorant-catalog';
-import { getValorantCatalogDetail, ValorantApiError } from '@/services/valorant';
+import { getValorantCatalogDetail, listValorantCatalog, ValorantApiError } from '@/services/valorant';
+import { AgentProfile } from '@/components/agents/AgentProfile';
+import { MapProfile } from '@/components/maps/MapProfile';
+import { WeaponProfile } from '@/components/weapons/WeaponProfile';
+import { cleanAgents, type Agent, type GameMap, type Weapon } from '@/lib/game';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 type PageProps = { params: Promise<{ category: string; id: string }>; searchParams: SearchParams };
@@ -15,7 +19,21 @@ function one(value: string | string[] | undefined): string | undefined {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { category } = await params;
+  const { category, id } = await params;
+  const detailId = category === 'agents' ? 'agent' : category === 'maps' ? 'map' : category === 'weapons' ? 'weapon' : null;
+  if (detailId) {
+    try {
+      const response = await getValorantCatalogDetail<{ displayName?: string; description?: string; narrativeDescription?: string }>(detailId, id);
+      const name = response.data.displayName ?? 'Record';
+      return {
+        title: name,
+        description:
+          response.data.description ?? response.data.narrativeDescription ?? `${name} on Valorix: stats, details and more.`,
+      };
+    } catch {
+      // fall through to the generic title
+    }
+  }
   return {
     title: `${getEndpointById(category)?.label ?? category} record`,
     description: `Explore an individual ${category} record from the public VALORANT catalog.`,
@@ -51,6 +69,40 @@ export default async function CatalogDetailPage({ params, searchParams }: PagePr
     const response = await getValorantCatalogDetail(detail.id, id, { language });
     const record = response.data;
     const title = recordName(record, language);
+    if (language === 'en-US' && detail.id === 'agent') {
+      const agent = record as Agent;
+      let prev: Agent | undefined;
+      let next: Agent | undefined;
+      try {
+        const list = cleanAgents((await listValorantCatalog<Agent>('agents', { filters: { isPlayableCharacter: true } })).data);
+        const at = list.findIndex((item) => item.uuid === agent.uuid);
+        if (at >= 0) {
+          prev = list[(at - 1 + list.length) % list.length];
+          next = list[(at + 1) % list.length];
+        }
+      } catch {
+        // navigation is optional
+      }
+      return (
+        <CatalogFrame wide>
+          <AgentProfile agent={agent} prev={prev} next={next} />
+        </CatalogFrame>
+      );
+    }
+    if (language === 'en-US' && detail.id === 'map') {
+      return (
+        <CatalogFrame wide>
+          <MapProfile map={record as GameMap} />
+        </CatalogFrame>
+      );
+    }
+    if (language === 'en-US' && detail.id === 'weapon') {
+      return (
+        <CatalogFrame wide>
+          <WeaponProfile weapon={record as Weapon} />
+        </CatalogFrame>
+      );
+    }
     return (
       <CatalogFrame>
         <CatalogRecord

@@ -163,15 +163,15 @@ export function RecordCard({
   const agent = endpoint.category === 'agents';
   const map = endpoint.category === 'maps';
   const card = (
-    <article className="group border-border bg-surface hover:border-brand/60 hover:bg-surface-hover h-full overflow-hidden rounded-lg border transition-colors">
+    <article className="group relative h-full overflow-hidden border border-white/[0.07] bg-[#0f151c] transition-[border-color,transform,background] duration-300 hover:-translate-y-1 hover:border-[#ff4655]/50 hover:bg-[#121a23]">
       {typeof image === 'string' && image.startsWith('https://') ? (
         <div
           className={
             agent
               ? 'aspect-[6/5] overflow-hidden bg-[radial-gradient(ellipse_at_bottom,#58313e,#15202d)]'
               : map
-                ? 'bg-bg-secondary h-28 overflow-hidden'
-                : 'bg-bg-secondary h-44 overflow-hidden'
+                ? 'h-32 overflow-hidden bg-[#121a24]'
+                : 'grid h-44 place-items-center overflow-hidden bg-[radial-gradient(70%_60%_at_50%_50%,rgba(255,255,255,0.05),transparent_70%)]'
           }
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- Catalog imagery is served by arbitrary upstream hosts. */}
@@ -179,36 +179,41 @@ export function RecordCard({
             src={image}
             alt=""
             loading="lazy"
-            className={`h-full w-full transition-transform duration-300 motion-safe:group-hover:scale-105 ${map ? 'object-cover' : agent ? 'object-contain object-bottom' : 'object-contain p-4'}`}
+            className={`h-full w-full transition-transform duration-500 motion-safe:group-hover:scale-105 ${map ? 'object-cover' : agent ? 'object-contain object-bottom' : 'object-contain p-5 drop-shadow-[0_12px_18px_rgba(0,0,0,0.5)]'}`}
           />
         </div>
-      ) : null}
-      <div className="p-3 sm:p-4">
+      ) : (
+        <div className="grid h-20 place-items-center border-b border-white/[0.05] bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.02)_0_8px,transparent_8px_16px)]">
+          <span className="font-mono-hud text-[10px] tracking-[0.2em] text-[#4b5563] uppercase">{endpoint.label}</span>
+        </div>
+      )}
+      <div className="p-4">
         <h2
           className={
             agent || map
-              ? 'font-display text-2xl font-bold break-words uppercase sm:text-3xl'
-              : 'text-base font-semibold break-words'
+              ? 'display text-3xl break-words text-[#f3f1ec]'
+              : 'text-[15px] font-semibold break-words text-[#e5e8ec] group-hover:text-white'
           }
         >
           {label}
         </h2>
         {agent && (
-          <p className="text-brand-light mt-1 text-[11px] font-semibold tracking-widest uppercase">
+          <p className="mt-1.5 text-[10.5px] font-bold tracking-[0.16em] text-[#ff6b77] uppercase">
             {roleName || 'Non-playable'}
           </p>
         )}
         {!agent && description ? (
-          <p className="text-text-secondary mt-2 line-clamp-2 text-sm leading-5">{description}</p>
+          <p className="mt-2 line-clamp-2 text-[13px] leading-5 text-[#8a93a1]">{description}</p>
         ) : null}
       </div>
+      <span aria-hidden="true" className="absolute top-3 right-3 size-3 border-t-2 border-r-2 border-white/25 transition-all group-hover:size-4 group-hover:border-white/70" />
     </article>
   );
   return href ? (
     <Link
       href={href}
       prefetch={false}
-      className="focus-visible:ring-brand min-w-0 rounded-lg focus-visible:ring-2"
+      className="min-w-0"
     >
       {card}
     </Link>
@@ -233,32 +238,32 @@ export function Pagination({
     return `${href}?${search.toString()}`;
   };
   return (
-    <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-      <p className="text-text-tertiary text-sm">
-        Page {page} of {Math.max(pageCount, 1)}
+    <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-6">
+      <p className="font-mono-hud text-xs tracking-[0.12em] text-[#6f7885] uppercase">
+        Page {String(page).padStart(2, '0')} / {String(Math.max(pageCount, 1)).padStart(2, '0')}
       </p>
       <div className="flex gap-2">
         {page > 1 ? (
           <Link
-            className="border-border bg-surface hover:bg-surface-hover rounded-lg border px-4 py-2 text-sm"
+            className="btn btn-ghost"
             href={url(page - 1)}
           >
             Previous
           </Link>
         ) : (
-          <span className="border-border text-text-tertiary rounded-lg border px-4 py-2 text-sm opacity-50">
+          <span className="btn btn-ghost pointer-events-none opacity-30">
             Previous
           </span>
         )}
         {page < pageCount ? (
           <Link
-            className="border-border bg-surface hover:bg-surface-hover rounded-lg border px-4 py-2 text-sm"
+            className="btn btn-primary"
             href={url(page + 1)}
           >
             Next
           </Link>
         ) : (
-          <span className="border-border text-text-tertiary rounded-lg border px-4 py-2 text-sm opacity-50">
+          <span className="btn btn-ghost pointer-events-none opacity-30">
             Next
           </span>
         )}

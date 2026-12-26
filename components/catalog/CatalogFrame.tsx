@@ -1,5 +1,6 @@
+import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { CatalogNavigation } from './CatalogNavigation';
+import { CatalogNavigation, Logo } from './CatalogNavigation';
 import styles from './catalog-frame.module.css';
 
 export function CatalogFrame({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
@@ -13,11 +14,47 @@ export function CatalogFrame({ children, wide = false }: { children: ReactNode; 
         {children}
       </main>
       <footer className={styles.footer}>
-        <span>
-          Game data by <a href="https://valorant-api.com/">Valorant-API</a> · Artwork by{' '}
-          <a href="https://playvalorant.com/en-us/media/">Riot Games</a>
-        </span>
-        <span>Valorix is an independent fan project unaffiliated with Riot Games.</span>
+        <div className={styles.footerInner}>
+          <div className={styles.footerBrand}>
+            <Link href="/" className="flex items-center gap-2.5 font-[family-name:var(--font-display)] text-2xl font-bold tracking-wider italic">
+              <Logo className="text-[#ff4655]" />
+              VALORIX
+            </Link>
+            <p>The fast, good-looking companion for agents, maps, weapons and your own match stats.</p>
+          </div>
+          <div>
+            <h4>Explore</h4>
+            <ul>
+              <li><Link href="/catalog/agents">Agents</Link></li>
+              <li><Link href="/catalog/maps">Maps</Link></li>
+              <li><Link href="/catalog/weapons">Weapons</Link></li>
+              <li><Link href="/catalog/weapons?endpoint=weapon-skins">Skins</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Collections</h4>
+            <ul>
+              <li><Link href="/catalog/competitive-tiers">Ranks</Link></li>
+              <li><Link href="/catalog/player-cards">Player cards</Link></li>
+              <li><Link href="/catalog/bundles">Bundles</Link></li>
+              <li><Link href="/catalog">Full catalog</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h4>You</h4>
+            <ul>
+              <li><Link href="/performance">Match log</Link></li>
+              <li><Link href="/performance">Win rate and K/D</Link></li>
+            </ul>
+          </div>
+          <div className={styles.legal}>
+            <span>
+              Game data by <a href="https://valorant-api.com/">Valorant-API</a> · Artwork © <a href="https://playvalorant.com/en-us/media/">Riot Games</a>
+            </span>
+            <span>Valorix is an independent fan project, not affiliated with Riot Games.</span>
+          </div>
+        </div>
+        <div className={styles.watermark} aria-hidden="true">VALORIX</div>
       </footer>
     </div>
   );
