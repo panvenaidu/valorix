@@ -25,10 +25,17 @@
   position: sticky;
   top: 0;
   z-index: 40;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+/* The blur sits on a pseudo-element so the fixed mobile sheet is not trapped inside the header. */
+.header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: rgba(9, 13, 18, 0.74);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 .header::after {
   content: '';
@@ -409,7 +416,8 @@
     display: flex;
     flex-direction: column;
     padding: 18px 5% 32px;
-    background: rgba(9, 13, 18, 0.98);
+    overflow-y: auto;
+    background: #090d12;
     transform: translateY(-8px);
     opacity: 0;
     visibility: hidden;
