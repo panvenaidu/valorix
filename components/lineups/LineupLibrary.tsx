@@ -3,19 +3,24 @@
 import Link from 'next/link';
 import { type FormEvent, type PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { db, useSession } from '@/lib/auth';
-import { PHOTO_MAX, VIDEO_MAX_BYTES, VIDEO_MAX_SECONDS, MediaError, extFor, probeVideo, shrinkPhoto, shrinkVideo } from '@/lib/media';
+import { PHOTO_MAX, VIDEO_MAX_BYTES, VIDEO_MAX_SECONDS, MediaError, extFor, probeVideo, shrinkPhoto, shrinkVideo, videoPoster } from '@/lib/media';
 import { removeFiles, signedUrls, uploadFile } from '@/lib/storage';
+import { LineupMedia, Lightbox } from './LineupMedia';
 
 export type LineupAgent = { uuid: string; name: string; icon: string; color: string };
 
-type Lineup = {
+export type Lineup = {
   id: string;
   agent: string;
+  map: string;
   title: string;
   folder: string | null;
   note: string | null;
   kind: 'video' | 'photos';
   media: string[];
+  poster: string | null;
+  is_public: boolean;
+  author: string | null;
   starred: boolean;
   position: number;
   created_at: string;
@@ -69,7 +74,7 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: strin
       .then(async (list) => {
         if (!alive) return;
         setRows(list);
-        const signed = await signedUrls(list.flatMap((row) => row.media)).catch(() => ({}));
+        const signed = await signedUrls(list.flatMap((row) => [...row.media, ...(row.poster ? [row.poster] : [])])).catch(() => ({}));
         if (alive) setUrls(signed);
       })
       .catch(() => alive && setError('Could not load your lineups. Try again in a moment.'))
@@ -91,7 +96,7 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: strin
       if (view.type === 'starred' && !row.starred) return false;
       if (view.type === 'folder' && (row.folder ?? UNSORTED) !== view.name) return false;
       if (!q) return true;
-      return [row.title, row.folder ?? '', row.note ?? ''].some((text) => text.toLowerCase().includes(q));
+      return [row.title, row.map, row.folder ?? '', row.note ?? ''].some((text) => text.toLowerCase().includes(q));
     });
   }, [rows, query, view]);
 
@@ -135,7 +140,7 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: strin
     setRows((current) => current.filter((item) => item.id !== row.id));
     try {
       await db(`lineups?id=eq.${row.id}`, { method: 'DELETE' });
-      await removeFiles(row.media);
+      await removeFiles([...row.media, ...(row.poster ? [row.poster] : [])]);
     } catch {
       setError('Could not delete that lineup. Refresh and try again.');
     }
@@ -148,12 +153,13 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: strin
       <section className="panel relative overflow-hidden p-8 text-center sm:p-12">
         <h2 className="display text-5xl text-[#f3f1ec]">Save your {agent.name} lineups</h2>
         <p className="mx-auto mt-3 max-w-md leading-7 text-[#a3acb8]">
-          Upload short clips or a few screenshots, sort them into folders like Ascent or Lotus, star your favorites and find any of them in seconds.
+          Upload short clips or a few screenshots, sort them into folders, star your favorites and find any of them in seconds. Share the best ones to Global.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link href={`/login?next=/lineups/${agent.uuid}`} className="btn btn-primary">Sign in</Link>
           <Link href={`/signup?next=/lineups/${agent.uuid}`} className="btn btn-ghost">Create free account</Link>
         </div>
+        <Link href={`/lineups/global?agent=${agent.uuid}`} className="mt-5 inline-block text-sm font-semibold text-[#ff6b77] hover:underline">Browse public {agent.name} lineups</Link>
       </section>
     );
   }
@@ -174,6 +180,7 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: strin
         <button type="button" onClick={() => setAdding((open) => !open)} className="btn btn-primary cursor-pointer" aria-expanded={adding}>
           {adding ? 'Close' : '+ Add lineup'}
         </button>
+        <Link href={`/lineups/global?agent=${agent.uuid}`} className="btn btn-ghost">Global {agent.name} lineups</Link>
       </div>
 
       {adding && (
@@ -183,10 +190,12 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: strin
           defaultFolder={view.type === 'folder' && view.name !== UNSORTED ? view.name : ''}
           top={rows.length ? Math.min(...rows.map((row) => row.position)) - 1 : 0}
           userId={session.user.id}
+          author={(session.user.user_metadata?.display_name || session.user.user_metadata?.full_name || 'Player').slice(0, 40)}
+          maps={maps}
           onDone={async (row) => {
             setRows((current) => [row, ...current]);
             setAdding(false);
-            const signed = await signedUrls(row.media).catch(() => ({}));
+            const signed = await signedUrls([...row.media, ...(row.poster ? [row.poster] : [])]).catch(() => ({}));
             setUrls((current) => ({ ...current, ...signed }));
           }}
         />
@@ -244,7 +253,8 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: strin
                   dragging={dragging}
                   suggestions={[...new Set([...folders, ...maps])]}
                   onStar={() => patch(row.id, { starred: !row.starred })}
-                  onSave={(title, folder) => patch(row.id, { title, folder })}
+                  maps={maps}
+                  onSave={(changes) => patch(row.id, changes)}
                   onDelete={() => remove(row)}
                   onMove={move}
                   onOpen={setLightbox}
@@ -256,16 +266,10 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: strin
       )}
 
       <p className="text-xs leading-5 text-[#6f7885]">
-        Only you can see your lineups. Drag the dots on a card to change the order.
+        Only you can see your lineups unless you share one to Global. Drag the dots on a card to change the order.
       </p>
 
-      {lightbox && (
-        <div role="dialog" aria-modal="true" aria-label="Photo" className="fixed inset-0 z-[80] grid place-items-center bg-black/90 p-4" onClick={() => setLightbox(null)}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- signed storage link */}
-          <img src={lightbox} alt="" className="max-h-full max-w-full object-contain" />
-          <button type="button" className="btn btn-ghost absolute top-4 right-4 cursor-pointer" onClick={() => setLightbox(null)}>Close</button>
-        </div>
-      )}
+      <Lightbox src={lightbox} onClose={() => setLightbox(null)} />
     </div>
   );
 }
@@ -360,6 +364,7 @@ function LineupCard({
   grip,
   dragging,
   suggestions,
+  maps,
   onStar,
   onSave,
   onDelete,
@@ -371,8 +376,9 @@ function LineupCard({
   grip: GripProps;
   dragging: boolean;
   suggestions: string[];
+  maps: string[];
   onStar: () => void;
-  onSave: (title: string, folder: string | null) => void;
+  onSave: (changes: Partial<Lineup>) => void;
   onDelete: () => void;
   onMove: (step: -1 | 1) => void;
   onOpen: (url: string) => void;
@@ -381,31 +387,10 @@ function LineupCard({
   const listId = `folders-${row.id}`;
   return (
     <article className={`panel overflow-hidden transition-[border-color,opacity] ${dragging ? 'border-[#ff4655] opacity-80' : ''}`}>
-      <div className="relative bg-black">
-        {row.kind === 'video' ? (
-          urls[row.media[0]!] ? (
-            <video src={urls[row.media[0]!]} controls playsInline preload="metadata" className="aspect-video w-full bg-black" />
-          ) : (
-            <div className="grid aspect-video place-items-center text-sm text-[#6f7885]">Loading clip…</div>
-          )
-        ) : (
-          <div className="no-scrollbar flex aspect-video snap-x snap-mandatory overflow-x-auto">
-            {row.media.map((path, index) => (
-              <button key={path} type="button" onClick={() => urls[path] && onOpen(urls[path]!)} className="relative h-full w-full shrink-0 cursor-zoom-in snap-center">
-                {urls[path] ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- signed storage link
-                  <img src={urls[path]} alt={`Step ${index + 1}`} className="h-full w-full object-contain" loading="lazy" />
-                ) : (
-                  <span className="grid h-full place-items-center text-sm text-[#6f7885]">Loading…</span>
-                )}
-                {row.media.length > 1 && (
-                  <span className="absolute bottom-2 left-2 bg-black/70 px-2 py-0.5 text-[11px] font-bold tracking-[0.12em] text-white uppercase">
-                    Step {index + 1}/{row.media.length}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
+      <div className="relative">
+        <LineupMedia kind={row.kind} media={row.media} poster={row.poster} urls={urls} onOpen={onOpen} />
+        {row.is_public && (
+          <span className="pointer-events-none absolute top-2 left-2 bg-[#3fd8b5] px-2 py-0.5 text-[10px] font-bold tracking-[0.14em] text-[#06130f] uppercase">Public</span>
         )}
       </div>
       {editing ? (
@@ -415,17 +400,24 @@ function LineupCard({
             event.preventDefault();
             const data = new FormData(event.currentTarget);
             const title = String(data.get('title') ?? '').trim().slice(0, 80);
+            const map = String(data.get('map') ?? '').trim().slice(0, 40);
             const folder = String(data.get('folder') ?? '').trim().slice(0, 40);
-            if (!title) return;
-            onSave(title, folder || null);
+            if (!title || !map) return;
+            onSave({ title, map, folder: folder || null, is_public: data.get('public') === 'on' });
             setEditing(false);
           }}
         >
           <label className={label}>Name<input name="title" defaultValue={row.title} className="field mt-2" required maxLength={80} /></label>
+          <label className={label}>Map
+            <select name="map" defaultValue={row.map} className="field mt-2" required>
+              {[...new Set([row.map, ...maps])].map((name) => <option key={name} value={name}>{name}</option>)}
+            </select>
+          </label>
           <label className={label}>Folder
             <input name="folder" defaultValue={row.folder ?? ''} list={listId} className="field mt-2" maxLength={40} placeholder="No folder" />
             <datalist id={listId}>{suggestions.map((name) => <option key={name} value={name} />)}</datalist>
           </label>
+          <ShareToggle defaultChecked={row.is_public} />
           <div className="flex gap-2">
             <button type="submit" className="btn btn-primary cursor-pointer">Save</button>
             <button type="button" onClick={() => setEditing(false)} className="btn btn-ghost cursor-pointer">Cancel</button>
@@ -444,7 +436,8 @@ function LineupCard({
           <div className="min-w-0 flex-1">
             <h3 className="truncate font-semibold text-[#eef0f3]">{row.title}</h3>
             <p className="mt-0.5 truncate text-xs text-[#7c8592]">
-              {row.folder ?? 'No folder'} · {row.kind === 'video' ? 'Clip' : `${row.media.length} ${row.media.length === 1 ? 'photo' : 'photos'}`}
+              {row.map}
+              {row.folder && row.folder !== row.map ? ` · ${row.folder}` : ''} · {row.kind === 'video' ? 'Clip' : `${row.media.length} ${row.media.length === 1 ? 'photo' : 'photos'}`}
             </p>
             {row.note && <p className="mt-1.5 line-clamp-2 text-sm text-[#a3acb8]">{row.note}</p>}
           </div>
@@ -453,14 +446,23 @@ function LineupCard({
           </button>
           <details className="relative shrink-0">
             <summary className="grid size-9 cursor-pointer list-none place-items-center text-xl leading-none text-[#8f98a5] hover:text-white" aria-label="More options">⋯</summary>
-            <div className="absolute right-0 bottom-10 z-10 w-40 border border-white/10 bg-[#121823] py-1 text-sm shadow-xl">
-              {[
-                ['Rename or move', () => setEditing(true)],
+            <div className="absolute right-0 bottom-10 z-10 w-44 border border-white/10 bg-[#121823] py-1 text-sm shadow-xl">
+              {([
+                ['Edit', () => setEditing(true)],
+                [row.is_public ? 'Make private' : 'Share to Global', () => onSave({ is_public: !row.is_public })],
                 ['Move up', () => onMove(-1)],
                 ['Move down', () => onMove(1)],
-              ].map(([text, action]) => (
-                <button key={text as string} type="button" onClick={(event) => { (event.currentTarget.closest('details') as HTMLDetailsElement).open = false; (action as () => void)(); }} className="block w-full cursor-pointer px-3 py-2 text-left text-[#d5dae0] hover:bg-white/5">
-                  {text as string}
+              ] as Array<[string, () => void]>).map(([text, action]) => (
+                <button
+                  key={text}
+                  type="button"
+                  onClick={(event) => {
+                    (event.currentTarget.closest('details') as HTMLDetailsElement).open = false;
+                    action();
+                  }}
+                  className="block w-full cursor-pointer px-3 py-2 text-left text-[#d5dae0] hover:bg-white/5"
+                >
+                  {text}
                 </button>
               ))}
               <button type="button" onClick={onDelete} className="block w-full cursor-pointer px-3 py-2 text-left text-[#ff6b77] hover:bg-white/5">Delete</button>
@@ -472,12 +474,26 @@ function LineupCard({
   );
 }
 
+function ShareToggle({ defaultChecked = false }: { defaultChecked?: boolean }) {
+  return (
+    <label className="flex cursor-pointer items-start gap-3 border border-white/10 bg-white/[0.02] p-3">
+      <input type="checkbox" name="public" defaultChecked={defaultChecked} className="mt-1 size-4 accent-[#ff4655]" />
+      <span>
+        <span className="block text-sm font-semibold text-[#eef0f3]">Share to Global</span>
+        <span className="block text-xs leading-5 text-[#7c8592]">Anyone can find it in Global, with your display name. You can make it private again any time.</span>
+      </span>
+    </label>
+  );
+}
+
 function AddLineup({
   agent,
   suggestions,
   defaultFolder,
   top,
   userId,
+  author,
+  maps,
   onDone,
 }: {
   agent: LineupAgent;
@@ -485,6 +501,8 @@ function AddLineup({
   defaultFolder: string;
   top: number;
   userId: string;
+  author: string;
+  maps: string[];
   onDone: (row: Lineup) => void;
 }) {
   const [kind, setKind] = useState<'video' | 'photos'>('video');
@@ -492,32 +510,55 @@ function AddLineup({
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  const running = useRef(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (running.current) return;
     const data = new FormData(event.currentTarget);
     const title = String(data.get('title') ?? '').trim().slice(0, 80);
-    const folder = String(data.get('folder') ?? '').trim().slice(0, 40) || null;
+    const map = String(data.get('map') ?? '').trim().slice(0, 40);
+    const folder = (String(data.get('folder') ?? '').trim() || map).slice(0, 40) || null;
     const note = String(data.get('note') ?? '').trim().slice(0, 300) || null;
+    const isPublic = data.get('public') === 'on';
     setError('');
     if (!title) return setError('Give this lineup a name.');
+    if (!map) return setError('Pick the map.');
     if (!files.length) return setError(kind === 'video' ? 'Pick a video.' : 'Pick at least one photo.');
+    running.current = true;
     setBusy(true);
     const id = uid();
     const uploaded: string[] = [];
+    let posterPath: string | null = null;
     try {
       const blobs: Blob[] = [];
+      let poster: Blob | null = null;
       if (kind === 'video') {
         const file = files[0]!;
         const info = await probeVideo(file);
         if (info.seconds > VIDEO_MAX_SECONDS + 0.5) throw new MediaError(`This clip is ${Math.round(info.seconds)} seconds. Keep it to ${VIDEO_MAX_SECONDS} seconds or less.`);
         const short = Math.min(info.width, info.height);
-        const ok = file.size <= VIDEO_MAX_BYTES && short <= 1080 && /^video\/(mp4|quicktime|webm)/.test(file.type);
-        if (ok) blobs.push(file);
-        else {
-          setStatus('Shrinking video… 0%');
-          blobs.push(await shrinkVideo(file, (done) => setStatus(`Shrinking video… ${Math.round(done * 100)}%`)));
+        const small = file.type === 'video/mp4' && file.size <= 15 * 1024 * 1024 && short <= 1080;
+        setPreparing(true);
+        if (small) {
+          blobs.push(file);
+          setStatus('Preparing clip…');
+          poster = await videoPoster(file, stage.current);
+        } else {
+          setStatus('Shrinking clip… 0%');
+          try {
+            const result = await shrinkVideo(file, (done) => setStatus(`Shrinking clip… ${Math.round(done * 100)}%`), stage.current);
+            blobs.push(result.blob);
+            poster = result.poster;
+          } catch (problem) {
+            if (file.size > VIDEO_MAX_BYTES) throw problem;
+            blobs.push(file);
+            poster = await videoPoster(file, stage.current);
+          }
         }
+        setPreparing(false);
       } else {
         setStatus('Preparing photos…');
         for (const file of files.slice(0, PHOTO_MAX)) blobs.push(await shrinkPhoto(file));
@@ -527,10 +568,17 @@ function AddLineup({
         await uploadFile(path, blobs[i]!, (done) => setStatus(`Uploading${blobs.length > 1 ? ` ${i + 1} of ${blobs.length}` : ''}… ${Math.round(done * 100)}%`));
         uploaded.push(path);
       }
+      if (poster) {
+        posterPath = `${userId}/${agent.uuid}/${id}/poster.jpg`;
+        await uploadFile(posterPath, poster).catch(() => {
+          posterPath = null;
+        });
+        if (posterPath) uploaded.push(posterPath);
+      }
       setStatus('Saving…');
       const [row] = await db<Lineup[]>('lineups', {
         method: 'POST',
-        body: JSON.stringify({ id, agent: agent.uuid, title, folder, note, kind, media: uploaded, position: top }),
+        body: JSON.stringify({ id, agent: agent.uuid, map, title, folder, note, kind, media: uploaded.filter((path) => path !== posterPath), poster: posterPath, is_public: isPublic, author, position: top }),
       });
       if (!row) throw new Error();
       onDone(row);
@@ -538,6 +586,8 @@ function AddLineup({
       await removeFiles(uploaded);
       setError(problem instanceof Error && problem.message ? problem.message : 'Could not save this lineup. Try again.');
     } finally {
+      running.current = false;
+      setPreparing(false);
       setBusy(false);
       setStatus('');
     }
@@ -546,12 +596,18 @@ function AddLineup({
   return (
     <form onSubmit={submit} className="panel relative space-y-4 p-5 sm:p-6">
       <span aria-hidden="true" className="absolute top-0 left-6 h-0.5 w-10" style={{ background: agent.color }} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-3">
         <label className={label}>Name
-          <input name="title" className="field mt-2" required maxLength={80} placeholder="e.g. A site smoke from spawn" />
+          <input name="title" className="field mt-2" required maxLength={80} placeholder="e.g. A site smoke from spawn" disabled={busy} />
         </label>
-        <label className={label}>Folder
-          <input name="folder" className="field mt-2" list="lineup-folders" maxLength={40} defaultValue={defaultFolder} placeholder="e.g. Ascent" />
+        <label className={label}>Map
+          <select name="map" className="field mt-2" required defaultValue={maps.includes(defaultFolder) ? defaultFolder : ''} disabled={busy}>
+            <option value="" disabled>Pick a map</option>
+            {maps.map((name) => <option key={name} value={name}>{name}</option>)}
+          </select>
+        </label>
+        <label className={label}>Folder (optional)
+          <input name="folder" className="field mt-2" list="lineup-folders" maxLength={40} defaultValue={maps.includes(defaultFolder) ? '' : defaultFolder} placeholder="Same as the map" disabled={busy} />
           <datalist id="lineup-folders">{suggestions.map((name) => <option key={name} value={name} />)}</datalist>
         </label>
       </div>
@@ -559,7 +615,7 @@ function AddLineup({
         <span className={label}>Type</span>
         <div className="mt-2 inline-flex border border-white/10" role="group" aria-label="Lineup type">
           {(['video', 'photos'] as const).map((value) => (
-            <button key={value} type="button" aria-pressed={kind === value} onClick={() => { setKind(value); setFiles([]); }} className={`cursor-pointer px-5 py-2.5 text-sm font-semibold ${kind === value ? 'bg-[#ff4655] text-white' : 'text-[#a3acb8] hover:text-white'}`}>
+            <button key={value} type="button" disabled={busy} aria-pressed={kind === value} onClick={() => { setKind(value); setFiles([]); setError(''); }} className={`cursor-pointer px-5 py-2.5 text-sm font-semibold ${kind === value ? 'bg-[#ff4655] text-white' : 'text-[#a3acb8] hover:text-white'}`}>
               {value === 'video' ? 'Video' : 'Photos'}
             </button>
           ))}
@@ -569,6 +625,7 @@ function AddLineup({
         <input
           key={kind}
           type="file"
+          disabled={busy}
           className="field mt-2 cursor-pointer file:mr-3 file:cursor-pointer file:border-0 file:bg-white/10 file:px-3 file:py-1.5 file:text-white"
           accept={kind === 'video' ? 'video/mp4,video/quicktime,video/webm,video/*' : 'image/*'}
           multiple={kind === 'photos'}
@@ -579,15 +636,17 @@ function AddLineup({
             setFiles(kind === 'photos' ? list.slice(0, PHOTO_MAX) : list.slice(0, 1));
           }}
         />
-        <span className="mt-2 block normal-case tracking-normal text-[12px] font-normal text-[#7c8592]">
+        <span className="mt-2 block text-[12px] font-normal tracking-normal text-[#7c8592] normal-case">
           {kind === 'video'
-            ? `Up to ${VIDEO_MAX_SECONDS} seconds. Clips over 25 MB or above 1080p are shrunk to 720p on your device first, without sound.`
+            ? `Up to ${VIDEO_MAX_SECONDS} seconds. Big clips are shrunk to 720p on your device first, without sound. Keep this screen open while it plays through once.`
             : 'Add them in order: where to stand, where to aim, where it lands.'}
         </span>
       </label>
+      <div ref={stage} className={preparing ? 'overflow-hidden border border-white/10' : 'hidden'} aria-hidden="true" />
       <label className={label}>Note (optional)
-        <textarea name="note" className="field mt-2 min-h-20" maxLength={300} placeholder="e.g. Jump throw, aim at the top of the antenna" />
+        <textarea name="note" className="field mt-2 min-h-20" maxLength={300} placeholder="e.g. Jump throw, aim at the top of the antenna" disabled={busy} />
       </label>
+      <ShareToggle />
       {error && <p role="alert" className="text-sm text-[#f6b545]">{error}</p>}
       <button type="submit" disabled={busy} className="btn btn-primary w-full cursor-pointer disabled:cursor-wait disabled:opacity-60 sm:w-auto">
         {busy ? status || 'Working…' : 'Save lineup'}

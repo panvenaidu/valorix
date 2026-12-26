@@ -197,6 +197,10 @@ export function CatalogNavigation() {
           My stats
           <small>Match log</small>
         </Link>
+        <Link href="/upcoming" tabIndex={menu ? 0 : -1} aria-current={path === '/upcoming' ? 'page' : undefined}>
+          Upcoming
+          <small>What&apos;s next</small>
+        </Link>
         <Link href={session ? '/account' : '/login'} tabIndex={menu ? 0 : -1} aria-current={path === '/account' || path === '/login' ? 'page' : undefined}>
           {session ? 'Account' : 'Sign in'}
           <small>{session ? player : 'Sync your stats'}</small>

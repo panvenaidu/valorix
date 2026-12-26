@@ -36,20 +36,32 @@ export async function uploadFile(path: string, file: Blob, onProgress?: (done: n
   });
 }
 
-/** Returns viewable links for files in the player's folder. Links last six hours. */
+/** Returns viewable links for the player's own files, or for public lineup files when signed out. Links last six hours. */
 export async function signedUrls(paths: string[]): Promise<Record<string, string>> {
   if (!paths.length) return {};
-  const session = await token();
-  const response = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/${BUCKET}`, {
-    method: 'POST',
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ expiresIn: 21600, paths }),
-  });
-  if (!response.ok) throw new AuthError('Could not load your lineup files.');
-  const rows = (await response.json()) as Array<{ path?: string; signedURL?: string | null; error?: string | null }>;
+  const session = await getSession();
   const out: Record<string, string> = {};
-  for (const row of rows) if (row.path && row.signedURL) out[row.path] = `${SUPABASE_URL}/storage/v1${row.signedURL}`;
+  for (let i = 0; i < paths.length; i += 100) {
+    const response = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/${BUCKET}`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_KEY, ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expiresIn: 21600, paths: paths.slice(i, i + 100) }),
+    });
+    if (!response.ok) throw new AuthError('Could not load the lineup files.');
+    const rows = (await response.json()) as Array<{ path?: string; signedURL?: string | null; error?: string | null }>;
+    for (const row of rows) if (row.path && row.signedURL) out[row.path] = `${SUPABASE_URL}/storage/v1${row.signedURL}`;
+  }
   return out;
+}
+
+/** Reads public rows without needing a sign-in, as the signed-in player when there is one. */
+export async function publicRows<T>(path: string): Promise<T> {
+  const session = await getSession();
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    headers: { apikey: SUPABASE_KEY, ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}) },
+  });
+  if (!response.ok) throw new AuthError('Could not load lineups right now.');
+  return (await response.json()) as T;
 }
 
 export async function removeFiles(paths: string[]) {

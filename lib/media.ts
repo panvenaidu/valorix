@@ -36,57 +36,147 @@ function recorderType() {
   return '';
 }
 
-/**
- * Re-encodes a video in the browser at up to 720p and 60 fps with a capped bit rate,
- * so a 40 second clip stays well under the 25 MB limit. Sound is dropped.
- */
-export async function shrinkVideo(file: File, onProgress?: (done: number) => void): Promise<Blob> {
-  const type = recorderType();
-  if (!type) throw new MediaError('This browser cannot shrink videos. Trim it or record at 720p, then try again.');
-  const url = URL.createObjectURL(file);
-  const video = document.createElement('video');
-  video.src = url;
-  video.muted = true;
-  video.playsInline = true;
-  await new Promise<void>((resolve, reject) => {
-    video.onloadeddata = () => resolve();
-    video.onerror = () => reject(new MediaError('This video could not be read. Try an MP4 or MOV file.'));
-  });
-  const scale = Math.min(1, 720 / Math.min(video.videoWidth, video.videoHeight));
+/** Copies a frame into a small JPEG to show before the clip is played. */
+function snapshot(source: CanvasImageSource, width: number, height: number): Promise<Blob | null> {
+  const scale = Math.min(1, 640 / Math.max(width, height));
   const canvas = document.createElement('canvas');
-  canvas.width = Math.round((video.videoWidth * scale) / 2) * 2;
-  canvas.height = Math.round((video.videoHeight * scale) / 2) * 2;
-  const context = canvas.getContext('2d');
-  if (!context) throw new MediaError('This browser cannot shrink videos.');
-  const stream = canvas.captureStream(60);
-  const recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 3_500_000 });
-  const chunks: BlobPart[] = [];
-  recorder.ondataavailable = (event) => event.data.size && chunks.push(event.data);
-  const done = new Promise<Blob>((resolve) => {
-    recorder.onstop = () => resolve(new Blob(chunks, { type: type.split(';')[0] }));
-  });
-  let frame = 0;
-  const draw = () => {
-    context.drawImage(video, 0, 0, canvas.width, canvas.height);
-    onProgress?.(Math.min(1, video.currentTime / Math.min(video.duration, VIDEO_MAX_SECONDS)));
-    if (!video.ended && video.currentTime < VIDEO_MAX_SECONDS) frame = requestAnimationFrame(draw);
-  };
-  recorder.start(1000);
-  await video.play();
-  draw();
-  await new Promise<void>((resolve) => {
-    const stop = () => resolve();
-    video.onended = stop;
-    video.ontimeupdate = () => video.currentTime >= VIDEO_MAX_SECONDS && stop();
-  });
-  cancelAnimationFrame(frame);
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  canvas.getContext('2d')?.drawImage(source, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.72));
+}
+
+function makeVideo(src: string, host?: HTMLElement | null) {
+  const video = document.createElement('video');
+  video.muted = true;
+  video.defaultMuted = true;
+  video.playsInline = true;
+  video.loop = false;
+  video.preload = 'auto';
+  video.setAttribute('muted', '');
+  video.setAttribute('playsinline', '');
+  video.className = 'aspect-video w-full bg-black object-contain';
+  // iPhones pause videos that are not on screen, so the clip plays visibly while it is prepared.
+  host?.replaceChildren(video);
+  video.src = src;
+  return video;
+}
+
+function release(video: HTMLVideoElement, url: string, host?: HTMLElement | null) {
   video.pause();
-  recorder.stop();
-  stream.getTracks().forEach((track) => track.stop());
+  video.removeAttribute('src');
+  video.load();
+  if (host && video.parentElement === host) host.replaceChildren();
   URL.revokeObjectURL(url);
-  const blob = await done;
-  if (blob.size > VIDEO_MAX_BYTES) throw new MediaError('Even after shrinking, this clip is over 25 MB. Trim it and try again.');
-  return blob;
+}
+
+/** Takes a poster frame from a clip that does not need shrinking. */
+export async function videoPoster(file: Blob, host?: HTMLElement | null): Promise<Blob | null> {
+  const url = URL.createObjectURL(file);
+  const video = makeVideo(url, host);
+  try {
+    await new Promise<void>((resolve, reject) => {
+      video.onloadeddata = () => resolve();
+      video.onerror = () => reject(new Error('read'));
+      setTimeout(() => reject(new Error('timeout')), 8000);
+    });
+    await video.play().catch(() => undefined);
+    video.pause();
+    video.currentTime = Math.min(0.5, (video.duration || 1) / 2);
+    await new Promise<void>((resolve) => {
+      video.onseeked = () => resolve();
+      setTimeout(resolve, 2500);
+    });
+    return await snapshot(video, video.videoWidth, video.videoHeight);
+  } catch {
+    return null;
+  } finally {
+    release(video, url, host);
+  }
+}
+
+/**
+ * Re-encodes a clip in the browser to an MP4 (or WebM) of at most 720p and about 2.5 Mbps, so a
+ * 40 second clip lands near 12 MB and plays on every phone. Sound is dropped. It plays the clip
+ * once, start to end, and stops for good at the end, at 40 seconds or if the clip jumps back.
+ */
+export async function shrinkVideo(file: File, onProgress?: (done: number) => void, host?: HTMLElement | null): Promise<{ blob: Blob; poster: Blob | null }> {
+  const type = recorderType();
+  if (!type) throw new MediaError('This browser cannot shrink videos. Trim the clip or record at 720p, then try again.');
+  const url = URL.createObjectURL(file);
+  const video = makeVideo(url, host);
+  let stream: MediaStream | null = null;
+  try {
+    await new Promise<void>((resolve, reject) => {
+      video.onloadeddata = () => resolve();
+      video.onerror = () => reject(new MediaError('This video could not be read. Try an MP4 or MOV file.'));
+    });
+    const length = Math.min(Number.isFinite(video.duration) && video.duration > 0 ? video.duration : VIDEO_MAX_SECONDS, VIDEO_MAX_SECONDS);
+    const scale = Math.min(1, 720 / Math.min(video.videoWidth, video.videoHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round((video.videoWidth * scale) / 2) * 2;
+    canvas.height = Math.round((video.videoHeight * scale) / 2) * 2;
+    const context = canvas.getContext('2d');
+    if (!context) throw new MediaError('This browser cannot shrink videos.');
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    stream = canvas.captureStream(60);
+    const recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 2_500_000 });
+    const chunks: BlobPart[] = [];
+    recorder.ondataavailable = (event) => {
+      if (event.data.size) chunks.push(event.data);
+    };
+    const stopped = new Promise<Blob>((resolve) => {
+      recorder.onstop = () => resolve(new Blob(chunks, { type: type.split(';')[0] }));
+    });
+
+    let poster: Promise<Blob | null> | null = null;
+    let finished = false;
+    let furthest = 0;
+    let finish: () => void = () => undefined;
+    const ended = new Promise<void>((resolve) => {
+      finish = () => {
+        if (finished) return;
+        finished = true;
+        resolve();
+      };
+    });
+    const tick = () => {
+      if (finished) return;
+      const time = video.currentTime;
+      if (time + 0.75 < furthest) return finish();
+      furthest = Math.max(furthest, time);
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      if (!poster && time >= Math.min(0.5, length / 2)) poster = snapshot(canvas, canvas.width, canvas.height);
+      onProgress?.(Math.min(1, time / length));
+      if (video.ended || time >= length - 0.04) return finish();
+      requestAnimationFrame(tick);
+    };
+    video.onended = finish;
+    video.onpause = () => {
+      if (!finished && !video.ended) void video.play().catch(() => undefined);
+    };
+    const watchdog = setTimeout(finish, (length * 2 + 20) * 1000);
+
+    recorder.start(500);
+    await video.play().catch(() => {
+      throw new MediaError('The clip would not play here. Try again, or trim it to under 25 MB.');
+    });
+    requestAnimationFrame(tick);
+    await ended;
+    clearTimeout(watchdog);
+    video.onpause = null;
+    video.onended = null;
+    video.pause();
+    recorder.stop();
+    const blob = await stopped;
+    onProgress?.(1);
+    if (!blob.size) throw new MediaError('Shrinking did not work on this device. Try a shorter clip.');
+    if (blob.size > VIDEO_MAX_BYTES) throw new MediaError('Even after shrinking, this clip is over 25 MB. Trim it and try again.');
+    return { blob, poster: await (poster ?? snapshot(canvas, canvas.width, canvas.height)) };
+  } finally {
+    stream?.getTracks().forEach((track) => track.stop());
+    release(video, url, host);
+  }
 }
 
 /** Resizes a photo to at most 1600 px on its long edge and saves it as JPEG. */

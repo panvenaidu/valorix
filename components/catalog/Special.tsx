@@ -75,7 +75,7 @@ export function ContractsView({ contracts, agents }: { contracts: Loose[]; agent
                       <img src={agent.displayIcon} alt="" loading="lazy" className="aspect-square w-full object-cover" />
                       <span className="block px-3 pt-2 text-sm font-semibold text-[#e5e8ec]">{agent.displayName} Gear</span>
                       <span className="block px-3 pb-3 text-[10.5px] font-bold tracking-[0.14em] uppercase" style={{ color: contract ? roleColor(role) : '#6f7885' }}>
-                        {contract ? `${((contract.content as Loose)?.chapters as unknown[] | undefined)?.length ?? 0} chapters` : 'Details coming soon'}
+                        {contract ? chapterCount(((contract.content as Loose)?.chapters as unknown[] | undefined)?.length ?? 0) : 'Details coming soon'}
                       </span>
                     </Link>
                   </li>
@@ -158,4 +158,8 @@ export function GameModesView({ modes, splash }: { modes: Loose[]; splash: Recor
       })}
     </ul>
   );
+}
+
+function chapterCount(count: number) {
+  return count === 1 ? '1 chapter' : `${count} chapters`;
 }
