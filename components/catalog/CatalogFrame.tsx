@@ -16,11 +16,11 @@ export function CatalogFrame({ children, wide = false }: { children: ReactNode; 
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
           <div className={styles.footerBrand}>
-            <Link href="/" className="flex items-center gap-2.5 font-[family-name:var(--font-display)] text-2xl font-bold tracking-wider italic">
+            <Link href="/" className="flex items-center gap-2.5 font-[family-name:var(--font-display)] text-2xl font-bold tracking-[0.14em]">
               <Logo className="text-[#ff4655]" />
               VALORIX
             </Link>
-            <p>The fast, good-looking companion for agents, maps, weapons and your own match stats.</p>
+            <p>Your VALORANT companion. Learn every agent, map and gun, plan comps with your squad, and track your own matches.</p>
           </div>
           <div>
             <h4>Explore</h4>
@@ -44,7 +44,9 @@ export function CatalogFrame({ children, wide = false }: { children: ReactNode; 
             <h4>You</h4>
             <ul>
               <li><Link href="/performance">Match log</Link></li>
-              <li><Link href="/performance">Win rate and K/D</Link></li>
+              <li><Link href="/tools/team-builder">Team builder</Link></li>
+              <li><Link href="/account">Account</Link></li>
+              <li><Link href="/signup">Create account</Link></li>
             </ul>
           </div>
           <div className={styles.legal}>
