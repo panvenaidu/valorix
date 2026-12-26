@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { CatalogNavigation } from './CatalogNavigation';
+import { InstallApp } from '@/components/layout/AppShell';
 import styles from './catalog-frame.module.css';
 
 export function CatalogFrame({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
@@ -16,10 +17,11 @@ export function CatalogFrame({ children, wide = false }: { children: ReactNode; 
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
           <div className={styles.footerBrand}>
-            <Link href="/" className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[0.14em]">
+            <Link href="/" className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[0.15em] [-webkit-text-stroke:0.9px_currentColor] [paint-order:stroke_fill]">
               VALORIX
             </Link>
-            <p>Your VALORANT companion. Learn every agent, map and gun, plan comps with your squad, and track your own matches.</p>
+            <p>Your VALORANT companion. Learn every agent, map and gun, save your lineups, plan comps with your squad, and track your own matches.</p>
+            <InstallApp className="mt-4" />
           </div>
           <div>
             <h4>Explore</h4>
@@ -42,7 +44,9 @@ export function CatalogFrame({ children, wide = false }: { children: ReactNode; 
           <div>
             <h4>You</h4>
             <ul>
+              <li><Link href="/lineups">Lineups</Link></li>
               <li><Link href="/performance">Match log</Link></li>
+              <li><Link href="/upcoming">Upcoming</Link></li>
               <li><Link href="/tools/team-builder">Team builder</Link></li>
               <li><Link href="/account">Account</Link></li>
               <li><Link href="/signup">Create account</Link></li>

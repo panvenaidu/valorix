@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import { SITE_NAME, SITE_DESCRIPTION, SITE_URL } from '@/lib/constants';
+import { ServiceWorker } from '@/components/layout/AppShell';
 import './globals.css';
 
 const inter = Inter({
@@ -43,6 +44,13 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  applicationName: SITE_NAME,
+  appleWebApp: {
+    capable: true,
+    title: SITE_NAME,
+    statusBarStyle: 'black',
+  },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
@@ -61,6 +69,7 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} dark`} suppressHydrationWarning>
       <body className="bg-bg-primary text-text-primary flex min-h-screen flex-col font-sans antialiased">
         {children}
+        <ServiceWorker />
       </body>
     </html>
   );

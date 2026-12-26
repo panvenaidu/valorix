@@ -1,6 +1,7 @@
 'use client';
 
-import { type FormEvent, useEffect, useMemo, useState } from 'react';
+import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { ScreenshotFill, type MatchFill } from './ScreenshotFill';
 import { LineChart } from '@/components/ui/LineChart';
 import type { SeriesPoint } from '@/lib/preview-data';
 import { describeSeriesTrend } from '@/utils/chart';
@@ -36,6 +37,16 @@ export function PersonalPerformance() {
   const cloud = Boolean(session);
   const [localCount, setLocalCount] = useState(0);
   const [cloudBusy, setCloudBusy] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  function fillForm(values: MatchFill) {
+    const form = formRef.current;
+    if (!form) return;
+    for (const [name, value] of Object.entries(values)) {
+      const field = form.elements.namedItem(name);
+      if (field instanceof HTMLInputElement && value !== undefined) field.value = value;
+    }
+  }
 
   useEffect(() => {
     if (!session) return;
@@ -268,7 +279,8 @@ export function PersonalPerformance() {
             <h2 id="log-match-heading" className="display text-4xl text-[#f3f1ec]">Log a match</h2>
             <p className="text-text-tertiary mt-1 text-sm">Add the final score and your personal combat stats.</p>
           </div>
-          <form onSubmit={addMatch} className="space-y-4">
+          <form ref={formRef} onSubmit={addMatch} className="space-y-4">
+            <ScreenshotFill onFill={fillForm} />
             <div className="grid gap-4 sm:grid-cols-2">
               <label className={fieldClass} htmlFor="match-map">Map
                 <input className={inputClass} id="match-map" name="map" list="valorix-maps" placeholder="Enter a map" required maxLength={40} />

@@ -72,6 +72,9 @@ export function AgentProfile({ agent, prev, next }: { agent: Agent; prev?: Agent
                   See abilities <Arrow />
                 </a>
               )}
+              <Link className="btn btn-ghost" href={`/lineups/${agent.uuid}`}>
+                My lineups
+              </Link>
               <Link className="btn btn-ghost" href={`/catalog/agents?role=${role.toLowerCase()}`}>
                 More {role}s
               </Link>
