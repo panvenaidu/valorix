@@ -65,35 +65,91 @@ const artwork: Record<string, string> = {
 export function CatalogIndex({ query }: { query: string }) {
   const groups = getGroups();
   const term = query.toLowerCase();
-  const visible = groups.flatMap(group => {
-    const matches = [group.title, group.slug, group.description].some(text => text.toLowerCase().includes(term));
-    const collections = matches ? group.collections : group.collections.filter(item => item.label.toLowerCase().includes(term));
+  const visible = groups.flatMap((group) => {
+    const matches = [group.title, group.slug, group.description].some((text) => text.toLowerCase().includes(term));
+    const collections = matches ? group.collections : group.collections.filter((item) => item.label.toLowerCase().includes(term));
     return matches || collections.length ? [{ ...group, collections }] : [];
   });
-  const featured = query ? [] : ['agents', 'weapons', 'maps'];
+  const featured = query ? [] : ['agents', 'maps', 'weapons'];
   return (
-    <div className="mx-auto w-full max-w-7xl">
-      <header className="mb-8">
-        <h1 className="font-display text-5xl font-bold uppercase sm:text-6xl">{query ? 'Search results' : 'Game catalog'}</h1>
-        <p className="text-text-secondary mt-2">{query ? `${visible.length} matching categories for “${query}”` : 'Browse VALORANT agents, maps, weapons and cosmetics.'}</p>
-        {query && <Link className="mt-2 inline-block text-brand-light underline" href="/catalog">Clear search</Link>}
+    <div className="w-full">
+      <header className="rise mb-10 flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <span className="eyebrow">{query ? 'Search' : 'Everything in the game'}</span>
+          <h1 className="display mt-3.5 text-[clamp(60px,8vw,128px)] text-[#f3f1ec]">{query ? 'Results' : 'Catalog'}</h1>
+          <p className="mt-3.5 max-w-xl leading-relaxed text-[#8f98a5]">
+            {query
+              ? `${visible.length} matching categories for “${query}”.`
+              : 'Agents, maps and weapons, plus every cosmetic, rank, contract and season in one place.'}
+          </p>
+          {query && (
+            <Link className="btn btn-ghost mt-5" href="/catalog">
+              Clear search
+            </Link>
+          )}
+        </div>
+        <form action="/catalog" className="relative w-full max-w-sm">
+          <input name="q" defaultValue={query} type="search" placeholder="Filter collections" className="field" aria-label="Filter collections" />
+        </form>
       </header>
-      {!query && <div className="mb-10 grid gap-4 sm:grid-cols-3">{featured.map(slug => (
-        <Link key={slug} href={`/catalog/${slug}`} className="group relative isolate flex h-44 items-end overflow-hidden rounded-lg border border-border bg-[#29262c] p-5">
-          <Image fill sizes="(max-width:640px) 95vw,30vw" src={artwork[slug]!} alt="" className={slug === 'weapons' ? 'object-contain p-6' : 'object-cover object-[50%_28%]'} />
-          <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
-          <span className="font-display relative text-3xl font-bold uppercase group-hover:text-brand-light">{slug}</span>
-        </Link>))}</div>}
+      {!query && (
+        <div className="stagger mb-14 grid gap-3.5 md:grid-cols-3">
+          {featured.map((slug) => (
+            <Link
+              key={slug}
+              href={`/catalog/${slug}`}
+              className="group relative isolate flex h-64 items-end overflow-hidden border border-white/[0.07] bg-[radial-gradient(80%_70%_at_50%_40%,rgba(255,70,85,0.18),#0f151c)] p-6 transition-colors hover:border-[#ff4655]/50"
+            >
+              <Image
+                fill
+                sizes="(max-width:768px) 95vw, 32vw"
+                src={artwork[slug]!}
+                alt=""
+                className={`-z-10 transition-transform duration-700 group-hover:scale-105 ${slug === 'weapons' ? 'object-contain p-10' : 'object-cover object-[50%_25%]'}`}
+              />
+              <span className="absolute inset-0 -z-10 bg-gradient-to-t from-[#090d12] via-[#090d12]/30 to-transparent" />
+              <span>
+                <span className="block text-[10.5px] font-bold tracking-[0.2em] text-[#ff6b77] uppercase">Featured</span>
+                <span className="display mt-2 block text-6xl text-[#f3f1ec]">{slug}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
       <section aria-label="Collections">
-        {!query && <h2 className="font-display mb-4 text-3xl font-bold">All collections</h2>}
-        {!visible.length && <p>Try another collection name, such as maps or weapon skins.</p>}
-        <div className="grid gap-3 md:grid-cols-2">{visible.map(group => (
-          <article key={group.slug} className="rounded-lg border border-border bg-surface p-5">
-            <h3><Link className="text-lg font-semibold hover:text-brand-light" href={`/catalog/${group.slug}`}>{group.title} <span aria-hidden="true">↗</span></Link></h3>
-            <p className="text-text-secondary mt-1 text-sm">{group.description}</p>
-            {group.collections.some(item => item.id !== group.slug) && <div className="mt-3 flex flex-wrap gap-2">{group.collections.filter(item => item.id !== group.slug).map(item => (
-              <Link className="rounded border border-border px-3 py-2 text-sm hover:border-brand" key={item.id} href={`/catalog/${group.slug}?endpoint=${item.id}`}>{item.label}</Link>))}</div>}
-          </article>))}</div>
+        {!query && (
+          <div className="mb-5 flex items-baseline gap-4 border-b border-white/[0.07] pb-4">
+            <h2 className="display text-5xl text-[#f3f1ec]">All collections</h2>
+            <span className="font-mono-hud text-xs text-[#ff6b77]">{visible.length}</span>
+          </div>
+        )}
+        {!visible.length && <p className="py-12 text-center text-[#8a93a1]">Try another name, such as maps or weapon skins.</p>}
+        <div className="stagger grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {visible.map((group) => (
+            <article key={group.slug} className="panel group relative flex flex-col p-6 transition-colors hover:border-white/20">
+              <h3>
+                <Link className="display text-3xl text-[#f3f1ec] after:absolute after:inset-0 group-hover:text-white" href={`/catalog/${group.slug}`}>
+                  {group.title}
+                </Link>
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#8a93a1]">{group.description}</p>
+              {group.collections.some((item) => item.id !== group.slug) && (
+                <div className="relative z-10 mt-4 flex flex-wrap gap-2">
+                  {group.collections
+                    .filter((item) => item.id !== group.slug)
+                    .map((item) => (
+                      <Link className="chip" style={{ height: 30, fontSize: 11 }} key={item.id} href={`/catalog/${group.slug}?endpoint=${item.id}`}>
+                        {item.label}
+                      </Link>
+                    ))}
+                </div>
+              )}
+              <span aria-hidden="true" className="absolute top-5 right-5 text-[#4b5563] transition-colors group-hover:text-[#ff4655]">
+                ↗
+              </span>
+            </article>
+          ))}
+        </div>
       </section>
     </div>
   );
