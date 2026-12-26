@@ -133,22 +133,6 @@ export function CatalogRecord({ record, title, locale, backHref, collectionHref 
 
       {recordObject && callouts.length ? <CalloutList map={recordObject} callouts={callouts} locale={locale} /> : null}
 
-      {record === null || record === undefined ? (
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-sm text-text-secondary">
-          This record has no data.
-        </div>
-      ) : (
-        <section aria-label="All record data">
-          <details className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02]">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-semibold text-text-secondary hover:text-text-primary">
-              Complete data <span className="text-xs font-normal text-text-tertiary">{recordObject ? Object.keys(recordObject).length : 0} fields</span>
-            </summary>
-            <div className="border-t border-white/[0.08]">
-              <RecordValue value={record} locale={locale} depth={0} root />
-            </div>
-          </details>
-        </section>
-      )}
     </article>
   );
 }

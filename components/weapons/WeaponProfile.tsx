@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { SkinGallery, type Skin } from './SkinGallery';
-import { wallPenetration, weaponGroup, type Weapon } from '@/lib/game';
+import { TIER_FALLBACK, wallPenetration, weaponArt, weaponGroup, type SkinTier, type Weapon } from '@/lib/game';
 import styles from './weapons.module.css';
 
 function label(value?: string | null) {
@@ -25,7 +25,7 @@ function Bar({ name, value, max, unit, invert = false }: { name: string; value: 
   );
 }
 
-export function WeaponProfile({ weapon }: { weapon: Weapon }) {
+export function WeaponProfile({ weapon, tiers = TIER_FALLBACK }: { weapon: Weapon; tiers?: Record<string, SkinTier> }) {
   const stats = weapon.weaponStats;
   const group = weaponGroup(weapon);
   const penetration = wallPenetration(stats?.wallPenetration);
@@ -34,7 +34,8 @@ export function WeaponProfile({ weapon }: { weapon: Weapon }) {
     .map((skin) => ({
       uuid: skin.uuid,
       name: skin.displayName,
-      image: skin.displayIcon || skin.chromas?.find((chroma) => chroma.fullRender)?.fullRender || skin.chromas?.[0]?.displayIcon || '',
+      image: skin.displayIcon || skin.chromas?.[0]?.displayIcon || skin.chromas?.find((chroma) => chroma.fullRender)?.fullRender || '',
+      tier: skin.contentTierUuid ? tiers[skin.contentTierUuid] : undefined,
       chromas: skin.chromas?.length ?? 0,
       levels: skin.levels?.length ?? 0,
     }))
@@ -68,7 +69,7 @@ export function WeaponProfile({ weapon }: { weapon: Weapon }) {
             </div>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element -- remote weapon art */}
-          <img className={styles.heroGun} src={weapon.displayIcon} alt={`${weapon.displayName}`} />
+          <img className={styles.heroGun} src={weaponArt(weapon)} alt={`${weapon.displayName}`} />
         </div>
       </section>
 

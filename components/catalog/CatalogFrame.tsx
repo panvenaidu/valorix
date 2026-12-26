@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { CatalogNavigation, Logo } from './CatalogNavigation';
+import { CatalogNavigation } from './CatalogNavigation';
 import styles from './catalog-frame.module.css';
 
 export function CatalogFrame({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
@@ -16,8 +16,7 @@ export function CatalogFrame({ children, wide = false }: { children: ReactNode; 
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
           <div className={styles.footerBrand}>
-            <Link href="/" className="flex items-center gap-2.5 font-[family-name:var(--font-display)] text-2xl font-bold tracking-[0.14em]">
-              <Logo className="text-[#ff4655]" />
+            <Link href="/" className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[0.14em]">
               VALORIX
             </Link>
             <p>Your VALORANT companion. Learn every agent, map and gun, plan comps with your squad, and track your own matches.</p>
@@ -51,7 +50,7 @@ export function CatalogFrame({ children, wide = false }: { children: ReactNode; 
           </div>
           <div className={styles.legal}>
             <span>
-              Game data by <a href="https://valorant-api.com/">Valorant-API</a> · Artwork © <a href="https://playvalorant.com/en-us/media/">Riot Games</a>
+              Artwork © <a href="https://playvalorant.com/en-us/media/">Riot Games</a>
             </span>
             <span>Valorix is an independent fan project, not affiliated with Riot Games.</span>
           </div>

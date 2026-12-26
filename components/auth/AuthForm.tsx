@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useState } from 'react';
-import { AuthError, passwordIssues, sendReset, signIn, signInWithGoogle, signUp, useSession } from '@/lib/auth';
+import { AuthError, passwordIssues, resendConfirmation, sendReset, signIn, signInWithGoogle, signUp, useSession } from '@/lib/auth';
 
 type Mode = 'login' | 'signup' | 'forgot';
 
@@ -33,6 +33,25 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
   const [next, setNext] = useState('/account');
+  const [pending, setPending] = useState('');
+  const [cooldown, setCooldown] = useState(0);
+  useEffect(() => {
+    if (!cooldown) return;
+    const timer = window.setTimeout(() => setCooldown((value) => value - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [cooldown]);
+
+  async function resend() {
+    if (!pending || cooldown) return;
+    setError('');
+    try {
+      await resendConfirmation(pending);
+      setNotice(`Sent a new confirmation link to ${pending}. Check your inbox and spam folder.`);
+      setCooldown(60);
+    } catch (cause) {
+      setError(cause instanceof AuthError ? cause.message : 'Could not send the email. Try again.');
+    }
+  }
   const copy = COPY[mode];
   const issues = passwordIssues(password);
 
@@ -57,12 +76,21 @@ export function AuthForm({ mode }: { mode: Mode }) {
     setBusy(true);
     try {
       if (mode === 'login') {
-        await signIn(email, password);
+        try {
+          await signIn(email, password);
+        } catch (cause) {
+          if (cause instanceof AuthError && /confirm your email/i.test(cause.message)) setPending(email);
+          throw cause;
+        }
         router.replace(next);
       } else if (mode === 'signup') {
         const ready = await signUp(email, password, String(data.get('name') ?? '').trim().slice(0, 32));
         if (ready) router.replace(next);
-        else setNotice(`We sent a confirmation link to ${email}. Open it to finish creating your account.`);
+        else {
+          setPending(email);
+          setCooldown(60);
+          setNotice(`We sent a confirmation link to ${email}. Open it to finish creating your account.`);
+        }
       } else {
         await sendReset(email);
         setNotice(`If an account exists for ${email}, a reset link is on its way.`);
@@ -167,6 +195,11 @@ export function AuthForm({ mode }: { mode: Mode }) {
           )}
           {error && <p role="alert" className="border-l-2 border-[#ff4655] bg-[#ff4655]/10 px-3 py-2 text-sm text-[#ffb3ba]">{error}</p>}
           {notice && <p role="status" className="border-l-2 border-[#3fd8b5] bg-[#3fd8b5]/10 px-3 py-2 text-sm text-[#b5f5e5]">{notice}</p>}
+          {pending && mode !== 'forgot' && (
+            <button type="button" onClick={resend} disabled={cooldown > 0} className="btn btn-ghost w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50">
+              {cooldown > 0 ? `Resend confirmation email in ${cooldown}s` : 'Resend confirmation email'}
+            </button>
+          )}
           <button disabled={busy} className="btn btn-primary w-full cursor-pointer disabled:opacity-60" type="submit">
             {busy ? 'Please wait…' : copy.cta}
           </button>

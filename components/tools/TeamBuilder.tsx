@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { ROLES, roleColor } from '@/lib/game';
 
-export type PickAgent = { uuid: string; name: string; role: string; icon: string; roleIcon?: string };
+export type PickAgent = { uuid: string; name: string; role: string; icon: string; roleIcon?: string; gradient?: string[]; bg?: string };
 
 const SIZE = 5;
 const ADVICE: Record<string, string> = {
@@ -37,13 +37,13 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
     if (picks.length) setTeam([...new Set(picks)].slice(0, SIZE));
   }, [agents]);
 
-  useEffect(() => {
+  useEffect(() => setCopied(false), [team]);
+
+  function shareUrl() {
     const url = new URL(window.location.href);
-    if (team.length) url.searchParams.set('team', team.map((id) => byId.get(id)?.name ?? '').join(','));
-    else url.searchParams.delete('team');
-    window.history.replaceState(null, '', url);
-    setCopied(false);
-  }, [team, byId]);
+    url.searchParams.set('team', team.map((id) => byId.get(id)?.name ?? '').join(','));
+    return url.toString();
+  }
 
   const picked = team.map((id) => byId.get(id)).filter((agent): agent is PickAgent => Boolean(agent));
   const counts = Object.fromEntries(ROLES.map((role) => [role, picked.filter((agent) => agent.role === role).length]));
@@ -93,11 +93,20 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
                   onClick={() => toggle(agent.uuid)}
                   disabled={full}
                   aria-pressed={on}
-                  className="group relative block w-full cursor-pointer overflow-hidden border bg-[#0f141b] text-left transition disabled:cursor-not-allowed disabled:opacity-35"
-                  style={{ borderColor: on ? roleColor(agent.role) : 'rgba(255,255,255,0.07)', boxShadow: on ? `inset 0 0 0 1px ${roleColor(agent.role)}` : undefined }}
+                  className={`relative block w-full cursor-pointer touch-manipulation overflow-hidden border text-left select-none transition-[border-color,opacity] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-35 ${on ? 'agent-glow' : 'bg-[#0f141b] hover:border-white/25'}`}
+                  style={{
+                    borderColor: on ? roleColor(agent.role) : 'rgba(255,255,255,0.07)',
+                    boxShadow: on ? `inset 0 0 0 1px ${roleColor(agent.role)}` : undefined,
+                    ...(on && agent.gradient
+                      ? { ['--g1' as string]: agent.gradient[0], ['--g2' as string]: agent.gradient[1], ['--g3' as string]: agent.gradient[2], ['--g4' as string]: agent.gradient[3] }
+                      : {}),
+                  }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- remote agent icon */}
-                  <img src={agent.icon} alt="" loading="lazy" className={`aspect-square w-full object-cover transition ${on ? '' : 'grayscale-[0.5] group-hover:grayscale-0'}`} />
+                  <span className="relative block aspect-square w-full overflow-hidden">
+                    {on && agent.bg && <span className="name-scroll" style={{ backgroundImage: `url(${agent.bg})` }} aria-hidden="true" />}
+                    <img src={agent.icon} alt="" decoding="async" draggable={false} className={`pointer-events-none relative h-full w-full object-cover ${on ? '' : 'opacity-80'}`} />
+                  </span>
                   <span className="block truncate px-2 pt-1.5 text-[13px] font-semibold text-[#e5e8ec]">{agent.name}</span>
                   <span className="block px-2 pb-2 text-[10px] font-bold tracking-[0.14em] uppercase" style={{ color: roleColor(agent.role) }}>
                     {agent.role}
@@ -175,7 +184,7 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
                 className="btn btn-ghost cursor-pointer"
                 onClick={async () => {
                   try {
-                    await navigator.clipboard.writeText(window.location.href);
+                    await navigator.clipboard.writeText(shareUrl());
                     setCopied(true);
                   } catch {
                     setCopied(false);

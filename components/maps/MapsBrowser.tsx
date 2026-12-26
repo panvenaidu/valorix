@@ -1,17 +1,25 @@
 import Link from 'next/link';
-import { isStandardMap, mapSites, type GameMap } from '@/lib/game';
+import { MAP_POOL_PATCH, inPool, isStandardMap, mapSites, type GameMap } from '@/lib/game';
 import styles from './maps.module.css';
 
 export function MapsBrowser({ maps }: { maps: GameMap[] }) {
-  const standard = maps.filter(isStandardMap).sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const all = maps.filter(isStandardMap).sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const groups = [
+    { id: 'pool', eyebrow: `Competitive · ${MAP_POOL_PATCH}`, title: 'Current map pool', list: all.filter(inPool) },
+    { id: 'out', eyebrow: 'Unrated, Swiftplay and customs', title: 'Out of rotation', list: all.filter((map) => !inPool(map)) },
+  ].filter((group) => group.list.length);
   const other = maps
     .filter((map) => !isStandardMap(map) && (map.listViewIcon || map.splash))
     .filter((map, index, list) => list.findIndex((item) => item.displayName === map.displayName) === index)
     .sort((a, b) => a.displayName.localeCompare(b.displayName));
   return (
     <div className="grid gap-16">
+      {groups.map((group) => (
+      <section key={group.id} aria-labelledby={`maps-${group.id}`}>
+      <span className="eyebrow">{group.eyebrow}</span>
+      <h2 id={`maps-${group.id}`} className="display mt-3 mb-6 text-5xl text-[#f3f1ec]">{group.title}</h2>
       <ul className={`${styles.grid} stagger`}>
-        {standard.map((map) => {
+        {group.list.map((map) => {
           const sites = mapSites(map);
           return (
             <li key={map.uuid}>
@@ -36,6 +44,8 @@ export function MapsBrowser({ maps }: { maps: GameMap[] }) {
           );
         })}
       </ul>
+      </section>
+      ))}
       {other.length > 0 && (
         <section aria-labelledby="modes-title">
           <span className="eyebrow">Other modes</span>

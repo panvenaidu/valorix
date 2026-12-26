@@ -71,7 +71,9 @@
   aspect-ratio: 3 / 4;
   background:
     radial-gradient(120% 80% at 50% 100%, var(--g2), transparent 70%),
-    linear-gradient(160deg, var(--g3), var(--g4) 70%, #0a0e14);
+    linear-gradient(125deg, var(--g3), var(--g4), #0a0e14, var(--g3));
+  background-size: 100% 100%, 300% 300%;
+  animation: card-flow 9s ease-in-out infinite alternate;
   border: 1px solid rgba(255, 255, 255, 0.08);
   transition:
     transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
@@ -83,6 +85,19 @@
   transform: translateY(-6px);
   border-color: color-mix(in srgb, var(--g1) 70%, transparent);
   box-shadow: 0 30px 60px -30px var(--g2);
+}
+@keyframes card-flow {
+  from {
+    background-position: 0 0, 0% 50%;
+  }
+  to {
+    background-position: 0 0, 100% 50%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
 }
 .bgText {
   position: absolute;

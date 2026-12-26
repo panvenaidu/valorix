@@ -400,6 +400,49 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+@keyframes agent-flow {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+/* Agent-mastery style animated backdrop. Set --g1..--g4 on the element. */
+.agent-glow {
+  background: linear-gradient(125deg, var(--g1), var(--g2), var(--g3), var(--g4), var(--g2));
+  background-size: 300% 300%;
+  animation: agent-flow 5s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .agent-glow {
+    animation: none;
+  }
+}
+@keyframes name-scroll {
+  from {
+    background-position: center 0;
+  }
+  to {
+    background-position: center 240px;
+  }
+}
+/* Agent name art flowing top to bottom, like the in-game agent backdrop. */
+.name-scroll {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat-y;
+  background-size: auto 240px;
+  opacity: 0.35;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: name-scroll 8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .name-scroll {
+    animation: none;
+  }
+}
 @keyframes rise {
   from {
     opacity: 0;

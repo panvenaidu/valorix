@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { AccountBand, HeroActions, SearchLauncher } from './HeroActions';
-import { ROLES, agentArt, agentGradient, mapSites, plain, roleColor, type Agent, type GameMap } from '@/lib/game';
+import { MAP_POOL_PATCH, ROLES, agentArt, agentGradient, inPool, mapSites, plain, roleColor, type Agent, type GameMap } from '@/lib/game';
 
 function Arrow() {
   return (
@@ -152,13 +152,13 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
         <section className="border-y border-white/[0.06] bg-[#0a0d12] py-16" aria-label="Map pool">
           <div className="mx-auto flex w-[var(--page-width)] items-end justify-between gap-4">
             <div>
-              <span className="eyebrow">Map pool</span>
-              <h2 className="display mt-3 text-6xl text-[#f3f1ec]">Know every site</h2>
+              <span className="eyebrow">Current map pool · {MAP_POOL_PATCH}</span>
+              <h2 className="display mt-3 text-6xl text-[#f3f1ec]">In rotation now</h2>
             </div>
             <Link href="/catalog/maps" className="btn btn-ghost hidden sm:inline-flex">All maps <Arrow /></Link>
           </div>
           <div className="no-scrollbar mx-auto mt-8 flex w-[var(--page-width)] snap-x gap-3 overflow-x-auto pb-2">
-            {maps.map((map) => (
+            {[...maps].filter(inPool).map((map) => (
               <Link key={map.uuid} href={`/catalog/maps/${map.uuid}`} className="group relative isolate h-64 w-56 shrink-0 snap-start overflow-hidden border border-white/[0.08] sm:w-64">
                 {(map.listViewIconTall || map.splash) && (
                   <Image src={(map.listViewIconTall || map.splash)!} alt="" fill sizes="260px" className="-z-10 object-cover transition duration-700 group-hover:scale-105" unoptimized />

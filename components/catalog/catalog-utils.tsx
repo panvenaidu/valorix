@@ -153,15 +153,20 @@ export function RecordCard({
         ? ['listViewIcon', 'splash', 'displayIcon']
         : endpoint.category === 'weapons'
           ? ['displayIcon', 'killStreamIcon']
+          : endpoint.category === 'bundles'
+            ? ['displayIcon', 'displayIcon2', 'verticalPromoImage']
+            : endpoint.category === 'competitive-tiers'
+              ? ['largeIcon', 'smallIcon']
           : ['displayIcon', 'displayIconSmall', 'icon', 'image'];
-  const image = imageKeys
-    .map((key) => record[key])
-    .find((candidate) => typeof candidate === 'string');
+  const tierList = Array.isArray(record.tiers) ? (record.tiers as Record<string, unknown>[]) : [];
+  const image =
+    imageKeys.map((key) => record[key]).find((candidate) => typeof candidate === 'string') ??
+    [...tierList].reverse().map((tier) => tier.largeIcon).find((candidate) => typeof candidate === 'string');
   const href = id
     ? `${categoryHref}/${encodeURIComponent(id)}?${new URLSearchParams({ ...query, source: endpoint.id }).toString()}`
     : undefined;
   const agent = endpoint.category === 'agents';
-  const map = endpoint.category === 'maps';
+  const map = endpoint.category === 'maps' || endpoint.category === 'bundles';
   const card = (
     <article className="group relative h-full overflow-hidden border border-white/[0.07] bg-[#0f151c] transition-[border-color,transform,background] duration-300 hover:-translate-y-1 hover:border-[#ff4655]/50 hover:bg-[#121a23]">
       {typeof image === 'string' && image.startsWith('https://') ? (
@@ -170,7 +175,7 @@ export function RecordCard({
             agent
               ? 'aspect-[6/5] overflow-hidden bg-[radial-gradient(ellipse_at_bottom,#58313e,#15202d)]'
               : map
-                ? 'h-32 overflow-hidden bg-[#121a24]'
+                ? 'aspect-video overflow-hidden bg-[#121a24]'
                 : 'grid h-44 place-items-center overflow-hidden bg-[radial-gradient(70%_60%_at_50%_50%,rgba(255,255,255,0.05),transparent_70%)]'
           }
         >
