@@ -46,6 +46,9 @@ export function MapProfile({ map }: { map: GameMap }) {
               </div>
             )}
           </dl>
+          <Link href={`/lineups/global?map=${encodeURIComponent(map.displayName)}`} className="btn btn-primary mt-6 inline-flex">
+            {map.displayName} lineups
+          </Link>
         </div>
       </section>
       {map.callouts?.length && map.displayIcon ? (

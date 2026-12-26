@@ -34,6 +34,11 @@ export function recordName(value: unknown, language: string): string {
       const result = localizedString(record[key], language);
       if (result) return result;
     }
+    const asset = record.assetObjectName;
+    if (typeof asset === 'string') {
+      const episode = asset.match(/Episode\s*(\d+)/i);
+      if (episode) return `Episode ${episode[1]} ranks`;
+    }
     const assetPath = record.assetPath;
     if (typeof assetPath === 'string' && assetPath.trim()) {
       const parts = assetPath.split('/').filter(Boolean);
@@ -207,7 +212,7 @@ export function RecordCard({
             {roleName || 'Non-playable'}
           </p>
         )}
-        {!agent && description ? (
+        {!agent && description && description.trim().toLowerCase() !== label.trim().toLowerCase() ? (
           <p className="mt-2 line-clamp-2 text-[13px] leading-5 text-[#8a93a1]">{description}</p>
         ) : null}
       </div>

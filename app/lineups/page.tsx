@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CatalogFrame } from '@/components/catalog/CatalogFrame';
 import { PageHeader } from '@/components/catalog/PageHeader';
+import { LineupTabs } from '@/components/lineups/LineupTabs';
 import { ROLES, cleanAgents, roleColor, type Agent } from '@/lib/game';
 import { listValorantCatalog } from '@/services/valorant';
 
@@ -26,6 +27,7 @@ export default async function LineupsPage() {
         title="Lineups"
         text="Pick an agent, then save your lineups as short clips or a few screenshots. Sort them into folders, star the best ones and search them in seconds."
       />
+      <LineupTabs active="agents" />
       {agents.length === 0 ? (
         <p className="panel p-8 text-center text-[#8f98a5]">Agent data is not available right now. Try again in a moment.</p>
       ) : (

@@ -391,6 +391,9 @@ body {
   border-color: #ff4655;
   background: rgba(255, 70, 85, 0.05);
 }
+.field.pl-10 {
+  padding-left: 40px;
+}
 .field::placeholder {
   color: #6f7885;
 }
