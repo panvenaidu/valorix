@@ -138,6 +138,11 @@ function base64url(bytes: Uint8Array) {
 }
 
 export async function signInWithGoogle(next = '/account') {
+  const enabled = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY } })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((settings: { external?: Record<string, boolean> } | null) => settings?.external?.google ?? true)
+    .catch(() => true);
+  if (!enabled) throw new AuthError('Google sign-in is not switched on yet. Use your email for now.');
   const verifier = base64url(crypto.getRandomValues(new Uint8Array(48)));
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
   window.sessionStorage.setItem(VERIFIER, verifier);
