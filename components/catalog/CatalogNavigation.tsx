@@ -37,15 +37,6 @@ function SearchIcon() {
   );
 }
 
-export function Logo({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" className={className}>
-      <path d="M20 2.5 37.5 20 20 37.5 2.5 20Z" fill="none" stroke="currentColor" strokeWidth="3" />
-      <path d="M10.5 12.5h6.2L20 21l3.3-8.5h6.2L22.4 29h-4.8Z" fill="currentColor" />
-    </svg>
-  );
-}
-
 export function CatalogNavigation() {
   const path = usePathname();
   const router = useRouter();
@@ -152,7 +143,6 @@ export function CatalogNavigation() {
     <header className={styles.header}>
       <div className={styles.bar}>
         <Link href="/" className={styles.logo} aria-label="Valorix home">
-          <Logo />
           VALORIX
         </Link>
         <nav className={styles.nav} aria-label="Primary navigation">

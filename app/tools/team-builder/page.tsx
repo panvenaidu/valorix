@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { CatalogFrame } from '@/components/catalog/CatalogFrame';
 import { PageHeader } from '@/components/catalog/PageHeader';
 import { TeamBuilder, type PickAgent } from '@/components/tools/TeamBuilder';
-import { cleanAgents, type Agent } from '@/lib/game';
+import { agentGradient, cleanAgents, type Agent } from '@/lib/game';
 import { listValorantCatalog } from '@/services/valorant';
 
 export const metadata: Metadata = {
@@ -21,6 +21,8 @@ export default async function Page() {
       role: agent.role?.displayName ?? 'Agent',
       icon: agent.displayIcon,
       roleIcon: agent.role?.displayIcon,
+      gradient: agentGradient(agent),
+      bg: agent.background ?? undefined,
     }));
   } catch {
     agents = [];

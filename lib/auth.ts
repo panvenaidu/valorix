@@ -122,6 +122,12 @@ export async function signUp(email: string, password: string, displayName: strin
   return false;
 }
 
+/** Sends the sign-up confirmation email again. */
+export async function resendConfirmation(email: string) {
+  const redirect = encodeURIComponent(`${window.location.origin}/auth/callback`);
+  await auth(`resend?redirect_to=${redirect}`, { method: 'POST', body: JSON.stringify({ type: 'signup', email }) });
+}
+
 export async function sendReset(email: string) {
   const redirect = encodeURIComponent(`${window.location.origin}/auth/reset`);
   await auth(`recover?redirect_to=${redirect}`, { method: 'POST', body: JSON.stringify({ email }) });

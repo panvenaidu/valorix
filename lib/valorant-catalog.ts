@@ -144,8 +144,6 @@ export const VALORANT_ENDPOINTS: readonly ValorantEndpoint[] = [
   endpoint("spray", "sprays", "Spray", "/v1/sprays/{uuid}", "item", { parent: "sprays" }),
   endpoint("spray-levels", "sprays", "Spray Levels", "/v1/sprays/levels", "collection", { parent: "sprays" }),
   endpoint("spray-level", "sprays", "Spray Level", "/v1/sprays/levels/{uuid}", "item", { parent: "spray-levels" }),
-  endpoint("themes", "themes", "Themes", "/v1/themes", "collection"),
-  endpoint("theme", "themes", "Theme", "/v1/themes/{uuid}", "item", { parent: "themes" }),
   endpoint("weapons", "weapons", "Weapons", "/v1/weapons", "collection"),
   endpoint("weapon", "weapons", "Weapon", "/v1/weapons/{uuid}", "item", { parent: "weapons" }),
   endpoint("weapon-skins", "weapons", "Weapon Skins", "/v1/weapons/skins", "collection", { parent: "weapons" }),
@@ -154,7 +152,6 @@ export const VALORANT_ENDPOINTS: readonly ValorantEndpoint[] = [
   endpoint("weapon-skin-level", "weapons", "Weapon Skin Level", "/v1/weapons/skinlevels/{uuid}", "item", { parent: "weapon-skin-levels" }),
   endpoint("weapon-skin-chromas", "weapons", "Weapon Skin Chromas", "/v1/weapons/skinchromas", "collection", { parent: "weapon-skins" }),
   endpoint("weapon-skin-chroma", "weapons", "Weapon Skin Chroma", "/v1/weapons/skinchromas/{uuid}", "item", { parent: "weapon-skin-chromas" }),
-  endpoint("version", "version", "Version", "/v1/version", "singleton", { localized: false, singleton: true }),
 ];
 
 export function getEndpointById(endpointId: string): ValorantEndpoint | undefined {

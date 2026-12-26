@@ -18,7 +18,8 @@ import { PageHeader } from '@/components/catalog/PageHeader';
 import { AgentsBrowser, type AgentCard } from '@/components/agents/AgentsBrowser';
 import { MapsBrowser } from '@/components/maps/MapsBrowser';
 import { WeaponsBrowser } from '@/components/weapons/WeaponsBrowser';
-import { agentArt, agentGradient, cleanAgents, isStandardMap, type Agent, type GameMap, type Weapon } from '@/lib/game';
+import { CeremoniesView, ContractsView, GameModesView } from '@/components/catalog/Special';
+import { TIER_FALLBACK, agentArt, agentGradient, cleanAgents, isStandardMap, type Agent, type GameMap, type Weapon } from '@/lib/game';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 type PageProps = { params: Promise<{ category: string }>; searchParams: SearchParams };
@@ -55,7 +56,7 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
   const title = categoryTitle(category);
   const collectionHref = `/catalog/${category}`;
 
-  const featured = ['agents', 'maps', 'weapons'].includes(category) && selected?.id === category && language === 'en-US' && !one(raw.q);
+  const featured = ['agents', 'maps', 'weapons', 'ceremonies', 'contracts', 'gamemodes'].includes(category) && selected?.id === category && language === 'en-US' && !one(raw.q);
   if (featured) {
     const custom = await renderFeatured(category, one(raw.role));
     if (custom) return custom;
@@ -119,12 +120,19 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
           names.compare(recordName(a, language), recordName(b, language)),
       );
     }
+    const tierName = selected.id === 'weapon-skins' ? one(raw.tier) : undefined;
+    const tierId = tierName ? Object.entries(TIER_FALLBACK).find(([, tier]) => tier.name.toLowerCase() === tierName.toLowerCase())?.[0] : undefined;
+    if (tierId) {
+      const kept = matching.filter((item) => (item as Record<string, unknown>).contentTierUuid === tierId);
+      matching.length = 0;
+      matching.push(...kept);
+    }
     const total = matching.length;
     const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
     const currentPage = Math.min(page, pageCount);
     const rows = matching.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
     const listQuery = Object.fromEntries(
-      Object.entries({ ...supportedFilters, language, q, endpoint: selected.id }).filter(
+      Object.entries({ ...supportedFilters, language, q, endpoint: selected.id, tier: tierId ? (tierName ?? '') : '' }).filter(
         ([, value]) => value,
       ),
     );
@@ -160,6 +168,19 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
             ))}
           </nav>
         ) : null}
+        {selected.id === 'weapon-skins' && (
+          <nav className="no-scrollbar mb-5 flex gap-2 overflow-x-auto pb-1" aria-label="Filter by edition">
+            {[{ name: 'All', color: '#ff4655' }, ...Object.values(TIER_FALLBACK).sort((a, b) => b.rank - a.rank)].map((tier) => {
+              const on = tier.name === 'All' ? !tierId : tierName?.toLowerCase() === tier.name.toLowerCase();
+              const params = new URLSearchParams({ endpoint: selected.id, language, ...(q ? { q } : {}), ...(tier.name === 'All' ? {} : { tier: tier.name }) });
+              return (
+                <Link key={tier.name} href={`${collectionHref}?${params}`} className="chip shrink-0" aria-current={on ? 'page' : undefined} style={{ ['--chip' as string]: tier.color }}>
+                  {tier.name}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
         <CatalogControls
           key={`${selected.id}:${language}:${q}`}
           controls={controls}
@@ -282,6 +303,45 @@ async function renderFeatured(category: string, role?: string) {
             aside={<Stat value={standard} label="Competitive maps" />}
           />
           <MapsBrowser maps={response.data} />
+        </CatalogFrame>
+      );
+    }
+    if (category === 'ceremonies') {
+      const response = await listValorantCatalog<Record<string, unknown>>('ceremonies');
+      return (
+        <CatalogFrame>
+          <PageHeader eyebrow="End of round" title="Ceremonies" text="The banners the game shows after a big play, what each one means, and an example." />
+          <CeremoniesView items={response.data} />
+        </CatalogFrame>
+      );
+    }
+    if (category === 'contracts') {
+      const [contracts, agents] = await Promise.all([
+        listValorantCatalog<Record<string, unknown>>('contracts'),
+        listValorantCatalog<Agent>('agents', { filters: { isPlayableCharacter: true } }),
+      ]);
+      return (
+        <CatalogFrame>
+          <PageHeader eyebrow="Agent gear" title="Contracts" text="Every agent's gear, sorted by role, plus battle passes and event passes." />
+          <ContractsView contracts={contracts.data} agents={cleanAgents(agents.data)} />
+        </CatalogFrame>
+      );
+    }
+    if (category === 'gamemodes') {
+      const [modes, maps] = await Promise.all([
+        listValorantCatalog<Record<string, unknown>>('gamemodes'),
+        listValorantCatalog<GameMap>('maps').catch(() => ({ data: [] as GameMap[] })),
+      ]);
+      const pick = (name: string) => maps.data.find((map) => map.displayName === name)?.splash ?? '';
+      const splash: Record<string, string> = {
+        standard: pick('Ascent'), competitive: pick('Haven'), unrated: pick('Bind'), swiftplay: pick('Lotus'),
+        'spike rush': pick('Split'), deathmatch: pick('Breeze'), escalation: pick('Icebox'), 'team deathmatch': pick('Sunset'),
+        replication: pick('Pearl'), premier: pick('Abyss'), 'snowball fight': pick('Icebox'),
+      };
+      return (
+        <CatalogFrame>
+          <PageHeader eyebrow="Play" title="Game modes" text="Every way to play, from ranked to quick fun modes." />
+          <GameModesView modes={modes.data} splash={splash} />
         </CatalogFrame>
       );
     }

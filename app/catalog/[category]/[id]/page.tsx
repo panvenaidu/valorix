@@ -9,7 +9,9 @@ import { getValorantCatalogDetail, listValorantCatalog, ValorantApiError } from 
 import { AgentProfile } from '@/components/agents/AgentProfile';
 import { MapProfile } from '@/components/maps/MapProfile';
 import { WeaponProfile } from '@/components/weapons/WeaponProfile';
-import { cleanAgents, type Agent, type GameMap, type Weapon } from '@/lib/game';
+import { TierLadder, type TierSet } from '@/components/catalog/TierLadder';
+import { BundleProfile, type Bundle, type BundleItem } from '@/components/bundles/BundleProfile';
+import { cleanAgents, tierMap, type Agent, type ContentTier, type GameMap, type Weapon } from '@/lib/game';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 type PageProps = { params: Promise<{ category: string; id: string }>; searchParams: SearchParams };
@@ -96,10 +98,28 @@ export default async function CatalogDetailPage({ params, searchParams }: PagePr
         </CatalogFrame>
       );
     }
+    if (detail.id === 'competitive-tier') {
+      return (
+        <CatalogFrame>
+          <TierLadder set={record as TierSet} name={title} />
+        </CatalogFrame>
+      );
+    }
+    if (language === 'en-US' && detail.id === 'bundle') {
+      const bundle = record as Bundle;
+      return (
+        <CatalogFrame>
+          <BundleProfile bundle={bundle} items={await bundleItems(bundle.displayName)} />
+        </CatalogFrame>
+      );
+    }
     if (language === 'en-US' && detail.id === 'weapon') {
+      const tiers = await listValorantCatalog<ContentTier>('content-tiers')
+        .then((result) => tierMap(result.data))
+        .catch(() => tierMap(undefined));
       return (
         <CatalogFrame wide>
-          <WeaponProfile weapon={record as Weapon} />
+          <WeaponProfile weapon={record as Weapon} tiers={tiers} />
         </CatalogFrame>
       );
     }
@@ -137,4 +157,42 @@ export default async function CatalogDetailPage({ params, searchParams }: PagePr
       </CatalogFrame>
     );
   }
+}
+
+type Named = { uuid: string; displayName: string } & Record<string, unknown>;
+
+const MELEE = /\b(knife|blade|melee|sword|axe|karambit|kunai|fan|bat|hammer|scythe|staff|dagger|claws?|katana|glaive|mace|wrench|crowbar|baton|club|cleaver|fists?|gauntlets?|hands?|wand|spear|sickle)\b/i;
+
+/** Finds what belongs to a bundle by its shared name, since the data has no item list. */
+async function bundleItems(bundleName: string): Promise<BundleItem[]> {
+  const prefix = bundleName.trim().toLowerCase();
+  if (!prefix) return [];
+  const belongs = (name: string) => {
+    const lower = name.toLowerCase();
+    return lower.startsWith(prefix + ' ') || lower === prefix;
+  };
+  const load = (id: Parameters<typeof listValorantCatalog>[0]) =>
+    listValorantCatalog<Named>(id)
+      .then((result) => result.data.filter((item) => typeof item.displayName === 'string' && belongs(item.displayName)))
+      .catch(() => [] as Named[]);
+  const [skins, buddies, cards, sprays, titles] = await Promise.all([
+    load('weapon-skins'),
+    load('buddies'),
+    load('player-cards'),
+    load('sprays'),
+    load('player-titles'),
+  ]);
+  const text = (value: unknown) => (typeof value === 'string' ? value : null);
+  return [
+    ...skins.map((item) => ({
+      uuid: item.uuid,
+      name: item.displayName,
+      kind: MELEE.test(item.displayName.slice(prefix.length)) ? 'Melee' : 'Weapon',
+      image: text(item.displayIcon),
+    })),
+    ...buddies.map((item) => ({ uuid: item.uuid, name: item.displayName, kind: 'Buddy', image: text(item.displayIcon) })),
+    ...cards.map((item) => ({ uuid: item.uuid, name: item.displayName, kind: 'Player card', image: text(item.largeArt) ?? text(item.displayIcon) })),
+    ...sprays.map((item) => ({ uuid: item.uuid, name: item.displayName, kind: 'Spray', image: text(item.fullTransparentIcon) ?? text(item.displayIcon) })),
+    ...titles.map((item) => ({ uuid: item.uuid, name: text(item.titleText) ?? item.displayName, kind: 'Title', image: null })),
+  ];
 }

@@ -67,13 +67,10 @@
   letter-spacing: 0.14em;
   color: #f3f1ec;
   flex-shrink: 0;
+  transition: color 0.2s;
 }
-.logo svg {
+.logo:hover {
   color: #ff4655;
-  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.logo:hover svg {
-  transform: rotate(-8deg) scale(1.06);
 }
 .nav {
   display: flex;
@@ -481,9 +478,6 @@
   }
   .logo {
     font-size: 23px;
-  }
-  .logo svg {
-    width: 30px;
   }
   .content {
     padding: 24px 0 56px;

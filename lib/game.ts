@@ -59,6 +59,7 @@ export type Weapon = {
   category: string;
   displayIcon: string;
   killStreamIcon?: string;
+  defaultSkinUuid?: string;
   weaponStats?: {
     fireRate: number;
     magazineSize: number;
@@ -85,6 +86,44 @@ export type Weapon = {
     levels?: Array<{ uuid: string; displayName: string; streamedVideo?: string | null }>;
   }>;
 };
+
+export type ContentTier = { uuid: string; displayName: string; devName?: string; rank?: number; highlightColor?: string; displayIcon?: string | null };
+export type SkinTier = { name: string; color: string; icon?: string | null; rank: number };
+
+/** Fallback names for the edition tiers in case the tier list cannot load. */
+export const TIER_FALLBACK: Record<string, SkinTier> = {
+  '12683d76-48d7-84a3-4e09-6985794f0445': { name: 'Select', color: '#5a9fe2', rank: 0 },
+  '0cebb8be-46d7-c12a-d306-e9907bfc5a25': { name: 'Deluxe', color: '#009587', rank: 1 },
+  '60bca009-4182-7998-dee7-b8a2558dc369': { name: 'Premium', color: '#d1548d', rank: 2 },
+  'e046854e-406c-37f4-6607-19a9ba8426fc': { name: 'Exclusive', color: '#f5955b', rank: 3 },
+  '411e4a55-4e59-7757-41f0-86a53f101bb5': { name: 'Ultra', color: '#fad663', rank: 4 },
+};
+
+export function tierMap(list: ContentTier[] | undefined): Record<string, SkinTier> {
+  const map: Record<string, SkinTier> = { ...TIER_FALLBACK };
+  for (const tier of list ?? []) {
+    map[tier.uuid] = {
+      name: tier.devName || tier.displayName.replace(/ Edition$/i, ''),
+      color: hex(tier.highlightColor, TIER_FALLBACK[tier.uuid]?.color ?? '#8a93a1'),
+      icon: tier.displayIcon,
+      rank: tier.rank ?? TIER_FALLBACK[tier.uuid]?.rank ?? 0,
+    };
+  }
+  return map;
+}
+
+/** Sharpest render of a weapon: its default skin's full render, else the shop icon. */
+export function weaponArt(weapon: Weapon) {
+  const standard = weapon.skins?.find((skin) => /^standard /i.test(skin.displayName)) ?? weapon.skins?.find((skin) => skin.uuid === weapon.defaultSkinUuid);
+  return standard?.chromas?.find((chroma) => chroma.fullRender)?.fullRender || weapon.displayIcon;
+}
+
+/** Competitive rotation. Update when Riot changes the pool. Last checked: Patch 13.11, V26 Act 6, December 2026. */
+export const MAP_POOL = ['Abyss', 'Bind', 'Corrode', 'Haven', 'Lotus', 'Summit', 'Sunset'];
+export const MAP_POOL_PATCH = 'Patch 13.11';
+export function inPool(map: Pick<GameMap, 'displayName'>) {
+  return MAP_POOL.includes(map.displayName);
+}
 
 export const ROLES = ['Duelist', 'Initiator', 'Controller', 'Sentinel'] as const;
 export type RoleName = (typeof ROLES)[number];
