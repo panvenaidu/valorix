@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { NavGlyph } from '@/components/ui/NavGlyph';
+import { displayName, useSession } from '@/lib/auth';
 import { VALORANT_ENDPOINTS } from '@/lib/valorant-catalog';
 import styles from './catalog-frame.module.css';
 
@@ -12,6 +12,7 @@ const links = [
   ['Agents', '/catalog/agents', 'Roster'],
   ['Maps', '/catalog/maps', 'Battlegrounds'],
   ['Weapons', '/catalog/weapons', 'Arsenal'],
+  ['Team builder', '/tools/team-builder', 'Plan a comp'],
   ['Catalog', '/catalog', 'Everything'],
 ] as const;
 
@@ -25,6 +26,7 @@ const collections: Result[] = VALORANT_ENDPOINTS.filter((item) => item.dataShape
 );
 const FEATURED = ['Jett', 'Reyna', 'Omen', 'Sova', 'Ascent', 'Haven', 'Lotus', 'Vandal', 'Phantom', 'Operator', 'Weapon Skins', 'Competitive Tiers', 'Bundles'];
 const GROUP_ORDER = ['agents', 'maps', 'weapons', 'collections'];
+const AUTH_PAGES = ['/login', '/signup', '/forgot-password', '/auth/callback', '/auth/reset'];
 
 function SearchIcon() {
   return (
@@ -37,9 +39,9 @@ function SearchIcon() {
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 44 36" width="36" height="31" fill="currentColor" aria-hidden="true" className={className}>
-      <path d="M0 2h11l11 19L33 2h11L25 34h-6z" />
-      <path d="M16 2h12l-6 11z" />
+    <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" className={className}>
+      <path d="M20 2.5 37.5 20 20 37.5 2.5 20Z" fill="none" stroke="currentColor" strokeWidth="3" />
+      <path d="M10.5 12.5h6.2L20 21l3.3-8.5h6.2L22.4 29h-4.8Z" fill="currentColor" />
     </svg>
   );
 }
@@ -48,6 +50,8 @@ export function CatalogNavigation() {
   const path = usePathname();
   const router = useRouter();
   const [menu, setMenu] = useState(false);
+  const { session, ready: authReady } = useSession();
+  const player = session ? displayName(session.user) : '';
   const [query, setQuery] = useState('');
   const [cursor, setCursor] = useState(0);
   const [index, setIndex] = useState<Result[]>([]);
@@ -164,15 +168,19 @@ export function CatalogNavigation() {
             <span>Search</span>
             <kbd>⌘ K</kbd>
           </button>
-          <Link
-            className={styles.stats}
-            href="/performance"
-            aria-label="My performance"
-            aria-current={path === '/performance' ? 'page' : undefined}
-          >
-            <NavGlyph name="analytics" className="size-4" />
-            <span>My stats</span>
-          </Link>
+          {authReady && session ? (
+            <Link className={styles.avatar} href="/account" aria-label={`Your account, ${player}`} aria-current={path === '/account' ? 'page' : undefined}>
+              <span aria-hidden="true">{player.slice(0, 1).toUpperCase()}</span>
+            </Link>
+          ) : (
+            <Link className={styles.stats} href={AUTH_PAGES.includes(path) ? '/login' : `/login?next=${encodeURIComponent(path || '/')}`} aria-label="Sign in">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+              </svg>
+              <span>Sign in</span>
+            </Link>
+          )}
           <button
             ref={menuButton}
             className={styles.menu}
@@ -197,6 +205,10 @@ export function CatalogNavigation() {
         <Link href="/performance" tabIndex={menu ? 0 : -1} aria-current={path === '/performance' ? 'page' : undefined}>
           My stats
           <small>Match log</small>
+        </Link>
+        <Link href={session ? '/account' : '/login'} tabIndex={menu ? 0 : -1} aria-current={path === '/account' || path === '/login' ? 'page' : undefined}>
+          {session ? 'Account' : 'Sign in'}
+          <small>{session ? player : 'Sync your stats'}</small>
         </Link>
       </nav>
       <dialog

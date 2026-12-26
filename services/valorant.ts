@@ -1,5 +1,7 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
+
 import {
   getEndpointById,
   type ValorantEndpoint,
@@ -164,11 +166,16 @@ export async function listValorantCatalog<T = unknown>(
   if (endpoint.dataShape !== "collection") {
     throw new ValorantApiError(`Endpoint is not a collection: ${endpointId}`, endpoint.path);
   }
-  const response = await fetchValorantApi<T[]>(endpoint.path, {
-    query: catalogQuery(endpoint, options.filters, options.language),
-    signal: options.signal,
-    timeoutMs: options.timeoutMs,
-  });
+  const query = catalogQuery(endpoint, options.filters, options.language);
+  const probe = makeUrl(endpoint.path, query);
+  const response =
+    isKnownLargeResponse(probe) && probe.searchParams.get("language") !== "all"
+      ? ((await getSlimCollection(endpoint.path, probe.searchParams.toString())) as ValorantApiResponse<T[]>)
+      : await fetchValorantApi<T[]>(endpoint.path, {
+          query,
+          signal: options.signal,
+          timeoutMs: options.timeoutMs,
+        });
   if (!Array.isArray(response.data)) {
     throw new ValorantApiError("Valorant API returned a non-list value for a collection endpoint", endpoint.path);
   }
@@ -214,3 +221,46 @@ export async function getValorantCatalogSingleton<T = unknown>(
     timeoutMs: options.timeoutMs,
   });
 }
+
+type Loose = Record<string, unknown>;
+
+function skinIcon(skin: Loose): unknown {
+  const chromas = Array.isArray(skin.chromas) ? (skin.chromas as Loose[]) : [];
+  const levels = Array.isArray(skin.levels) ? (skin.levels as Loose[]) : [];
+  return skin.displayIcon ?? chromas[0]?.fullRender ?? chromas[0]?.displayIcon ?? levels[0]?.displayIcon ?? null;
+}
+
+/** Keeps what list pages show so huge collections fit in the Data Cache. */
+function slimRecord(item: unknown): unknown {
+  if (!item || typeof item !== "object") return item;
+  const record = item as Loose;
+  if (Array.isArray(record.skins)) {
+    return {
+      ...record,
+      skins: (record.skins as Loose[]).map((skin) => ({ uuid: skin.uuid, displayName: skin.displayName })),
+    };
+  }
+  if (Array.isArray(record.chromas) || Array.isArray(record.levels)) {
+    return {
+      uuid: record.uuid,
+      displayName: record.displayName,
+      displayIcon: skinIcon(record),
+      themeUuid: record.themeUuid,
+      contentTierUuid: record.contentTierUuid,
+      assetPath: record.assetPath,
+    };
+  }
+  return record;
+}
+
+const getSlimCollection = unstable_cache(
+  async (path: string, search: string) => {
+    const response = await fetchValorantApi<unknown[]>(path, {
+      query: Object.fromEntries(new URLSearchParams(search)),
+      timeoutMs: 30_000,
+    });
+    return { ...response, data: Array.isArray(response.data) ? response.data.map(slimRecord) : response.data };
+  },
+  ["valorant-slim-collection-v1"],
+  { revalidate: 21_600 },
+);

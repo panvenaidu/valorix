@@ -4,15 +4,13 @@ import { type FormEvent, useEffect, useMemo, useState } from 'react';
 import { LineChart } from '@/components/ui/LineChart';
 import type { SeriesPoint } from '@/lib/preview-data';
 import { describeSeriesTrend } from '@/utils/chart';
+import Link from 'next/link';
+import { db, useSession } from '@/lib/auth';
+import { AGENT_NAMES, MAP_NAMES } from '@/lib/roster';
 
 const STORAGE_KEY = 'valorix-personal-matches-v1';
-const MAPS = [
-  'Abyss', 'Ascent', 'Bind', 'Breeze', 'Corrode', 'Fracture', 'Haven', 'Icebox', 'Lotus', 'Pearl', 'Split', 'Sunset',
-];
-const AGENTS = [
-  'Astra', 'Breach', 'Brimstone', 'Chamber', 'Clove', 'Cypher', 'Deadlock', 'Fade', 'Gekko', 'Harbor', 'Iso',
-  'Hush', 'Jett', 'Kay/O', 'Killjoy', 'Miks', 'Neon', 'Omen', 'Phoenix', 'Raze', 'Reyna', 'Sage', 'Skye', 'Sova', 'Tejo', 'Veto', 'Viper', 'Vyse', 'Waylay', 'Yoru',
-];
+const MAPS = MAP_NAMES;
+const AGENTS = AGENT_NAMES;
 
 interface PersonalMatch {
   id: string;
@@ -34,8 +32,53 @@ export function PersonalPerformance() {
   const [ready, setReady] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [storageWritable, setStorageWritable] = useState(true);
+  const { session, ready: authReady } = useSession();
+  const cloud = Boolean(session);
+  const [localCount, setLocalCount] = useState(0);
+  const [cloudBusy, setCloudBusy] = useState(false);
 
   useEffect(() => {
+    if (!session) return;
+    setCloudBusy(true);
+    db<CloudMatch[]>('matches?select=*&order=played_at.desc&limit=500')
+      .then((rows) => {
+        setMatches(rows.map(fromCloud));
+        setSaveError('');
+      })
+      .catch(() => setSaveError('Could not load the matches saved to your account.'))
+      .finally(() => setCloudBusy(false));
+    try {
+      const stored: unknown = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '[]');
+      setLocalCount(Array.isArray(stored) ? stored.filter(isPersonalMatch).length : 0);
+    } catch {
+      setLocalCount(0);
+    }
+  }, [session]);
+
+  async function cloudAdd(items: PersonalMatch[]) {
+    const rows = await db<CloudMatch[]>('matches', { method: 'POST', body: JSON.stringify(items.map(toCloud)) });
+    setMatches((current) => [...rows.map(fromCloud), ...current].sort((a, b) => b.playedAt.localeCompare(a.playedAt)));
+  }
+
+  async function importLocal() {
+    try {
+      const stored: unknown = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '[]');
+      const local = Array.isArray(stored) ? stored.filter(isPersonalMatch) : [];
+      if (!local.length) return;
+      setCloudBusy(true);
+      await cloudAdd(local);
+      window.localStorage.removeItem(STORAGE_KEY);
+      setLocalCount(0);
+    } catch {
+      setSaveError('Could not move those matches to your account. Try again.');
+    } finally {
+      setCloudBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!authReady || session) return;
+    setMatches([]);
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY);
       if (stored) {
@@ -77,7 +120,7 @@ export function PersonalPerformance() {
     }
     window.addEventListener('storage', syncMatches);
     return () => window.removeEventListener('storage', syncMatches);
-  }, []);
+  }, [authReady, session]);
 
   const summary = useMemo(() => {
     const wins = matches.filter((match) => match.teamScore > match.opponentScore).length;
@@ -126,6 +169,12 @@ export function PersonalPerformance() {
       playedAt: new Date().toISOString(),
     };
     if (!newMatch.map || !newMatch.agent) return;
+    if (cloud) {
+      cloudAdd([newMatch])
+        .then(() => form.reset())
+        .catch(() => setSaveError('Could not save this match to your account. Try again.'));
+      return;
+    }
     updateStoredMatches((current) => [newMatch, ...current]);
     form.reset();
   }
@@ -133,6 +182,12 @@ export function PersonalPerformance() {
   function deleteMatch(id: string) {
     const match = matches.find((item) => item.id === id);
     if (!match || !window.confirm(`Delete the ${match.map} match with ${match.kills}/${match.deaths}/${match.assists}?`)) return;
+    if (cloud) {
+      db(`matches?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' })
+        .then(() => setMatches((current) => current.filter((item) => item.id !== id)))
+        .catch(() => setSaveError('Could not delete this match. Try again.'));
+      return;
+    }
     updateStoredMatches((current) => current.filter((item) => item.id !== id));
   }
 
@@ -163,8 +218,24 @@ export function PersonalPerformance() {
           <span className="eyebrow">Personal tracker</span>
           <h1 className="display mt-3.5 text-[clamp(60px,8vw,128px)] text-[#f3f1ec]">My stats</h1>
           <p className="mt-3.5 max-w-xl leading-relaxed text-[#8f98a5]">
-            Log each match and watch your win rate, K/D and form take shape. Everything stays in this browser on this device.
+            Log each match and watch your win rate, K/D and form take shape.
           </p>
+          <p className="mt-4 inline-flex flex-wrap items-center gap-x-3 gap-y-1 border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-[#a9b1bd]">
+            <span className={`size-2 rounded-full ${cloud ? 'bg-[#3fd8b5]' : 'bg-[#f6b545]'}`} aria-hidden="true" />
+            {cloud ? (
+              <>Saved to your account{cloudBusy ? ' · syncing…' : ''}</>
+            ) : (
+              <>
+                Saved on this device only.
+                <Link href="/login?next=/performance" className="font-semibold text-[#ff6b77] hover:underline">Sign in to sync</Link>
+              </>
+            )}
+          </p>
+          {cloud && localCount > 0 && (
+            <button type="button" onClick={importLocal} disabled={cloudBusy} className="btn btn-ghost mt-3 ml-0 block cursor-pointer disabled:opacity-50 sm:ml-3 sm:inline-flex">
+              Move {localCount} {localCount === 1 ? 'match' : 'matches'} from this device to your account
+            </button>
+          )}
         </div>
         {summary.form.length > 0 && (
           <div className="panel p-4">
@@ -187,7 +258,7 @@ export function PersonalPerformance() {
         <SummaryCard label="Win rate" value={summary.winRate === null ? '—' : `${summary.winRate}%`} detail={summary.winRate === null ? 'No decided matches yet' : 'Wins out of decided games'} accent />
         <SummaryCard label="K/D" value={summary.played ? summary.kd : '—'} detail="Total kills ÷ total deaths" />
         <SummaryCard label="Avg kills" value={summary.avgKills ?? '—'} detail="Per logged match" />
-        <SummaryCard label="Matches" value={String(summary.played)} detail={summary.topAgent ? `Most played: ${summary.topAgent[0]}${summary.topMap ? ` on ${summary.topMap[0]}` : ''}` : 'Saved on this device'} />
+        <SummaryCard label="Matches" value={String(summary.played)} detail={summary.topAgent ? `Most played: ${summary.topAgent[0]}${summary.topMap ? ` on ${summary.topMap[0]}` : ''}` : 'No matches yet'} />
       </section>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
@@ -229,7 +300,7 @@ export function PersonalPerformance() {
                 ))}
               </div>
             </fieldset>
-            <button disabled={!ready || !storageWritable} className="btn btn-primary w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50" type="submit">Save match</button>
+            <button disabled={cloud ? cloudBusy : !ready || !storageWritable} className="btn btn-primary w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50" type="submit">Save match</button>
             {saveError && <p role="alert" className="text-warning text-sm">{saveError}</p>}
           </form>
         </section>
@@ -248,7 +319,7 @@ export function PersonalPerformance() {
           <div className="border-border flex items-center justify-between gap-3 border-b px-5 py-4 sm:px-6">
             <div>
               <h2 id="match-history-heading" className="display text-3xl text-[#f3f1ec]">Match history</h2>
-              <p className="text-text-tertiary mt-0.5 text-sm">Your manually logged matches</p>
+              <p className="text-text-tertiary mt-0.5 text-sm">{cloud ? 'Saved to your account' : 'Saved in this browser'}</p>
             </div>
             <span className="text-text-tertiary text-xs">{summary.played} {summary.played === 1 ? 'match' : 'matches'}</span>
           </div>
@@ -299,6 +370,45 @@ function SummaryCard({ label, value, detail, accent = false }: { label: string; 
       <p className="mt-2 truncate text-xs text-[#8a93a1]">{detail}</p>
     </div>
   );
+}
+
+interface CloudMatch {
+  id: string;
+  map: string;
+  agent: string;
+  team_score: number;
+  opponent_score: number;
+  kills: number;
+  deaths: number;
+  assists: number;
+  played_at: string;
+}
+
+function fromCloud(row: CloudMatch): PersonalMatch {
+  return {
+    id: row.id,
+    map: row.map,
+    agent: row.agent,
+    teamScore: row.team_score,
+    opponentScore: row.opponent_score,
+    kills: row.kills,
+    deaths: row.deaths,
+    assists: row.assists,
+    playedAt: row.played_at,
+  };
+}
+
+function toCloud(match: PersonalMatch) {
+  return {
+    map: match.map.slice(0, 40),
+    agent: match.agent.slice(0, 32),
+    team_score: match.teamScore,
+    opponent_score: match.opponentScore,
+    kills: match.kills,
+    deaths: match.deaths,
+    assists: match.assists,
+    played_at: match.playedAt,
+  };
 }
 
 function isPersonalMatch(value: unknown): value is PersonalMatch {

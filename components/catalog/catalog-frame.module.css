@@ -63,8 +63,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font: italic 700 27px/1 var(--font-display);
-  letter-spacing: 0.04em;
+  font: 700 26px/1 var(--font-display);
+  letter-spacing: 0.14em;
   color: #f3f1ec;
   flex-shrink: 0;
 }
@@ -173,6 +173,21 @@
 .stats:hover,
 .stats[aria-current] {
   background: #ff5b69;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  font: 700 22px/1 var(--font-display);
+  color: #fff;
+  background: linear-gradient(135deg, #ff4655, #b3122a);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  transition: filter 0.18s;
+}
+.avatar:hover,
+.avatar[aria-current] {
+  filter: brightness(1.15);
 }
 .menu {
   display: none;
