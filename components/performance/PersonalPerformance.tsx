@@ -11,7 +11,7 @@ const MAPS = [
 ];
 const AGENTS = [
   'Astra', 'Breach', 'Brimstone', 'Chamber', 'Clove', 'Cypher', 'Deadlock', 'Fade', 'Gekko', 'Harbor', 'Iso',
-  'Jett', 'Kay/O', 'Killjoy', 'Neon', 'Omen', 'Phoenix', 'Raze', 'Reyna', 'Sage', 'Skye', 'Sova', 'Tejo', 'Viper', 'Vyse', 'Waylay', 'Yoru',
+  'Hush', 'Jett', 'Kay/O', 'Killjoy', 'Miks', 'Neon', 'Omen', 'Phoenix', 'Raze', 'Reyna', 'Sage', 'Skye', 'Sova', 'Tejo', 'Veto', 'Viper', 'Vyse', 'Waylay', 'Yoru',
 ];
 
 interface PersonalMatch {
@@ -26,8 +26,8 @@ interface PersonalMatch {
   playedAt: string;
 }
 
-const inputClass = 'mt-1.5 w-full rounded-lg border border-border bg-bg-primary px-3 py-2.5 text-sm text-text-primary placeholder:text-text-tertiary focus:border-border-brand';
-const fieldClass = 'block text-sm font-medium text-text-secondary';
+const inputClass = 'field mt-2';
+const fieldClass = 'block text-[10.5px] font-bold tracking-[0.16em] text-[#6f7885] uppercase';
 
 export function PersonalPerformance() {
   const [matches, setMatches] = useState<PersonalMatch[]>([]);
@@ -84,7 +84,21 @@ export function PersonalPerformance() {
     const losses = matches.filter((match) => match.teamScore < match.opponentScore).length;
     const kills = matches.reduce((total, match) => total + match.kills, 0);
     const deaths = matches.reduce((total, match) => total + match.deaths, 0);
+    const tally = (key: 'map' | 'agent') => {
+      const counts = new Map<string, { games: number; wins: number }>();
+      for (const match of matches) {
+        const entry = counts.get(match[key]) ?? { games: 0, wins: 0 };
+        entry.games += 1;
+        if (match.teamScore > match.opponentScore) entry.wins += 1;
+        counts.set(match[key], entry);
+      }
+      return [...counts.entries()].sort((a, b) => b[1].games - a[1].games || b[1].wins - a[1].wins)[0];
+    };
     return {
+      topMap: tally('map'),
+      topAgent: tally('agent'),
+      avgKills: matches.length ? (kills / matches.length).toFixed(1) : null,
+      form: matches.slice(0, 10).map((match) => (match.teamScore > match.opponentScore ? 'W' : match.teamScore < match.opponentScore ? 'L' : 'D')),
       played: matches.length,
       winRate: wins + losses === 0 ? null : Math.round((wins / (wins + losses)) * 100),
       kd: deaths === 0 ? (kills > 0 ? '∞' : '0.00') : (kills / deaths).toFixed(2),
@@ -144,24 +158,43 @@ export function PersonalPerformance() {
 
   return (
     <div className="mx-auto w-full max-w-6xl">
-      <header className="mb-8 max-w-3xl">
-        <p className="text-brand mb-2 text-xs font-semibold tracking-[0.18em] uppercase">Personal tracker</p>
-        <h1 className="font-display text-4xl font-bold tracking-tight uppercase sm:text-5xl">My performance</h1>
-        <p className="text-text-secondary mt-3 leading-7">
-          Log your own match results and see your stats take shape. Entries stay in this browser on this device.
-        </p>
+      <header className="rise mb-10 flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <span className="eyebrow">Personal tracker</span>
+          <h1 className="display mt-3.5 text-[clamp(60px,8vw,128px)] text-[#f3f1ec]">My stats</h1>
+          <p className="mt-3.5 max-w-xl leading-relaxed text-[#8f98a5]">
+            Log each match and watch your win rate, K/D and form take shape. Everything stays in this browser on this device.
+          </p>
+        </div>
+        {summary.form.length > 0 && (
+          <div className="panel p-4">
+            <span className="block text-[10.5px] font-bold tracking-[0.18em] text-[#6f7885] uppercase">Recent form</span>
+            <div className="mt-3 flex gap-1.5">
+              {summary.form.map((result, index) => (
+                <span
+                  key={index}
+                  className={`display grid h-9 w-8 place-items-center text-base ${result === 'W' ? 'bg-[#3fd8b5]/15 text-[#3fd8b5] shadow-[inset_0_-2px_0_#3fd8b5]' : result === 'L' ? 'bg-[#ff5b64]/15 text-[#ff5b64] shadow-[inset_0_-2px_0_#ff5b64]' : 'bg-[#f6b545]/15 text-[#f6b545] shadow-[inset_0_-2px_0_#f6b545]'}`}
+                >
+                  {result}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
       </header>
 
-      <section aria-label="Performance summary" className="mb-8 grid grid-cols-3 gap-2 sm:gap-3">
-        <SummaryCard label="Win rate" value={summary.winRate === null ? '—' : `${summary.winRate}%`} detail={summary.winRate === null ? 'No decided matches yet' : 'Based on wins and losses'} />
+      <section aria-label="Performance summary" className="stagger mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <SummaryCard label="Win rate" value={summary.winRate === null ? '—' : `${summary.winRate}%`} detail={summary.winRate === null ? 'No decided matches yet' : 'Wins out of decided games'} accent />
         <SummaryCard label="K/D" value={summary.played ? summary.kd : '—'} detail="Total kills ÷ total deaths" />
-        <SummaryCard label="Matches logged" value={String(summary.played)} detail="Saved on this device" />
+        <SummaryCard label="Avg kills" value={summary.avgKills ?? '—'} detail="Per logged match" />
+        <SummaryCard label="Matches" value={String(summary.played)} detail={summary.topAgent ? `Most played: ${summary.topAgent[0]}${summary.topMap ? ` on ${summary.topMap[0]}` : ''}` : 'Saved on this device'} />
       </section>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <section className="border-border bg-surface rounded-2xl border p-5 sm:p-6" aria-labelledby="log-match-heading">
+        <section className="panel relative p-5 sm:p-7 lg:sticky lg:top-24" aria-labelledby="log-match-heading">
+          <span aria-hidden="true" className="absolute top-0 left-7 h-0.5 w-10 bg-[#ff4655]" />
           <div className="mb-5">
-            <h2 id="log-match-heading" className="text-lg font-semibold">Log a match</h2>
+            <h2 id="log-match-heading" className="display text-4xl text-[#f3f1ec]">Log a match</h2>
             <p className="text-text-tertiary mt-1 text-sm">Add the final score and your personal combat stats.</p>
           </div>
           <form onSubmit={addMatch} className="space-y-4">
@@ -176,7 +209,7 @@ export function PersonalPerformance() {
               </label>
             </div>
             <fieldset>
-              <legend className="text-sm font-medium text-text-secondary">Final score</legend>
+              <legend className="text-[10.5px] font-bold tracking-[0.16em] text-[#ff6b77] uppercase">Final score</legend>
               <div className="mt-2 grid grid-cols-2 gap-4">
                 <label className={fieldClass} htmlFor="match-team-score">Your team score
                   <input className={inputClass} id="match-team-score" name="teamScore" type="number" min="0" max="99" required />
@@ -187,7 +220,7 @@ export function PersonalPerformance() {
               </div>
             </fieldset>
             <fieldset>
-              <legend className="text-sm font-medium text-text-secondary">Your stats</legend>
+              <legend className="text-[10.5px] font-bold tracking-[0.16em] text-[#ff6b77] uppercase">Your stats</legend>
               <div className="mt-2 grid grid-cols-3 gap-3">
                 {(['kills', 'deaths', 'assists'] as const).map((stat) => (
                   <label key={stat} className={`${fieldClass} capitalize`} htmlFor={`match-${stat}`}>{stat}
@@ -196,33 +229,33 @@ export function PersonalPerformance() {
                 ))}
               </div>
             </fieldset>
-            <button disabled={!ready || !storageWritable} className="bg-brand hover:bg-brand-light focus-visible:outline-brand w-full rounded-lg px-4 py-3 text-sm font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50" type="submit">Save match</button>
+            <button disabled={!ready || !storageWritable} className="btn btn-primary w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50" type="submit">Save match</button>
             {saveError && <p role="alert" className="text-warning text-sm">{saveError}</p>}
           </form>
         </section>
 
         <div className="space-y-6">
         {matches.length > 0 && (
-          <section className="border-border bg-surface rounded-2xl border p-5 sm:p-6" aria-labelledby="kills-trend-heading">
+          <section className="panel p-5 sm:p-7" aria-labelledby="kills-trend-heading">
             <div className="mb-3">
-              <h2 id="kills-trend-heading" className="text-lg font-semibold">Kills per match</h2>
+              <h2 id="kills-trend-heading" className="display text-3xl text-[#f3f1ec]">Kills per match</h2>
               <p className="text-text-tertiary mt-0.5 text-sm">Most recent {recentKills.length} matches, in order</p>
             </div>
             <LineChart points={recentKills} gradientId="personal-kills-trend" ariaLabel={describeSeriesTrend(recentKills.map((point) => point.value), 'Kills per match', `across the last ${recentKills.length} logged matches`)} />
           </section>
         )}
-        <section className="border-border bg-surface overflow-hidden rounded-2xl border" aria-labelledby="match-history-heading">
+        <section className="panel overflow-hidden" aria-labelledby="match-history-heading">
           <div className="border-border flex items-center justify-between gap-3 border-b px-5 py-4 sm:px-6">
             <div>
-              <h2 id="match-history-heading" className="text-lg font-semibold">Match history</h2>
+              <h2 id="match-history-heading" className="display text-3xl text-[#f3f1ec]">Match history</h2>
               <p className="text-text-tertiary mt-0.5 text-sm">Your manually logged matches</p>
             </div>
             <span className="text-text-tertiary text-xs">{summary.played} {summary.played === 1 ? 'match' : 'matches'}</span>
           </div>
           {matches.length === 0 ? (
             <div className="px-6 py-12 text-center">
-              <div className="border-border bg-bg-secondary mx-auto mb-4 grid size-12 place-items-center rounded-full border text-text-tertiary" aria-hidden="true">＋</div>
-              <h3 className="text-text-primary font-medium">Your match history starts here</h3>
+              <div className="mx-auto mb-5 grid size-14 rotate-45 place-items-center border border-[#ff4655]/40 bg-[#ff4655]/10 text-[#ff4655]" aria-hidden="true"><span className="-rotate-45 text-xl">＋</span></div>
+              <h3 className="display text-3xl text-[#f3f1ec]">Your history starts here</h3>
               <p className="text-text-tertiary mx-auto mt-2 max-w-sm text-sm leading-6">Add a match with the form to see your results, K/D, and win rate.</p>
             </div>
           ) : (
@@ -231,17 +264,17 @@ export function PersonalPerformance() {
                 const outcome = match.teamScore === match.opponentScore ? 'Draw' : match.teamScore > match.opponentScore ? 'Win' : 'Loss';
                 const played = new Date(match.playedAt);
                 return (
-                  <li key={match.id} className="flex items-center gap-3 px-4 py-4 sm:px-6">
-                    <span className={`size-2 shrink-0 rounded-full ${outcome === 'Win' ? 'bg-success' : outcome === 'Loss' ? 'bg-brand' : 'bg-warning'}`} aria-hidden="true" />
+                  <li key={match.id} className="relative flex items-center gap-3 px-4 py-4 transition-colors hover:bg-white/[0.02] sm:px-6">
+                    <span className={`absolute inset-y-0 left-0 w-[3px] ${outcome === 'Win' ? 'bg-[#3fd8b5]' : outcome === 'Loss' ? 'bg-[#ff5b64]' : 'bg-[#f6b545]'}`} aria-hidden="true" />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                        <span className="text-text-primary font-medium">{match.map}</span>
+                        <span className="display text-2xl text-[#f3f1ec]">{match.map}</span>
                         <span className={`text-xs font-semibold uppercase ${outcome === 'Win' ? 'text-success' : outcome === 'Loss' ? 'text-brand' : 'text-warning'}`}>{outcome}</span>
                       </div>
                       <p className="text-text-tertiary mt-0.5 text-xs">{match.agent} · {Number.isNaN(played.getTime()) ? 'Date unavailable' : played.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="text-text-primary text-sm font-medium tabular-nums">{match.teamScore}<span className="text-text-tertiary mx-1">–</span>{match.opponentScore}</p>
+                      <p className="display text-2xl text-[#f3f1ec] tabular-nums">{match.teamScore}<span className="text-text-tertiary mx-1">–</span>{match.opponentScore}</p>
                       <p className="text-text-tertiary text-xs tabular-nums">{match.kills}/{match.deaths}/{match.assists}</p>
                     </div>
                     <button type="button" onClick={() => deleteMatch(match.id)} aria-label={`Delete ${match.map} match played ${Number.isNaN(played.getTime()) ? 'on unknown date' : played.toLocaleDateString()}`} className="text-text-tertiary hover:text-brand focus-visible:text-brand ml-2 rounded px-2 py-1 text-xs transition-colors">Delete</button>
@@ -257,12 +290,13 @@ export function PersonalPerformance() {
   );
 }
 
-function SummaryCard({ label, value, detail }: { label: string; value: string; detail: string }) {
+function SummaryCard({ label, value, detail, accent = false }: { label: string; value: string; detail: string; accent?: boolean }) {
   return (
-    <div className="border-border bg-surface rounded-lg border p-2.5 sm:p-5">
-      <p className="text-text-tertiary text-xs sm:text-sm">{label}</p>
-      <p className="text-text-primary mt-2 text-xl font-semibold tracking-tight tabular-nums sm:text-3xl">{value}</p>
-      <p className="text-text-tertiary mt-1 hidden text-xs sm:block">{detail}</p>
+    <div className={`relative p-4 sm:p-6 ${accent ? 'border border-[#ff4655]/35 bg-[radial-gradient(90%_120%_at_100%_0%,rgba(255,70,85,0.2),transparent_65%),#0f151c]' : 'panel'}`}>
+      <span aria-hidden="true" className="absolute top-0 left-4 h-0.5 w-7 bg-[#ff4655] sm:left-6" />
+      <p className="text-[10.5px] font-bold tracking-[0.18em] text-[#6f7885] uppercase">{label}</p>
+      <p className="display mt-3 text-5xl text-[#f3f1ec] tabular-nums sm:text-6xl">{value}</p>
+      <p className="mt-2 truncate text-xs text-[#8a93a1]">{detail}</p>
     </div>
   );
 }
