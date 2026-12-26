@@ -9,6 +9,7 @@ import styles from './catalog-frame.module.css';
 
 const links = [
   ['Home', '/', 'Start here'],
+  ['Lineups', '/lineups', 'Your playbook'],
   ['Agents', '/catalog/agents', 'Roster'],
   ['Maps', '/catalog/maps', 'Battlegrounds'],
   ['Weapons', '/catalog/weapons', 'Arsenal'],

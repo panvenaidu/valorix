@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { AccountBand, HeroActions, SearchLauncher } from './HeroActions';
+import { RoadmapBand } from '@/components/upcoming/Roadmap';
 import { MAP_POOL_PATCH, ROLES, agentArt, agentGradient, inPool, mapSites, plain, roleColor, type Agent, type GameMap } from '@/lib/game';
 
 function Arrow() {
@@ -50,7 +51,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
               <span className="text-[#ff4655]">Track</span> everything.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-[#a3acb8]">
-              Every agent, map and gun explained. Plan comps with your squad, log your matches, and watch your win rate climb. Free, with your stats saved to your account.
+              Every agent, map and gun explained. Save your own lineups, plan comps with your squad and log your matches. Free, with everything saved to your account.
             </p>
             <div className="mt-8">
               <SearchLauncher label={`Search ${agents.length || 30} agents, ${maps.length || 12} maps, ${weaponCount || 21} weapons…`} />
@@ -112,7 +113,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
         <span className="eyebrow">Everything in one place</span>
         <h2 className="display mt-3 text-[clamp(44px,6vw,84px)] text-[#f3f1ec]">Learn it. Plan it. Track it.</h2>
         <div className="stagger mt-10 grid gap-3 md:grid-cols-6">
-          <Tile href="/catalog/agents" kicker="Roster" title="Agents" text="Every agent's role, story and full ability kit." className="md:col-span-3 md:row-span-2 md:min-h-[540px]">
+          <Tile href="/catalog/agents" kicker="Roster" title="Agents" text="Every agent's role, story and full ability kit." className="md:col-span-3 md:row-span-3 md:min-h-[780px]">
             <div className="absolute inset-0 -z-10 grid grid-cols-4 gap-px opacity-80" aria-hidden="true">
               {icons.map((agent) => (
                 <div key={agent.uuid} className="relative overflow-hidden bg-[#121823]">
@@ -121,6 +122,13 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
               ))}
             </div>
             <span className="absolute inset-0 -z-10 bg-gradient-to-t from-[#07090d] via-[#07090d]/70 to-[#07090d]/10" aria-hidden="true" />
+          </Tile>
+          <Tile href="/lineups" kicker="New · Your playbook" title="Lineups" text="Save clips or screenshots of your lineups for every agent. Folders, stars and search." className="md:col-span-3">
+            <div className="absolute top-6 right-6 -z-10 grid grid-cols-3 gap-1.5 opacity-70" aria-hidden="true">
+              {[0, 1, 2, 3, 4, 5].map((cell) => (
+                <span key={cell} className={`h-10 w-16 border ${cell === 1 ? 'border-[#ff4655] bg-[#ff4655]/20' : 'border-white/15 bg-white/[0.03]'}`} />
+              ))}
+            </div>
           </Tile>
           <Tile href="/catalog/maps" kicker="Battlegrounds" title="Maps" text="Spike sites and an interactive callout map for each one." className="md:col-span-3">
             <Image src="/dashboard/ascent.webp" alt="" fill sizes="(max-width:768px) 95vw, 48vw" className="-z-10 object-cover opacity-55 transition duration-700 group-hover:scale-105" />
@@ -176,6 +184,8 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
         </section>
       )}
 
+      <RoadmapBand />
+
       {/* Account */}
       <section className="mx-auto w-[var(--page-width)] py-20">
         <div className="relative isolate overflow-hidden border border-[#ff4655]/30 bg-[radial-gradient(70%_120%_at_100%_0%,rgba(255,70,85,0.28),transparent_60%),#0d1118] p-8 sm:p-12">
@@ -183,7 +193,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
           <span className="eyebrow">Free account</span>
           <h2 className="display mt-3 max-w-2xl text-[clamp(44px,6vw,80px)] text-[#f3f1ec]">Your stats, on every device</h2>
           <p className="mt-4 max-w-xl leading-7 text-[#a3acb8]">
-            Sign in with Google or email. Your match log, main agent and rank follow you from your phone to your laptop, and only you can see them.
+            Sign in with your email. Your lineups, match log, main agent and rank follow you from your phone to your laptop, and only you can see them.
           </p>
           <div className="mt-8">
             <AccountBand />

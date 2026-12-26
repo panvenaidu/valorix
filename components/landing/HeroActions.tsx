@@ -16,6 +16,9 @@ export function HeroActions() {
           Create free account
         </Link>
       )}
+      <Link href="/lineups" className="btn btn-ghost">
+        My lineups
+      </Link>
       <Link href="/tools/team-builder" className="btn btn-ghost">
         Build a team
       </Link>
