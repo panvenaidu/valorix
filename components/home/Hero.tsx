@@ -105,7 +105,7 @@ export function Hero({ agents }: { agents: SpotlightAgent[] }) {
       </div>
 
       <div
-        className={styles.picker}
+        className={`${styles.picker} max-md:pt-6`}
         role="group"
         aria-label="Choose featured agent"
         onMouseEnter={() => setPaused(true)}
