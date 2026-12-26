@@ -14,6 +14,11 @@ import {
 } from '@/components/catalog/catalog-utils';
 import { getEndpointById, LOCALE_OPTIONS, VALORANT_ENDPOINTS } from '@/lib/valorant-catalog';
 import { getValorantCatalogSingleton, listValorantCatalog } from '@/services/valorant';
+import { PageHeader } from '@/components/catalog/PageHeader';
+import { AgentsBrowser, type AgentCard } from '@/components/agents/AgentsBrowser';
+import { MapsBrowser } from '@/components/maps/MapsBrowser';
+import { WeaponsBrowser } from '@/components/weapons/WeaponsBrowser';
+import { agentArt, agentGradient, cleanAgents, isStandardMap, type Agent, type GameMap, type Weapon } from '@/lib/game';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 type PageProps = { params: Promise<{ category: string }>; searchParams: SearchParams };
@@ -49,6 +54,12 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
     collections[0];
   const title = categoryTitle(category);
   const collectionHref = `/catalog/${category}`;
+
+  const featured = ['agents', 'maps', 'weapons'].includes(category) && selected?.id === category && language === 'en-US' && !one(raw.q);
+  if (featured) {
+    const custom = await renderFeatured(category, one(raw.role));
+    if (custom) return custom;
+  }
 
   if (!selected) {
     const singleton = endpoints.find((endpoint) => endpoint.dataShape === 'singleton');
@@ -120,34 +131,29 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
     const related = collections.filter((endpoint) => endpoint.id !== selected.id);
     return (
       <CatalogFrame>
-        <div className="mb-6">
-          <Link className="text-text-tertiary hover:text-text-primary text-sm" href="/catalog">
-            Catalog
-          </Link>
-          <span className="text-text-tertiary mx-2">/</span>
-          <span className="text-text-secondary text-sm">{title}</span>
-        </div>
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-5">
-          <div>
-            <h1 className="font-display text-5xl font-bold uppercase sm:text-6xl">
-              {selected.label}
-            </h1>
-          </div>
-          <div className="text-text-tertiary text-sm">
-            <span className="text-text-primary font-semibold">{total.toLocaleString()}</span>{' '}
-            {total === 1 ? 'result' : 'results'}
-          </div>
-        </div>
+        <PageHeader
+          crumbs={[['Catalog', '/catalog'], [title, collectionHref]]}
+          eyebrow="Collection"
+          title={selected.label}
+          aside={
+            <div className="panel px-6 py-4">
+              <b className="display block text-5xl text-[#f3f1ec]">{total.toLocaleString()}</b>
+              <span className="mt-1 block text-[11px] font-bold tracking-[0.18em] text-[#6f7885] uppercase">
+                {total === 1 ? 'Result' : 'Results'}
+              </span>
+            </div>
+          }
+        />
         {related.length ? (
           <nav
-            className="mb-5 flex max-w-full gap-2 overflow-x-auto pb-1"
+            className="no-scrollbar mb-5 flex max-w-full gap-2 overflow-x-auto pb-1"
             aria-label="Related collections"
           >
             {related.map((endpoint) => (
               <Link
                 key={endpoint.id}
                 href={`${collectionHref}?endpoint=${endpoint.id}&language=${encodeURIComponent(language)}`}
-                className="border-border bg-surface hover:bg-surface-hover text-text-secondary shrink-0 rounded-full border px-3 py-1.5 text-xs"
+                className="chip shrink-0"
               >
                 {endpoint.label}
               </Link>
@@ -165,8 +171,8 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
           <section
             className={
               category === 'agents'
-                ? 'grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
-                : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'
+                ? 'stagger grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
+                : 'stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
             }
             aria-label={`${selected.label} records`}
           >
@@ -182,14 +188,14 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
             ))}
           </section>
         ) : (
-          <div className="border-border bg-surface rounded-2xl border px-6 py-14 text-center">
-            <h2 className="text-lg font-semibold">No matching records</h2>
+          <div className="border border-dashed border-white/10 px-6 py-16 text-center">
+            <h2 className="display text-4xl">No matching records</h2>
             <p className="text-text-tertiary mt-2 text-sm">
               Try a different search term or clear a filter.
             </p>
             <Link
               href={`${collectionHref}?${new URLSearchParams({ endpoint: selected.id, language }).toString()}`}
-              className="text-brand mt-5 inline-block text-sm font-medium"
+              className="btn btn-ghost mt-6"
             >
               Clear filters
             </Link>
@@ -219,21 +225,97 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
 
 function CatalogLoadError({ title, message }: { title: string; message?: string }) {
   return (
-    <section className="border-border bg-surface mx-auto my-auto w-full max-w-2xl rounded-2xl border p-7 text-center">
+    <section className="panel mx-auto my-16 w-full max-w-2xl p-10 text-center">
       <p className="text-brand text-xs font-semibold tracking-[0.2em] uppercase">
         Catalog unavailable
       </p>
-      <h1 className="mt-3 text-2xl font-bold">Could not load {title}</h1>
+      <h1 className="display mt-4 text-5xl">Could not load {title}</h1>
       <p className="text-text-secondary mt-3 text-sm leading-6">
         The upstream catalog did not return data. Please try again in a moment.
       </p>
       {message ? <p className="text-text-tertiary mt-3 text-xs">{message}</p> : null}
       <Link
         href="/catalog"
-        className="bg-brand hover:bg-brand-dark mt-6 inline-flex rounded-lg px-4 py-2 text-sm font-semibold text-white"
+        className="btn btn-primary mt-8"
       >
         Back to catalog
       </Link>
     </section>
+  );
+}
+
+async function renderFeatured(category: string, role?: string) {
+  try {
+    if (category === 'agents') {
+      const response = await listValorantCatalog<Agent>('agents', { filters: { isPlayableCharacter: true } });
+      const agents = cleanAgents(response.data);
+      const cards: AgentCard[] = agents.map((agent) => ({
+        uuid: agent.uuid,
+        name: agent.displayName,
+        role: agent.role?.displayName ?? 'Agent',
+        roleIcon: agent.role?.displayIcon,
+        portrait: agentArt(agent),
+        background: agent.background,
+        gradient: agentGradient(agent),
+      }));
+      return (
+        <CatalogFrame>
+          <PageHeader
+            eyebrow="The roster"
+            title="Agents"
+            text="Every playable agent, sorted by role. Pick one to see their kit, role and story."
+            aside={<Stat value={cards.length} label="Agents" />}
+          />
+          <AgentsBrowser agents={cards} initialRole={role} />
+        </CatalogFrame>
+      );
+    }
+    if (category === 'maps') {
+      const response = await listValorantCatalog<GameMap>('maps');
+      const standard = response.data.filter(isStandardMap).length;
+      return (
+        <CatalogFrame>
+          <PageHeader
+            eyebrow="Battlegrounds"
+            title="Maps"
+            text="Every competitive map with its layout, spike sites and full callout list."
+            aside={<Stat value={standard} label="Competitive maps" />}
+          />
+          <MapsBrowser maps={response.data} />
+        </CatalogFrame>
+      );
+    }
+    if (category === 'weapons') {
+      const response = await listValorantCatalog<Weapon>('weapons');
+      const weapons: Weapon[] = response.data.map((weapon) => ({ ...weapon, skins: (weapon.skins ?? []).map((skin) => ({ uuid: skin.uuid, displayName: skin.displayName })) }));
+      return (
+        <CatalogFrame>
+          <PageHeader
+            eyebrow="Arsenal"
+            title="Weapons"
+            text="Every gun in the buy menu with cost, fire rate, magazine and headshot damage. Open one for full stats and skins."
+            aside={
+              <div className="flex gap-3">
+                <Stat value={weapons.length} label="Weapons" />
+                <Stat value={response.data.reduce((sum, weapon) => sum + (weapon.skins?.length ?? 0), 0)} label="Skins" />
+              </div>
+            }
+          />
+          <WeaponsBrowser weapons={weapons} />
+        </CatalogFrame>
+      );
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function Stat({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="panel min-w-36 px-6 py-5">
+      <b className="display block text-6xl text-[#f3f1ec]">{value.toLocaleString()}</b>
+      <span className="mt-2 block text-[11px] font-bold tracking-[0.18em] text-[#6f7885] uppercase">{label}</span>
+    </div>
   );
 }
