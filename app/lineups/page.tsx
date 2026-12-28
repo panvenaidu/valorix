@@ -7,6 +7,7 @@ import { ROLES, cleanAgents, roleColor, type Agent } from '@/lib/game';
 import { listValorantCatalog } from '@/services/valorant';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/lineups' },
   title: 'Lineups',
   description: 'Save, sort and find your own VALORANT lineups for every agent: short clips or step-by-step screenshots.',
 };

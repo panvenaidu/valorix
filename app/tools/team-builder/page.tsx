@@ -6,6 +6,7 @@ import { agentGradient, cleanAgents, type Agent } from '@/lib/game';
 import { listValorantCatalog } from '@/services/valorant';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/tools/team-builder' },
   title: 'Team builder',
   description: 'Build a five-agent VALORANT team comp and check its role balance.',
 };

@@ -74,7 +74,7 @@ export function ContractsView({ contracts, agents }: { contracts: Loose[]; agent
                       {/* eslint-disable-next-line @next/next/no-img-element -- remote agent icon */}
                       <img src={agent.displayIcon} alt="" loading="lazy" className="aspect-square w-full object-cover" />
                       <span className="block px-3 pt-2 text-sm font-semibold text-[#e5e8ec]">{agent.displayName} Gear</span>
-                      <span className="block px-3 pb-3 text-[10.5px] font-bold tracking-[0.14em] uppercase" style={{ color: contract ? roleColor(role) : '#6f7885' }}>
+                      <span className="block px-3 pb-3 text-[10.5px] font-bold tracking-[0.14em] uppercase" style={{ color: contract ? roleColor(role) : '#8b94a1' }}>
                         {contract ? chapterCount(((contract.content as Loose)?.chapters as unknown[] | undefined)?.length ?? 0) : 'Details coming soon'}
                       </span>
                     </Link>

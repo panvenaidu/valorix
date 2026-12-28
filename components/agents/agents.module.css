@@ -49,7 +49,7 @@
   left: 14px;
   top: 50%;
   translate: 0 -50%;
-  color: #6f7885;
+  color: #8b94a1;
 }
 .search input {
   padding-left: 40px;
@@ -230,7 +230,7 @@
   font-weight: 650;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #6f7885;
+  color: #8b94a1;
 }
 .crumbs a:hover {
   color: #fff;
@@ -373,7 +373,7 @@
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #6f7885;
+  color: #8b94a1;
 }
 .slot kbd {
   margin-left: auto;

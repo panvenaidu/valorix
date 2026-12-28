@@ -38,6 +38,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: `${categoryTitle(category)} catalog`,
     description: `Browse the ${categoryTitle(category)} VALORANT API catalog.`,
+    alternates: { canonical: `/catalog/${category}` },
   };
 }
 
@@ -146,7 +147,7 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
           aside={
             <div className="panel px-6 py-4">
               <b className="display block text-5xl text-[#f3f1ec]">{total.toLocaleString()}</b>
-              <span className="mt-1 block text-[11px] font-bold tracking-[0.18em] text-[#6f7885] uppercase">
+              <span className="mt-1 block text-[11px] font-bold tracking-[0.18em] text-[#8b94a1] uppercase">
                 {total === 1 ? 'Result' : 'Results'}
               </span>
             </div>
@@ -375,7 +376,7 @@ function Stat({ value, label }: { value: number; label: string }) {
   return (
     <div className="panel min-w-36 px-6 py-5">
       <b className="display block text-6xl text-[#f3f1ec]">{value.toLocaleString()}</b>
-      <span className="mt-2 block text-[11px] font-bold tracking-[0.18em] text-[#6f7885] uppercase">{label}</span>
+      <span className="mt-2 block text-[11px] font-bold tracking-[0.18em] text-[#8b94a1] uppercase">{label}</span>
     </div>
   );
 }

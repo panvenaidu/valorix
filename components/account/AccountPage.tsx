@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useState } from 'react';
 import { AuthError, db, displayName, signOut, useSession } from '@/lib/auth';
 import { AGENT_NAMES, RANKS } from '@/lib/roster';
+import { removeFiles } from '@/lib/storage';
 
 interface Profile {
   display_name: string | null;
@@ -24,6 +25,8 @@ export function AccountPage() {
   const [profile, setProfile] = useState<Profile>({ display_name: '', main_agent: '', rank: '' });
   const [matches, setMatches] = useState<MatchRow[] | null>(null);
   const [status, setStatus] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
     if (ready && !session) router.replace('/login?next=/account');
@@ -60,6 +63,29 @@ export function AccountPage() {
       setStatus('Saved');
     } catch (cause) {
       setStatus(cause instanceof AuthError ? cause.message : 'Could not save.');
+    }
+  }
+
+  async function deleteAccount() {
+    if (!session) return;
+    const sure = window.confirm(
+      'Delete your account and everything in it? Your lineups, clips, photos, matches and profile are erased for good. This cannot be undone.',
+    );
+    if (!sure) return;
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      const rows = await db<Array<{ media: string[]; poster: string | null }>>(
+        `lineups?select=media,poster&user_id=eq.${encodeURIComponent(session.user.id)}`,
+      );
+      const files = rows.flatMap((row) => [...row.media, ...(row.poster ? [row.poster] : [])]);
+      for (let i = 0; i < files.length; i += 100) await removeFiles(files.slice(i, i + 100));
+      await db('rpc/delete_my_account', { method: 'POST', body: '{}' });
+      await signOut();
+      router.replace('/');
+    } catch {
+      setDeleteError('Could not delete your account. Check your connection and try again.');
+      setDeleting(false);
     }
   }
 
@@ -108,7 +134,7 @@ export function AccountPage() {
       <section className="stagger mt-8 grid grid-cols-3 gap-3" aria-label="Your numbers">
         {stats.map(([label, value]) => (
           <div key={label} className="panel p-5">
-            <p className="text-[10.5px] font-bold tracking-[0.18em] text-[#6f7885] uppercase">{label}</p>
+            <p className="text-[10.5px] font-bold tracking-[0.18em] text-[#8b94a1] uppercase">{label}</p>
             <p className="display mt-2 text-5xl text-[#f3f1ec]">{value}</p>
           </div>
         ))}
@@ -117,19 +143,19 @@ export function AccountPage() {
       <div className="mt-6 grid gap-6 md:grid-cols-[1.2fr_1fr]">
         <form onSubmit={save} className="panel space-y-4 p-6">
           <h2 className="display text-3xl text-[#f3f1ec]">Edit profile</h2>
-          <label className="block text-[11px] font-bold tracking-[0.16em] text-[#6f7885] uppercase">
+          <label className="block text-[11px] font-bold tracking-[0.16em] text-[#8b94a1] uppercase">
             Player name
             <input name="display_name" defaultValue={profile.display_name ?? ''} key={profile.display_name ?? ''} maxLength={32} className="field mt-2" />
           </label>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-[11px] font-bold tracking-[0.16em] text-[#6f7885] uppercase">
+            <label className="block text-[11px] font-bold tracking-[0.16em] text-[#8b94a1] uppercase">
               Main agent
               <select name="main_agent" defaultValue={profile.main_agent ?? ''} key={`a${profile.main_agent}`} className="field mt-2">
                 <option value="">Not set</option>
                 {AGENT_NAMES.map((agent) => <option key={agent}>{agent}</option>)}
               </select>
             </label>
-            <label className="block text-[11px] font-bold tracking-[0.16em] text-[#6f7885] uppercase">
+            <label className="block text-[11px] font-bold tracking-[0.16em] text-[#8b94a1] uppercase">
               Rank
               <select name="rank" defaultValue={profile.rank ?? ''} key={`r${profile.rank}`} className="field mt-2">
                 <option value="">Not set</option>
@@ -153,6 +179,25 @@ export function AccountPage() {
           </div>
         </div>
       </div>
+
+      <section className="panel mt-6 border border-[#ff4655]/25 p-6" aria-labelledby="delete-account">
+        <h2 id="delete-account" className="display text-3xl text-[#f3f1ec]">Delete account</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#a3acb8]">
+          This erases your profile, match log, lineups and every clip and photo you uploaded, including lineups you shared to Global. It cannot be undone. See the{' '}
+          <Link href="/privacy" className="text-[#ff6b77] underline underline-offset-2">privacy policy</Link> for details.
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            disabled={deleting}
+            onClick={deleteAccount}
+            className="btn cursor-pointer border border-[#ff4655]/60 text-[#ffb3ba] hover:bg-[#ff4655]/10 disabled:opacity-60"
+          >
+            {deleting ? 'Deleting…' : 'Delete my account'}
+          </button>
+          {deleteError && <span role="alert" className="text-sm text-[#ffb3ba]">{deleteError}</span>}
+        </div>
+      </section>
     </div>
   );
 }

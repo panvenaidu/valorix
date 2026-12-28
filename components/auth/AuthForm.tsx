@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useState } from 'react';
 import { AuthError, passwordIssues, resendConfirmation, sendReset, signIn, signInWithGoogle, signUp, useSession } from '@/lib/auth';
+import { track } from '@/lib/analytics';
 
 type Mode = 'login' | 'signup' | 'forgot';
 
@@ -78,6 +79,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
       if (mode === 'login') {
         try {
           await signIn(email, password);
+          track('login', { method: 'email' });
         } catch (cause) {
           if (cause instanceof AuthError && /confirm your email/i.test(cause.message)) setPending(email);
           throw cause;
@@ -85,6 +87,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         router.replace(next);
       } else if (mode === 'signup') {
         const ready = await signUp(email, password, String(data.get('name') ?? '').trim().slice(0, 32));
+        track('sign_up', { method: 'email' });
         if (ready) router.replace(next);
         else {
           setPending(email);
@@ -138,7 +141,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
             <button type="button" onClick={google} className="mt-7 flex h-12 w-full cursor-pointer items-center justify-center gap-3 border border-white/15 bg-white text-sm font-semibold text-[#111] transition hover:bg-[#ece8e1]">
               <GoogleMark /> Continue with Google
             </button>
-            <div className="my-6 flex items-center gap-3 text-[11px] font-bold tracking-[0.2em] text-[#5d6672] uppercase">
+            <div className="my-6 flex items-center gap-3 text-[11px] font-bold tracking-[0.2em] text-[#8b94a1] uppercase">
               <span className="h-px flex-1 bg-white/10" /> or with email <span className="h-px flex-1 bg-white/10" />
             </div>
           </>
@@ -146,17 +149,17 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
         <form onSubmit={submit} className={`space-y-4 ${mode === 'forgot' ? 'mt-7' : ''}`} noValidate={false}>
           {mode === 'signup' && (
-            <label className="block text-[11px] font-bold tracking-[0.16em] text-[#6f7885] uppercase">
+            <label className="block text-[11px] font-bold tracking-[0.16em] text-[#8b94a1] uppercase">
               Player name
               <input name="name" className="field mt-2" autoComplete="nickname" maxLength={32} required placeholder="What should we call you?" />
             </label>
           )}
-          <label className="block text-[11px] font-bold tracking-[0.16em] text-[#6f7885] uppercase">
+          <label className="block text-[11px] font-bold tracking-[0.16em] text-[#8b94a1] uppercase">
             Email
             <input name="email" type="email" className="field mt-2" autoComplete="email" required placeholder="you@example.com" />
           </label>
           {mode !== 'forgot' && (
-            <label className="block text-[11px] font-bold tracking-[0.16em] text-[#6f7885] uppercase">
+            <label className="block text-[11px] font-bold tracking-[0.16em] text-[#8b94a1] uppercase">
               <span className="flex items-center justify-between">
                 Password
                 {mode === 'login' && (
@@ -203,6 +206,13 @@ export function AuthForm({ mode }: { mode: Mode }) {
           <button disabled={busy} className="btn btn-primary w-full cursor-pointer disabled:opacity-60" type="submit">
             {busy ? 'Please wait…' : copy.cta}
           </button>
+          {mode === 'signup' && (
+            <p className="text-xs leading-5 text-[#8f98a5]">
+              By creating an account, you agree to the{' '}
+              <Link className="font-semibold text-[#c7ced7] underline underline-offset-2 hover:text-white" href="/terms">Terms of service</Link> and{' '}
+              <Link className="font-semibold text-[#c7ced7] underline underline-offset-2 hover:text-white" href="/privacy">Privacy policy</Link>.
+            </p>
+          )}
         </form>
 
         <p className="mt-6 text-sm text-[#8f98a5]">

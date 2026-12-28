@@ -3,6 +3,7 @@ import { CatalogFrame } from '@/components/catalog/CatalogFrame';
 import { CatalogIndex } from '@/components/catalog/CatalogIndex';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/catalog' },
   title: 'VALORANT Catalog',
   description: 'Explore VALORANT agents, weapons, maps, and game data collections.',
 };

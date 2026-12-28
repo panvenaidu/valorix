@@ -21,7 +21,7 @@ export function BundleProfile({ bundle, items }: { bundle: Bundle; items: Bundle
   const blurb = [bundle.extraDescription, bundle.promoDescription].find((text) => text && text.trim());
   return (
     <article className="mx-auto w-full max-w-6xl">
-      <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-sm text-[#6f7885]">
+      <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-sm text-[#8b94a1]">
         <Link className="hover:text-white" href="/catalog/bundles">Bundles</Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page" className="truncate text-[#a9b1bd]">{bundle.displayName}</span>
@@ -44,7 +44,7 @@ export function BundleProfile({ bundle, items }: { bundle: Bundle; items: Bundle
         <section key={kind} className="mt-10" aria-labelledby={`group-${kind}`}>
           <h2 id={`group-${kind}`} className="display mb-4 text-3xl text-[#f3f1ec]">
             {list.length > 1 ? PLURAL[kind] : kind}
-            <span className="font-mono-hud ml-3 text-sm text-[#6f7885]">{String(list.length).padStart(2, '0')}</span>
+            <span className="font-mono-hud ml-3 text-sm text-[#8b94a1]">{String(list.length).padStart(2, '0')}</span>
           </h2>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {list.map((item) => {
@@ -55,7 +55,7 @@ export function BundleProfile({ bundle, items }: { bundle: Bundle; items: Bundle
                       // eslint-disable-next-line @next/next/no-img-element -- remote item art
                       <img src={item.image} alt="" loading="lazy" className="max-h-full max-w-full object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.5)]" />
                     ) : (
-                      <span className="font-mono-hud text-xs text-[#4b5563] uppercase">{kind}</span>
+                      <span className="font-mono-hud text-xs text-[#8b94a1] uppercase">{kind}</span>
                     )}
                   </div>
                   <p className="mt-3 text-sm font-semibold text-[#e5e8ec]">{item.name}</p>

@@ -11,7 +11,7 @@ export function LineupTabs({ active }: { active: 'agents' | 'global' }) {
           key={key}
           href={href}
           aria-current={active === key ? 'page' : undefined}
-          className={`px-5 py-2.5 text-sm font-semibold tracking-[0.04em] ${active === key ? 'bg-[#ff4655] text-white' : 'text-[#a3acb8] hover:text-white'}`}
+          className={`px-5 py-2.5 text-sm font-semibold tracking-[0.04em] ${active === key ? 'bg-[#d6293a] text-white' : 'text-[#a3acb8] hover:text-white'}`}
         >
           {text}
         </Link>

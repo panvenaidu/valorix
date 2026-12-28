@@ -26,7 +26,7 @@ interface PersonalMatch {
 }
 
 const inputClass = 'field mt-2';
-const fieldClass = 'block text-[10.5px] font-bold tracking-[0.16em] text-[#6f7885] uppercase';
+const fieldClass = 'block text-[10.5px] font-bold tracking-[0.16em] text-[#8b94a1] uppercase';
 
 export function PersonalPerformance() {
   const [matches, setMatches] = useState<PersonalMatch[]>([]);
@@ -250,7 +250,7 @@ export function PersonalPerformance() {
         </div>
         {summary.form.length > 0 && (
           <div className="panel p-4">
-            <span className="block text-[10.5px] font-bold tracking-[0.18em] text-[#6f7885] uppercase">Recent form</span>
+            <span className="block text-[10.5px] font-bold tracking-[0.18em] text-[#8b94a1] uppercase">Recent form</span>
             <div className="mt-3 flex gap-1.5">
               {summary.form.map((result, index) => (
                 <span
@@ -377,7 +377,7 @@ function SummaryCard({ label, value, detail, accent = false }: { label: string; 
   return (
     <div className={`relative p-4 sm:p-6 ${accent ? 'border border-[#ff4655]/35 bg-[radial-gradient(90%_120%_at_100%_0%,rgba(255,70,85,0.2),transparent_65%),#0f151c]' : 'panel'}`}>
       <span aria-hidden="true" className="absolute top-0 left-4 h-0.5 w-7 bg-[#ff4655] sm:left-6" />
-      <p className="text-[10.5px] font-bold tracking-[0.18em] text-[#6f7885] uppercase">{label}</p>
+      <p className="text-[10.5px] font-bold tracking-[0.18em] text-[#8b94a1] uppercase">{label}</p>
       <p className="display mt-3 text-5xl text-[#f3f1ec] tabular-nums sm:text-6xl">{value}</p>
       <p className="mt-2 truncate text-xs text-[#8a93a1]">{detail}</p>
     </div>

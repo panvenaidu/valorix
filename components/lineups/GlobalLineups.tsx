@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { db, useSession } from '@/lib/auth';
 import { publicRows, signedUrls } from '@/lib/storage';
+import { track } from '@/lib/analytics';
 import { LineupMedia, Lightbox } from './LineupMedia';
 
 export type GlobalAgent = { uuid: string; name: string; icon: string; color: string };
@@ -23,7 +24,7 @@ type PublicLineup = {
 };
 
 const PAGE = 24;
-const label = 'block text-[10.5px] font-bold tracking-[0.16em] text-[#6f7885] uppercase';
+const label = 'block text-[10.5px] font-bold tracking-[0.16em] text-[#8b94a1] uppercase';
 
 export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agents: GlobalAgent[]; maps: string[]; initialAgent: string; initialMap: string }) {
   const { session } = useSession();
@@ -48,7 +49,7 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
   const byAgent = new Map(agents.map((item) => [item.uuid, item]));
 
   useEffect(() => {
-    const timer = setTimeout(() => setSearch(query.trim().replace(/[,()*%\\]/g, ' ').trim().slice(0, 60)), 300);
+    const timer = setTimeout(() => setSearch(query.trim().replace(/[,()*%\\"':.]/g, ' ').trim().slice(0, 60)), 300);
     return () => clearTimeout(timer);
   }, [query]);
 
@@ -86,6 +87,7 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
 
   useEffect(() => {
     void load(0);
+    if (agent || map || search) track('lineup_filter', { agent: agent ? (byAgent.get(agent)?.name ?? agent) : 'all', map: map || 'all', searched: Boolean(search) });
     const params = new URLSearchParams();
     if (agent) params.set('agent', agent);
     if (map) params.set('map', map);
@@ -96,6 +98,7 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
   async function report(row: PublicLineup) {
     if (!window.confirm(`Report "${row.title}" as wrong or not OK to show? After a few reports it's hidden from Global.`)) return;
     setReported((current) => new Set(current).add(row.id));
+    track('lineup_report', { map: row.map });
     await db('lineup_reports', { method: 'POST', body: JSON.stringify({ lineup_id: row.id }), headers: { Prefer: 'return=minimal' } }).catch(() => undefined);
   }
 
@@ -106,7 +109,7 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
         <label className="relative block">
           <span className="sr-only">Search Global lineups</span>
-          <svg className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#6f7885]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <svg className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#8b94a1]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <circle cx="10.5" cy="10.5" r="6.5" />
             <path d="m15.5 15.5 5 5" />
           </svg>
@@ -168,7 +171,7 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
                         {row.note && <p className="mt-1.5 line-clamp-3 text-sm text-[#a3acb8]">{row.note}</p>}
                       </div>
                       {session && session.user.id !== row.user_id && (
-                        <button type="button" onClick={() => report(row)} className="shrink-0 cursor-pointer px-1 py-1 text-xs text-[#6f7885] hover:text-[#ff6b77]">
+                        <button type="button" onClick={() => report(row)} className="shrink-0 cursor-pointer px-1 py-1 text-xs text-[#8b94a1] hover:text-[#ff6b77]">
                           Report
                         </button>
                       )}
@@ -187,7 +190,7 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
           )}
         </>
       )}
-      <p className="text-xs leading-5 text-[#6f7885]">Lineups here were shared by players. Report anything that&apos;s wrong or not OK, and it&apos;s hidden after a few reports.</p>
+      <p className="text-xs leading-5 text-[#8b94a1]">Lineups here were shared by players. Report anything that&apos;s wrong or not OK, and it&apos;s hidden after a few reports.</p>
       <Lightbox src={lightbox} onClose={() => setLightbox(null)} />
     </div>
   );

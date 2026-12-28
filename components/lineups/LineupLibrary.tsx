@@ -5,6 +5,7 @@ import { type FormEvent, type PointerEvent as ReactPointerEvent, useEffect, useM
 import { db, useSession } from '@/lib/auth';
 import { PHOTO_MAX, VIDEO_MAX_BYTES, VIDEO_MAX_SECONDS, MediaError, extFor, probeVideo, shrinkPhoto, shrinkVideo, videoPoster } from '@/lib/media';
 import { removeFiles, signedUrls, uploadFile } from '@/lib/storage';
+import { track } from '@/lib/analytics';
 import { LineupMedia, Lightbox } from './LineupMedia';
 
 export type LineupAgent = { uuid: string; name: string; icon: string; color: string };
@@ -28,7 +29,7 @@ export type Lineup = {
 
 type View = { type: 'all' } | { type: 'starred' } | { type: 'folder'; name: string };
 const UNSORTED = 'Unsorted';
-const label = 'block text-[10.5px] font-bold tracking-[0.16em] text-[#6f7885] uppercase';
+const label = 'block text-[10.5px] font-bold tracking-[0.16em] text-[#8b94a1] uppercase';
 
 function uid() {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -115,7 +116,10 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: strin
   async function patch(id: string, body: Partial<Lineup>) {
     setRows((current) => current.map((row) => (row.id === id ? { ...row, ...body } : row)));
     try {
-      await db(`lineups?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(body) });
+      const [saved] = await db<Lineup[]>(`lineups?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(body) });
+      if (saved) setRows((current) => current.map((row) => (row.id === id ? { ...row, ...saved } : row)));
+      if (body.is_public && saved && !saved.is_public) setError('This lineup was hidden from Global after reports from other players, so it stays private.');
+      else if (body.is_public) track('lineup_share', { map: saved?.map ?? '' });
     } catch {
       setError('Could not save that change. Refresh and try again.');
     }
@@ -171,7 +175,7 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: strin
       <div className="flex flex-wrap items-center gap-3">
         <label className="relative min-w-0 flex-1 basis-64">
           <span className="sr-only">Search lineups</span>
-          <svg className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#6f7885]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <svg className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#8b94a1]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <circle cx="10.5" cy="10.5" r="6.5" />
             <path d="m15.5 15.5 5 5" />
           </svg>
@@ -239,7 +243,7 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: strin
             {section.name && (
               <h2 className="mb-3 flex items-baseline gap-3">
                 <span className="display text-3xl text-[#f3f1ec]">{section.name}</span>
-                <span className="text-xs text-[#6f7885]">{section.items.length}</span>
+                <span className="text-xs text-[#8b94a1]">{section.items.length}</span>
               </h2>
             )}
             <Sortable
@@ -265,7 +269,7 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: strin
         ))
       )}
 
-      <p className="text-xs leading-5 text-[#6f7885]">
+      <p className="text-xs leading-5 text-[#8b94a1]">
         Only you can see your lineups unless you share one to Global. Drag the dots on a card to change the order.
       </p>
 
@@ -429,7 +433,7 @@ function LineupCard({
             type="button"
             {...grip}
             aria-label={`Drag to reorder ${row.title}`}
-            className="mt-0.5 grid size-9 shrink-0 cursor-grab touch-none place-items-center text-[#6f7885] select-none hover:text-white active:cursor-grabbing"
+            className="mt-0.5 grid size-9 shrink-0 cursor-grab touch-none place-items-center text-[#8b94a1] select-none hover:text-white active:cursor-grabbing"
           >
             <Grip />
           </button>
@@ -441,7 +445,7 @@ function LineupCard({
             </p>
             {row.note && <p className="mt-1.5 line-clamp-2 text-sm text-[#a3acb8]">{row.note}</p>}
           </div>
-          <button type="button" onClick={onStar} aria-pressed={row.starred} aria-label={row.starred ? 'Remove star' : 'Star this lineup'} className={`grid size-9 shrink-0 cursor-pointer place-items-center ${row.starred ? 'text-[#fad663]' : 'text-[#6f7885] hover:text-white'}`}>
+          <button type="button" onClick={onStar} aria-pressed={row.starred} aria-label={row.starred ? 'Remove star' : 'Star this lineup'} className={`grid size-9 shrink-0 cursor-pointer place-items-center ${row.starred ? 'text-[#fad663]' : 'text-[#8b94a1] hover:text-white'}`}>
             <Star on={row.starred} />
           </button>
           <details className="relative shrink-0">
@@ -581,6 +585,7 @@ function AddLineup({
         body: JSON.stringify({ id, agent: agent.uuid, map, title, folder, note, kind, media: uploaded.filter((path) => path !== posterPath), poster: posterPath, is_public: isPublic, author, position: top }),
       });
       if (!row) throw new Error();
+      track('lineup_save', { kind, map, shared: isPublic });
       onDone(row);
     } catch (problem) {
       await removeFiles(uploaded);
@@ -615,7 +620,7 @@ function AddLineup({
         <span className={label}>Type</span>
         <div className="mt-2 inline-flex border border-white/10" role="group" aria-label="Lineup type">
           {(['video', 'photos'] as const).map((value) => (
-            <button key={value} type="button" disabled={busy} aria-pressed={kind === value} onClick={() => { setKind(value); setFiles([]); setError(''); }} className={`cursor-pointer px-5 py-2.5 text-sm font-semibold ${kind === value ? 'bg-[#ff4655] text-white' : 'text-[#a3acb8] hover:text-white'}`}>
+            <button key={value} type="button" disabled={busy} aria-pressed={kind === value} onClick={() => { setKind(value); setFiles([]); setError(''); }} className={`cursor-pointer px-5 py-2.5 text-sm font-semibold ${kind === value ? 'bg-[#d6293a] text-white' : 'text-[#a3acb8] hover:text-white'}`}>
               {value === 'video' ? 'Video' : 'Photos'}
             </button>
           ))}

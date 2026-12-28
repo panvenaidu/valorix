@@ -22,7 +22,7 @@ export default function CatalogError({
       <p className="text-text-secondary mt-3 text-sm">The catalog could not be loaded right now.</p>
       <div className="mt-6 flex gap-3">
         <button
-          className="bg-brand hover:bg-brand-dark rounded-lg px-4 py-2 text-sm font-semibold text-white"
+          className="bg-brand-dark hover:bg-[#c02232] rounded-lg px-4 py-2 text-sm font-semibold text-white"
           onClick={() => reset()}
         >
           Try again

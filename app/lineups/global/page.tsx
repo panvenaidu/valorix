@@ -8,6 +8,7 @@ import { MAP_NAMES } from '@/lib/roster';
 import { listValorantCatalog } from '@/services/valorant';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/lineups/global' },
   title: 'Global lineups',
   description: 'Browse VALORANT lineups shared by players. Filter by map and agent.',
 };
