@@ -194,7 +194,7 @@ export function RecordCard({
         </div>
       ) : (
         <div className="grid h-20 place-items-center border-b border-white/[0.05] bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.02)_0_8px,transparent_8px_16px)]">
-          <span className="font-mono-hud text-[10px] tracking-[0.2em] text-[#4b5563] uppercase">{endpoint.label}</span>
+          <span className="font-mono-hud text-[10px] tracking-[0.2em] text-[#8b94a1] uppercase">{endpoint.label}</span>
         </div>
       )}
       <div className="p-4">
@@ -249,7 +249,7 @@ export function Pagination({
   };
   return (
     <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-6">
-      <p className="font-mono-hud text-xs tracking-[0.12em] text-[#6f7885] uppercase">
+      <p className="font-mono-hud text-xs tracking-[0.12em] text-[#8b94a1] uppercase">
         Page {String(page).padStart(2, '0')} / {String(Math.max(pageCount, 1)).padStart(2, '0')}
       </p>
       <div className="flex gap-2">

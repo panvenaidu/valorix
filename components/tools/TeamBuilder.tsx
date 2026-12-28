@@ -126,7 +126,7 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
       <aside className="panel p-5 lg:sticky lg:top-24" aria-label="Your team">
         <div className="flex items-baseline justify-between">
           <h2 className="display text-4xl text-[#f3f1ec]">Your five</h2>
-          <span className="font-mono-hud text-sm text-[#6f7885]">{picked.length}/{SIZE}</span>
+          <span className="font-mono-hud text-sm text-[#8b94a1]">{picked.length}/{SIZE}</span>
         </div>
         <ol className="mt-4 grid grid-cols-5 gap-2">
           {Array.from({ length: SIZE }, (_, slot) => {
@@ -155,17 +155,17 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
                   <span key={step} className="h-2 flex-1" style={{ background: (counts[role] ?? 0) > step ? roleColor(role) : 'rgba(255,255,255,0.07)' }} />
                 ))}
               </span>
-              <span className="font-mono-hud w-4 text-right text-[#6f7885]">{counts[role]}</span>
+              <span className="font-mono-hud w-4 text-right text-[#8b94a1]">{counts[role]}</span>
             </div>
           ))}
         </div>
 
         {picked.length > 0 && (
           <div className="mt-5 border-t border-white/[0.07] pt-4">
-            <p className="text-[10.5px] font-bold tracking-[0.18em] text-[#6f7885] uppercase">Balance</p>
+            <p className="text-[10.5px] font-bold tracking-[0.18em] text-[#8b94a1] uppercase">Balance</p>
             <p className="display mt-1 text-5xl" style={{ color: score >= 80 ? '#3fd8b5' : score >= 50 ? '#f6b545' : '#ff5b64' }}>
               {score}
-              <span className="text-2xl text-[#6f7885]">/100</span>
+              <span className="text-2xl text-[#8b94a1]">/100</span>
             </p>
             <ul className="mt-3 space-y-2 text-sm leading-6 text-[#a9b1bd]">
               {missing.map((role) => <li key={role}>{ADVICE[role]}</li>)}
@@ -198,7 +198,7 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
           )}
         </div>
         {picked.length > 0 && (
-          <p className="mt-4 text-xs text-[#6f7885]">
+          <p className="mt-4 text-xs text-[#8b94a1]">
             Tap an agent to see their kit: {picked.map((agent, i) => (
               <span key={agent.uuid}>
                 {i ? ', ' : ''}

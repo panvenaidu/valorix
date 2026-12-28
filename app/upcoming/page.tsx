@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/catalog/PageHeader';
 import { LIVE, NEXT, StatusPill } from '@/components/upcoming/Roadmap';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/upcoming' },
   title: 'Upcoming',
   description: 'What is live in Valorix today and what switches on once Riot approves the production API key.',
 };

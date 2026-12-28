@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { CatalogNavigation } from './CatalogNavigation';
 import { InstallApp } from '@/components/layout/AppShell';
+import { CookieSettingsButton } from '@/components/layout/Consent';
 import styles from './catalog-frame.module.css';
 
 export function CatalogFrame({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
@@ -24,7 +25,7 @@ export function CatalogFrame({ children, wide = false }: { children: ReactNode; 
             <InstallApp className="mt-4" />
           </div>
           <div>
-            <h4>Explore</h4>
+            <h2>Explore</h2>
             <ul>
               <li><Link href="/catalog/agents">Agents</Link></li>
               <li><Link href="/catalog/maps">Maps</Link></li>
@@ -33,7 +34,7 @@ export function CatalogFrame({ children, wide = false }: { children: ReactNode; 
             </ul>
           </div>
           <div>
-            <h4>Collections</h4>
+            <h2>Collections</h2>
             <ul>
               <li><Link href="/catalog/competitive-tiers">Ranks</Link></li>
               <li><Link href="/catalog/player-cards">Player cards</Link></li>
@@ -42,7 +43,7 @@ export function CatalogFrame({ children, wide = false }: { children: ReactNode; 
             </ul>
           </div>
           <div>
-            <h4>You</h4>
+            <h2>You</h2>
             <ul>
               <li><Link href="/lineups">Lineups</Link></li>
               <li><Link href="/performance">Match log</Link></li>
@@ -53,10 +54,17 @@ export function CatalogFrame({ children, wide = false }: { children: ReactNode; 
             </ul>
           </div>
           <div className={styles.legal}>
-            <span>
-              Artwork © <a href="https://playvalorant.com/en-us/media/">Riot Games</a>
-            </span>
-            <span>Valorix is an independent fan project, not affiliated with Riot Games.</span>
+            <nav aria-label="Legal">
+              <Link href="/privacy">Privacy policy</Link>
+              <Link href="/terms">Terms of service</Link>
+              <CookieSettingsButton />
+              <span>
+                Artwork © <a href="https://www.riotgames.com/">Riot Games</a>
+              </span>
+            </nav>
+            <p>
+              Valorix isn&apos;t endorsed by Riot Games and doesn&apos;t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+            </p>
           </div>
         </div>
         <div className={styles.watermark} aria-hidden="true">VALORIX</div>

@@ -308,12 +308,12 @@ body {
     transform 0.2s;
 }
 .btn-primary {
-  background: #ff4655;
+  background: #d6293a;
   color: #fff;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
 }
 .btn-primary:hover {
-  background: #ff5a68;
+  background: #dc2f3e;
   box-shadow: 0 10px 40px -10px #ff4655;
 }
 .btn-ghost {
@@ -395,7 +395,7 @@ body {
   padding-left: 40px;
 }
 .field::placeholder {
-  color: #6f7885;
+  color: #8b94a1;
 }
 .no-scrollbar {
   scrollbar-width: none;
@@ -507,4 +507,21 @@ body {
 .outline-text {
   color: transparent;
   -webkit-text-stroke: 1px rgba(236, 232, 225, 0.16);
+}
+
+/* Privacy policy and terms */
+.legal-copy ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.legal-copy li + li {
+  margin-top: 0.4rem;
+}
+.legal-copy strong {
+  color: #f3f1ec;
+}
+.legal-copy a {
+  color: #ff6b77;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

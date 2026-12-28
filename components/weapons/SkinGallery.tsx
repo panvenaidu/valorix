@@ -31,7 +31,7 @@ export function SkinGallery({ skins }: { skins: Skin[] }) {
           aria-label="Search skins"
           style={{ maxWidth: 320 }}
         />
-        <span className="font-mono-hud text-xs text-[#6f7885]">{visible.length} shown</span>
+        <span className="font-mono-hud text-xs text-[#8b94a1]">{visible.length} shown</span>
       </div>
       {tiers.length > 1 && (
         <div className="no-scrollbar mb-5 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by edition">

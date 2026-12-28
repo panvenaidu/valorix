@@ -19,8 +19,13 @@ async function findAgent(id: string) {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ agent: string }> }): Promise<Metadata> {
-  const agent = await findAgent((await params).agent);
-  return { title: agent ? `${agent.displayName} lineups` : 'Lineups' };
+  const id = (await params).agent;
+  const agent = await findAgent(id);
+  return {
+    title: agent ? `${agent.displayName} lineups` : 'Lineups',
+    description: agent ? `Save and find ${agent.displayName} lineups for every VALORANT map: short clips or step-by-step screenshots.` : undefined,
+    alternates: { canonical: `/lineups/${id}` },
+  };
 }
 
 export default async function AgentLineupsPage({ params }: { params: Promise<{ agent: string }> }) {
@@ -33,7 +38,7 @@ export default async function AgentLineupsPage({ params }: { params: Promise<{ a
         {/* eslint-disable-next-line @next/next/no-img-element -- remote agent icon */}
         <img src={agent.displayIcon} alt="" className="size-20 shrink-0 border border-white/10 object-cover sm:size-28" style={{ boxShadow: `inset 0 -3px 0 ${color}` }} />
         <div className="min-w-0">
-          <nav aria-label="Breadcrumb" className="text-[11px] font-bold tracking-[0.16em] text-[#6f7885] uppercase">
+          <nav aria-label="Breadcrumb" className="text-[11px] font-bold tracking-[0.16em] text-[#8b94a1] uppercase">
             <Link href="/lineups" className="hover:text-white">Lineups</Link> <span aria-hidden="true">/</span> <span className="text-[#c7ced7]">{agent.displayName}</span>
           </nav>
           <h1 className="display mt-2 text-[clamp(48px,8vw,104px)] leading-[0.9] text-[#f3f1ec]">{agent.displayName}</h1>

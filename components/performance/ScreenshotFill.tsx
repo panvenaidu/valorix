@@ -128,7 +128,7 @@ export function ScreenshotFill({ onFill }: { onFill: (values: MatchFill) => void
         />
       </label>
       {message && <p role="status" className="mt-3 text-sm text-[#a3acb8]">{message}</p>}
-      <p className="mt-2 text-[11px] text-[#5f6874]">The screenshot is read on your device and isn&apos;t uploaded.</p>
+      <p className="mt-2 text-[11px] text-[#8b94a1]">The screenshot is read on your device and isn&apos;t uploaded.</p>
     </div>
   );
 }

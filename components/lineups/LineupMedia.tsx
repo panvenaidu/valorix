@@ -1,5 +1,8 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
+import { track } from '@/lib/analytics';
+
 /** Shows a lineup's clip, with its poster so nothing downloads until play, or its photos as steps. */
 export function LineupMedia({
   kind,
@@ -17,9 +20,19 @@ export function LineupMedia({
   if (kind === 'video') {
     const src = urls[media[0]!];
     return src ? (
-      <video src={src} poster={poster ? urls[poster] : undefined} controls playsInline preload="none" className="aspect-video w-full bg-black" />
+      <video
+        src={src}
+        poster={poster ? urls[poster] : undefined}
+        controls
+        playsInline
+        preload="none"
+        loop={false}
+        aria-label="Lineup clip"
+        onPlay={() => track('video_play', { kind: 'lineup' })}
+        className="aspect-video w-full bg-black"
+      />
     ) : (
-      <div className="grid aspect-video place-items-center bg-black text-sm text-[#6f7885]">Loading clip…</div>
+      <div className="grid aspect-video place-items-center bg-black text-sm text-[#8b94a1]">Loading clip…</div>
     );
   }
   return (
@@ -30,7 +43,7 @@ export function LineupMedia({
             // eslint-disable-next-line @next/next/no-img-element -- signed storage link
             <img src={urls[path]} alt={`Step ${index + 1}`} className="h-full w-full object-contain" loading="lazy" />
           ) : (
-            <span className="grid h-full place-items-center text-sm text-[#6f7885]">Loading…</span>
+            <span className="grid h-full place-items-center text-sm text-[#8b94a1]">Loading…</span>
           )}
           {media.length > 1 && (
             <span className="absolute bottom-2 left-2 bg-black/70 px-2 py-0.5 text-[11px] font-bold tracking-[0.12em] text-white uppercase">
@@ -44,12 +57,31 @@ export function LineupMedia({
 }
 
 export function Lightbox({ src, onClose }: { src: string | null; onClose: () => void }) {
+  const close = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+  const open = Boolean(src);
+  useEffect(() => {
+    if (!open) return;
+    const opener = document.activeElement as HTMLElement | null;
+    close.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onCloseRef.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      opener?.focus?.();
+    };
+  }, [open]);
   if (!src) return null;
   return (
     <div role="dialog" aria-modal="true" aria-label="Photo" className="fixed inset-0 z-[80] grid place-items-center bg-black/90 p-4" onClick={onClose}>
       {/* eslint-disable-next-line @next/next/no-img-element -- signed storage link */}
-      <img src={src} alt="" className="max-h-full max-w-full object-contain" />
-      <button type="button" className="btn btn-ghost absolute top-4 right-4 cursor-pointer" onClick={onClose}>Close</button>
+      <img src={src} alt="Lineup step, full size" className="max-h-full max-w-full object-contain" />
+      <button ref={close} type="button" className="btn btn-ghost absolute top-4 right-4 cursor-pointer" onClick={onClose}>Close</button>
     </div>
   );
 }

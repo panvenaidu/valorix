@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import { SITE_NAME, SITE_DESCRIPTION, SITE_URL } from '@/lib/constants';
 import { ServiceWorker } from '@/components/layout/AppShell';
+import { ConsentBanner } from '@/components/layout/Consent';
 import './globals.css';
 
 const inter = Inter({
@@ -51,6 +52,10 @@ export const metadata: Metadata = {
     statusBarStyle: 'black',
   },
   formatDetection: { telephone: false },
+  verification: {
+    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } : {}),
+    ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { other: { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } } : {}),
+  },
 };
 
 export const viewport: Viewport = {
@@ -70,6 +75,7 @@ export default function RootLayout({
       <body className="bg-bg-primary text-text-primary flex min-h-screen flex-col font-sans antialiased">
         {children}
         <ServiceWorker />
+        <ConsentBanner />
       </body>
     </html>
   );

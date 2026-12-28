@@ -18,7 +18,7 @@ export function PageHeader({
     <header className="rise relative mb-9 flex flex-wrap items-end justify-between gap-6">
       <div className="min-w-0">
         {crumbs && (
-          <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2.5 text-xs font-semibold tracking-[0.12em] text-[#6f7885] uppercase">
+          <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2.5 text-xs font-semibold tracking-[0.12em] text-[#8b94a1] uppercase">
             {crumbs.map(([label, href], index) => (
               <span key={href} className="flex items-center gap-2.5">
                 {index > 0 && <span aria-hidden="true">/</span>}

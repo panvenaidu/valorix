@@ -144,7 +144,7 @@ export function CatalogIndex({ query }: { query: string }) {
                     ))}
                 </div>
               )}
-              <span aria-hidden="true" className="absolute top-5 right-5 text-[#4b5563] transition-colors group-hover:text-[#ff4655]">
+              <span aria-hidden="true" className="absolute top-5 right-5 text-[#8b94a1] transition-colors group-hover:text-[#ff4655]">
                 ↗
               </span>
             </article>

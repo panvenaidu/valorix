@@ -16,7 +16,7 @@ export function TierLadder({ set, name }: { set: TierSet; name: string }) {
   const divisions = [...new Set(tiers.map((tier) => tier.divisionName ?? ''))];
   return (
     <article className="mx-auto w-full max-w-6xl">
-      <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-sm text-[#6f7885]">
+      <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-sm text-[#8b94a1]">
         <Link className="hover:text-white" href="/catalog/competitive-tiers">Ranks</Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page" className="text-[#a9b1bd]">{name}</span>

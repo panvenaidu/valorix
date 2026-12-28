@@ -101,7 +101,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
             [callouts, 'Callouts'],
           ].map(([value, label], index) => (
             <div key={String(label)} className={`px-2 py-7 md:px-6 ${index ? 'md:border-l md:border-white/[0.06]' : ''} ${index % 2 ? 'border-l border-white/[0.06] md:border-l' : ''}`}>
-              <dt className="text-[10.5px] font-bold tracking-[0.2em] text-[#6f7885] uppercase">{label}</dt>
+              <dt className="text-[10.5px] font-bold tracking-[0.2em] text-[#8b94a1] uppercase">{label}</dt>
               <dd className="display mt-1 text-6xl text-[#f3f1ec]">{value || '—'}</dd>
             </div>
           ))}

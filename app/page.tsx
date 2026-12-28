@@ -1,9 +1,11 @@
+import type { Metadata } from 'next';
 import { CatalogFrame } from '@/components/catalog/CatalogFrame';
 import { Landing } from '@/components/landing/Landing';
 import { cleanAgents, isStandardMap, type Agent, type GameMap } from '@/lib/game';
 import { listValorantCatalog } from '@/services/valorant';
 
 export const revalidate = 3600;
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 export default async function Home() {
   const [agents, maps, weapons] = await Promise.allSettled([
