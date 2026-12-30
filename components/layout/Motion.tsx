@@ -51,11 +51,13 @@ export function Motion() {
             const element = entry.target as HTMLElement;
             seen.unobserve(element);
             if (element.dataset.count) return countUp(element);
+            if (entry.boundingClientRect.bottom < 0) return void delete element.dataset.show;
             element.style.setProperty('--n', String(Math.min(index, 7)));
             element.dataset.show = 'in';
           });
       },
-      { rootMargin: '0px 0px -6% 0px' },
+      // The area above the screen counts too, so nothing skipped by a fast scroll stays hidden.
+      { rootMargin: '100000px 0px -6% 0px' },
     );
     let main: Element | null = null;
     const scan = () => {
