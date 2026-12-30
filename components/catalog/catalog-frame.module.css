@@ -475,8 +475,17 @@
     gap: 0;
   }
   .nav a {
-    padding: 0 8px;
+    padding: 0 10px;
     letter-spacing: 0.06em;
+  }
+}
+@media (min-width: 941px) and (max-width: 1080px) {
+  .stats {
+    width: 40px;
+    padding: 0;
+  }
+  .stats span {
+    display: none;
   }
 }
 @media (max-width: 940px) {
