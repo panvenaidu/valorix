@@ -18,7 +18,6 @@ type Frame = {
   px: number;
   py: number;
   near: number;
-  touch: boolean;
 };
 type Scene = { glow: [Rgb, Rgb]; word?: string; draw: (f: Frame) => void };
 
@@ -144,7 +143,7 @@ function terrain(word?: string): Scene {
     draw({ c, w, h, t, y, px, near }) {
       const rows = 24;
       const cols = w < 700 ? 22 : 38;
-      const top = h * 0.36;
+      const top = h * 0.2;
       const travel = t * 0.35 + y * 0.0065;
       const shift = mod(travel, 1);
       const seed = Math.floor(travel);
@@ -166,7 +165,7 @@ function terrain(word?: string): Scene {
         }
         c.beginPath();
         for (let i = 0; i < points.length; i += 2) c.lineTo(points[i]!, points[i + 1]!);
-        c.strokeStyle = hot > 0 ? `rgba(${RED},${(0.2 + hot * 0.5) * fade})` : `rgba(${TEAL},${0.34 * fade})`;
+        c.strokeStyle = hot > 0 ? `rgba(${RED},${(0.2 + hot * 0.5) * fade})` : `rgba(${TEAL},${0.46 * fade})`;
         c.lineWidth = 1 + hot;
         c.stroke();
         if (before.length) {
@@ -175,7 +174,7 @@ function terrain(word?: string): Scene {
             c.moveTo(before[i]!, before[i + 1]!);
             c.lineTo(points[i]!, points[i + 1]!);
           }
-          c.strokeStyle = `rgba(${TEAL},${0.15 * fade})`;
+          c.strokeStyle = `rgba(${TEAL},${0.2 * fade})`;
           c.lineWidth = 1;
           c.stroke();
         }
@@ -197,7 +196,7 @@ function tracers(word?: string): Scene {
   return {
     glow: ['255,120,70', RED],
     word,
-    draw({ c, w, h, t, dt, y, v, px, py, near, touch }) {
+    draw({ c, w, h, t, dt, y, v, px, py, near }) {
       const slope = -0.16;
       due += dt * (3.2 + Math.abs(v) * 46);
       while (due > 1) {
@@ -230,8 +229,8 @@ function tracers(word?: string): Scene {
         return spark.life > 0;
       });
 
-      const homeX = w * (touch ? 0.5 : 0.7) + Math.sin(t * 0.5) * w * 0.05;
-      const homeY = h * 0.52 + Math.cos(t * 0.37) * h * 0.06;
+      const homeX = w * (w < 700 ? 0.7 : 0.66) + Math.sin(t * 0.5) * w * 0.05;
+      const homeY = h * (w < 700 ? 0.42 : 0.3) + Math.cos(t * 0.37) * h * 0.06;
       const toX = homeX + (px - homeX) * near;
       const toY = homeY + (py - homeY) * near;
       if (aimX < 0) [aimX, aimY] = [toX, toY];
@@ -587,7 +586,7 @@ export type Backdrop = { show: (path: string) => void; stop: () => void };
 
 export function startBackdrop(canvas: HTMLCanvasElement, still: boolean): Backdrop {
   const c = canvas.getContext('2d')!;
-  const f: Frame = { c, w: 1, h: 1, t: 0, dt: 0, y: window.scrollY, v: 0, px: 0, py: 0, near: 0, touch: window.matchMedia('(pointer: coarse)').matches };
+  const f: Frame = { c, w: 1, h: 1, t: 0, dt: 0, y: window.scrollY, v: 0, px: 0, py: 0, near: 0 };
   let scene = shield();
   let move = parallax();
   let ratio = 1;
@@ -607,15 +606,15 @@ export function startBackdrop(canvas: HTMLCanvasElement, still: boolean): Backdr
   let shown = 0;
 
   const glows = new Map<Rgb, HTMLCanvasElement>();
-  const glow = (color: Rgb) => {
+  const glow = (color: Rgb, strength = 0.3) => {
     let art = glows.get(color);
     if (!art) {
       art = document.createElement('canvas');
       art.width = art.height = 128;
       const g = art.getContext('2d')!;
       const fill = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-      fill.addColorStop(0, `rgba(${color},0.3)`);
-      fill.addColorStop(0.5, `rgba(${color},0.09)`);
+      fill.addColorStop(0, `rgba(${color},${strength})`);
+      fill.addColorStop(0.5, `rgba(${color},${strength * 0.3})`);
       fill.addColorStop(1, `rgba(${color},0)`);
       g.fillStyle = fill;
       g.fillRect(0, 0, 128, 128);
@@ -657,7 +656,7 @@ export function startBackdrop(canvas: HTMLCanvasElement, still: boolean): Backdr
         g.font = font;
         g.textBaseline = 'middle';
         g.lineWidth = 1.6;
-        g.strokeStyle = `rgba(${CREAM},0.2)`;
+        g.strokeStyle = `rgba(${CREAM},0.13)`;
         g.strokeText(word, 4, art.height / 2);
         wordArt = art;
         if (still) paint();
@@ -678,6 +677,13 @@ export function startBackdrop(canvas: HTMLCanvasElement, still: boolean): Backdr
     c.drawImage(glow(two), f.w * (0.92 - lean * 0.2) - spread / 2, f.h * 0.86 - spread / 2 - Math.sin(f.y * 0.0013) * f.h * 0.14, spread, spread);
     drawWord();
     scene.draw(f);
+    // A soft shadow under the page title keeps the intro text easy to read.
+    const calm = clamp(1 - f.y / (f.h * 0.5), 0, 1);
+    if (calm && scene.word) {
+      c.globalAlpha = calm;
+      c.drawImage(glow('9,13,18', 0.95), f.w * -0.32, f.h * -0.3, f.w * (f.w < 700 ? 1.7 : 1.05), f.h * 1.02);
+      c.globalAlpha = 1;
+    }
     bursts = bursts.filter((burst) => {
       const k = (f.t - burst.at) / 0.8;
       if (k > 1 || k < 0) return false;
