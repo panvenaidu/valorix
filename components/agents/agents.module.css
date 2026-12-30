@@ -376,7 +376,7 @@
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: 20px;
-    min-height: 430px;
+    min-height: 390px;
   }
   .art {
     justify-items: start;

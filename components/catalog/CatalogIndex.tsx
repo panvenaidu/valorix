@@ -79,7 +79,7 @@ function Tiles() {
         <span>Store collections, piece by piece.</span>
         <img className={styles.cover} {...artSet(ELDERFLAME, [480, 640, 800], '(max-width:900px) 100vw, 620px')} alt="" loading="lazy" />
       </Link>
-      <Link href="/catalog/competitive-tiers" className={styles.tile}>
+      <Link href="/catalog/competitive-tiers" className={`${styles.tile} tone-dark`}>
         <b>Ranks</b>
         <span>Iron to Radiant.</span>
         <img className={styles.resting} src={art(RADIANT, 320)} alt="" loading="lazy" />

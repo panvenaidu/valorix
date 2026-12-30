@@ -19,7 +19,7 @@ export function TierLadder({ set, name }: { set: TierSet; name: string }) {
   return (
     <article>
       <Crumbs items={[['Ranks', '/catalog/competitive-tiers']]} current={name} />
-      <header className={styles.summit}>
+      <header className={`tone-dark ${styles.summit}`}>
         {top?.largeIcon && (
           <img {...artSet(top.largeIcon, [240, 320], '300px')} width={256} height={256} alt={`${title(top.tierName)} badge`} fetchPriority="high" />
         )}

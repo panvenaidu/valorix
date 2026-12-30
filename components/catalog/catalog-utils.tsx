@@ -189,6 +189,8 @@ const SHAPES: Partial<Record<ValorantEndpointCategory, ArtShape>> = {
   bundles: { shape: 'wide', fill: true, dark: true },
   weapons: { shape: 'wide' },
   'player-cards': { shape: 'tall', fill: true },
+  // The Radiant badge glows white, so it needs a dark ground.
+  'competitive-tiers': { shape: 'square', dark: true },
   gamemodes: { shape: 'square', dark: true },
   gear: { shape: 'square', dark: true },
   currencies: { shape: 'square', dark: true },
@@ -256,7 +258,7 @@ function lastPart(value: unknown) {
 export function seasonName(record: Record<string, unknown>): string | undefined {
   const file = typeof record.assetPath === 'string' ? /Season_Episode([A-Z]?\d+(?:-\d+)?)(?:_Act(\d+))?_/i.exec(record.assetPath) : null;
   if (!file) return undefined;
-  const episode = /^\d+$/.test(file[1]!) ? `Episode ${file[1]}` : file[1]!.replace('-', ', part ');
+  const episode = /^\d+$/.test(file[1]!) ? `Episode ${file[1]}` : file[2] ? file[1]!.replace(/-\d+$/, '') : file[1]!.replace('-', ', part ');
   return file[2] ? `${episode}, Act ${file[2]}` : episode;
 }
 

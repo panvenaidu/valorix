@@ -29,7 +29,12 @@ export function SectionHead({ id, title, text, href, more }: { id: string; title
   return (
     <div className={styles.sectionHead}>
       <h2 id={id} className="t-head">
-        {title}. {text && <span>{text}</span>}
+        {title}
+        {text && (
+          <>
+            . <span>{text}</span>
+          </>
+        )}
       </h2>
       {href && more && (
         <Link className="more" href={href}>

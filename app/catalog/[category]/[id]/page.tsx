@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { CatalogFrame } from '@/components/catalog/CatalogFrame';
 import { detailMetadata, isProfile, renderProfile } from '@/components/catalog/Profile';
 import { CatalogRecord } from '@/components/catalog/CatalogRecord';
-import { recordName } from '@/components/catalog/catalog-utils';
+import { recordName, seasonName } from '@/components/catalog/catalog-utils';
 import { VALORANT_ENDPOINTS } from '@/lib/valorant-catalog';
 import { getValorantCatalogDetail, listValorantCatalog, ValorantApiError } from '@/services/valorant';
 import { TierLadder, type TierSet } from '@/components/catalog/TierLadder';
@@ -28,7 +28,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   if (!detail) return detailMetadata(category, id);
   try {
     const { data } = await getValorantCatalogDetail<unknown>(detail.id, id, { language: 'en-US' });
-    const name = recordName(data, 'en-US').replace(/\s+/g, ' ');
+    const name = ((category === 'seasons' && seasonName(data as Record<string, unknown>)) || recordName(data, 'en-US')).replace(/\s+/g, ' ');
     return {
       title: name,
       description: `${name} in VALORANT: artwork and details on Valorix.`,
@@ -68,7 +68,7 @@ export default async function CatalogDetailPage({ params, searchParams }: PagePr
   try {
     const response = await getValorantCatalogDetail(detail.id, id, { language });
     const record = response.data;
-    const title = recordName(record, language);
+    const title = (category === 'seasons' && seasonName(record as Record<string, unknown>)) || recordName(record, language);
     if (language === 'en-US' && isProfile(category) && detail.parent === category) return await renderProfile(category, record);
     if (detail.id === 'competitive-tier') {
       return (
