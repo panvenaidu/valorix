@@ -52,6 +52,81 @@
   color: var(--ink-2);
 }
 
+/* The gun puts on a skin when it is pointed at. Both pictures share one place on the stage, so nothing moves. */
+.card {
+  position: relative;
+  height: 100%;
+}
+.peek.peek {
+  isolation: isolate;
+}
+.peek.peek::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: '';
+  opacity: 0;
+  background: radial-gradient(64% 74% at 50% 48%, color-mix(in srgb, var(--edition, transparent) 38%, transparent), transparent);
+}
+.peek[data-on]::before {
+  opacity: 1;
+}
+.peek.peek img {
+  grid-area: 1 / 1;
+}
+.peek[data-on] > img:first-child,
+.peek:not([data-on]) .skin,
+.skin[data-out] {
+  opacity: 0;
+}
+.skinName {
+  position: absolute;
+  bottom: 14px;
+  left: 18px;
+  max-width: calc(100% - 36px);
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+.peek:not([data-on]) .skinName {
+  opacity: 0;
+}
+.card .another {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+@media (hover: hover) {
+  .card .another {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .peek.peek::before,
+  .skinName {
+    transition: opacity 0.4s;
+  }
+  /* The new picture is there before the old one starts to go. */
+  .peek.peek img {
+    transition: opacity 0.35s 0.12s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .peek:not([data-on]) .skin {
+    transition-delay: 0.08s, 0s;
+  }
+  .skin {
+    animation: wear 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+@keyframes wear {
+  from {
+    opacity: 0;
+    translate: 18px 0;
+  }
+}
+
 /* ── One weapon or skin ── */
 .hero {
   padding: calc(68px + clamp(20px, 3vw, 40px)) 0 clamp(40px, 6vw, 80px);

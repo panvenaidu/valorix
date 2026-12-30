@@ -7,6 +7,7 @@ import { copyFile, mkdir, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { loadArt, shrinkArt } from '../lib/art-make.mjs';
 import { ART_ORIGIN, ART_PATH } from '../lib/art-path.mjs';
+import { showcase, showcasePath } from '../lib/showcase.mjs';
 
 const CACHE = '.next/cache/valorix-art-v3';
 const MONTH = 30 * 86_400_000;
@@ -54,6 +55,8 @@ for (const weapon of weapons) {
   want(standard?.chromas?.find((chroma) => chroma.fullRender)?.fullRender, [640]);
 }
 for (const rank of ranks.at(-1)?.tiers ?? []) want(rank.largeIcon, ICON);
+// About 400 small ones, so they go last: if time runs out, these are the ones made on demand.
+for (const skins of showcase(weapons).values()) for (const skin of skins) want(ART_ORIGIN + showcasePath(skin.id), [640]);
 
 const fresh = (file) => stat(file).then((info) => Date.now() - info.mtimeMs < MONTH, () => false);
 const queue = [...jobs];

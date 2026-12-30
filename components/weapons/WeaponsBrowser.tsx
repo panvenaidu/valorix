@@ -1,12 +1,13 @@
 import { QuickLink } from '@/components/ui/QuickLink';
-import { SectionHead, Stage, kit } from '@/components/catalog/kit';
+import { SectionHead } from '@/components/catalog/kit';
 import { art } from '@/lib/art';
 import { WEAPON_GROUPS, weaponGroup, type Weapon } from '@/lib/game';
+import { SkinCard, type ShownSkin } from './SkinCard';
 import { decimal, price } from './format';
 import styles from './weapons.module.css';
 
-/** The list answer carries one ready picture per gun, see slimRecord in services/valorant.ts. */
-export type WeaponCard = Weapon & { render?: string | null };
+/** The list answer carries one ready picture per gun and the skins worth showing off, see services/valorant.ts. */
+export type WeaponCard = Weapon & { render?: string | null; showcase?: ShownSkin[] };
 
 const GROUP_TEXT: Record<string, string> = {
   Sidearm: 'Cheap picks for pistol rounds and saves.',
@@ -51,14 +52,14 @@ export function WeaponsBrowser({ weapons }: { weapons: WeaponCard[] }) {
                 const first = groupIndex === 0 && index < 2;
                 return (
                   <li key={weapon.uuid}>
-                    <QuickLink href={`/catalog/weapons/${weapon.uuid}`} className={kit.item}>
-                      {/* One size only: the pictures share a scale, so a pistol looks smaller than a rifle. */}
-                      <Stage
-                        shape="wide"
-                        src={art(weapon.render || weapon.displayIcon, 640)}
-                        loading={first ? 'eager' : 'lazy'}
-                        fetchPriority={first ? 'high' : 'auto'}
-                      />
+                    <SkinCard
+                      href={`/catalog/weapons/${weapon.uuid}`}
+                      id={weapon.uuid}
+                      gun={weapon.displayName}
+                      src={art(weapon.render || weapon.displayIcon, 640)}
+                      first={first}
+                      hasSkins={Boolean(weapon.showcase?.length)}
+                    >
                       <span className={styles.cardTop}>
                         <b>{weapon.displayName}</b>
                         <span>{price(weapon)}</span>
@@ -84,7 +85,7 @@ export function WeaponsBrowser({ weapons }: { weapons: WeaponCard[] }) {
                           </span>
                         )}
                       </span>
-                    </QuickLink>
+                    </SkinCard>
                   </li>
                 );
               })}

@@ -7,6 +7,7 @@ import {
   type ValorantEndpoint,
   type ValorantEndpointId,
 } from "@/lib/valorant-catalog";
+import { showcase } from "@/lib/showcase.mjs";
 
 const VALORANT_API_ORIGIN = "https://valorant-api.com";
 const DEFAULT_TIMEOUT_MS = 12_000;
@@ -240,6 +241,16 @@ function standardRender(weapon: Loose): unknown {
 }
 
 /** Keeps what list pages show so huge collections fit in the Data Cache. */
+function slimRecords(items: unknown[]): unknown[] {
+  const guns = items.filter((item): item is Loose => Boolean(item) && Array.isArray((item as Loose).skins));
+  const shown = showcase(guns);
+  return items.map((item) => {
+    const slim = slimRecord(item);
+    const skins = shown.get(String((item as Loose | null)?.uuid));
+    return skins ? { ...(slim as Loose), showcase: skins } : slim;
+  });
+}
+
 function slimRecord(item: unknown): unknown {
   if (!item || typeof item !== "object") return item;
   const record = item as Loose;
@@ -269,8 +280,8 @@ const getSlimCollection = unstable_cache(
       query: Object.fromEntries(new URLSearchParams(search)),
       timeoutMs: 30_000,
     });
-    return { ...response, data: Array.isArray(response.data) ? response.data.map(slimRecord) : response.data };
+    return { ...response, data: Array.isArray(response.data) ? slimRecords(response.data) : response.data };
   },
-  ["valorant-slim-collection-v2"],
+  ["valorant-slim-collection-v3"],
   { revalidate: 21_600 },
 );
