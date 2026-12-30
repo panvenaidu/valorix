@@ -3,7 +3,7 @@ const KEY = 'valorix-welcome-v1';
 // Runs while the page is still loading, so first-time visitors see the welcome page first and
 // everyone else goes straight to the site with no flash. If storage is blocked it stays closed,
 // because the visit can't be remembered.
-const OPEN_ON_FIRST_VISIT = `(function(){var d=document.getElementById('welcome');if(!d||!d.showModal)return;try{if(localStorage.getItem('${KEY}'))return}catch(e){return}d.addEventListener('close',function(){try{localStorage.setItem('${KEY}','1')}catch(e){}});d.showModal()})()`;
+const OPEN_ON_FIRST_VISIT = `(function(){var d=document.getElementById('welcome');if(!d||!d.showModal)return;try{if(localStorage.getItem('${KEY}'))return}catch(e){return}d.addEventListener('close',function(){try{localStorage.setItem('${KEY}','1')}catch(e){}});d.showModal();d.scrollTop=0})()`;
 
 const PENDING = ['Riot production API key', 'Riot Sign On (RSO)'];
 
