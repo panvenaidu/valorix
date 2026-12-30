@@ -177,7 +177,7 @@ export function RecordCard({
   const agent = endpoint.category === 'agents';
   const map = endpoint.category === 'maps' || endpoint.category === 'bundles';
   const card = (
-    <article data-fx="" className="group relative h-full overflow-hidden border border-white/[0.07] bg-[#0f151c] hover:border-[#ff4655]/50 hover:bg-[#121a23]">
+    <article data-fx="" className="group relative h-full overflow-hidden border border-white/[0.14] bg-[#0f151c] hover:border-[#ff4655]/50 hover:bg-[#121a23]">
       {typeof image === 'string' && image.startsWith('https://') ? (
         <div
           className={

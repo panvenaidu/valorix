@@ -69,7 +69,7 @@
   background-size: 100% 100%, 300% 300%;
   /* Moving all thirty at once made scrolling stutter, so a card's colours flow while it is the one in focus. */
   animation: card-flow 5s ease-in-out infinite alternate paused;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--g-line);
   transition:
     transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
     border-color 0.25s,
@@ -150,7 +150,7 @@
   text-transform: uppercase;
   color: #fff;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.12)), color-mix(in srgb, var(--accent) 16%, rgba(9, 13, 18, 0.62));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 60%), color-mix(in srgb, var(--accent) 18%, rgba(9, 13, 18, 0.74));
   box-shadow: var(--g-rim);
 }
 .cardName {
@@ -271,7 +271,7 @@
   text-transform: uppercase;
   color: #fff;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.02) 55%, rgba(255, 255, 255, 0.1)), color-mix(in srgb, var(--accent) 26%, transparent);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 60%), color-mix(in srgb, var(--accent) 26%, transparent);
   box-shadow: var(--g-rim);
 }
 .roleDesc {
@@ -338,16 +338,15 @@
   padding: 14px 18px;
   text-align: left;
   cursor: pointer;
-  border: 1px solid transparent;
+  border: 1px solid var(--g-line);
   border-radius: 24px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.01) 55%, rgba(255, 255, 255, 0.03)), rgba(13, 18, 26, 0.82);
-  box-shadow: var(--g-rim);
+  background: rgba(13, 18, 26, 0.84);
   transition:
     border-color 0.2s,
     background 0.2s;
 }
 .slot:hover {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 55%, rgba(255, 255, 255, 0.05)), rgba(19, 27, 36, 0.85);
+  background: rgba(22, 30, 40, 0.88);
 }
 .slot[aria-selected='true'] {
   border-color: color-mix(in srgb, var(--g1) 70%, transparent);
