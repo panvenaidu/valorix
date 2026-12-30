@@ -71,7 +71,8 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: strin
     if (!session) return;
     let alive = true;
     setLoading(true);
-    db<Lineup[]>(`lineups?select=*&agent=eq.${encodeURIComponent(agent.uuid)}&order=position.asc,created_at.desc`)
+    // Everyone's shared lineups can be read too, so ask for this player's only.
+    db<Lineup[]>(`lineups?select=*&user_id=eq.${encodeURIComponent(session.user.id)}&agent=eq.${encodeURIComponent(agent.uuid)}&order=position.asc,created_at.desc`)
       .then(async (list) => {
         if (!alive) return;
         setRows(list);
@@ -226,7 +227,7 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: strin
       )}
 
       {loading ? (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {[0, 1, 2].map((key) => <div key={key} className="panel aspect-video animate-pulse" />)}
         </div>
       ) : rows.length === 0 ? (
@@ -342,7 +343,7 @@ function Sortable({
   }
 
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {ids.map((id) => {
         const row = byId.get(id);
         if (!row) return null;

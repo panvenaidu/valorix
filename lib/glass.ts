@@ -86,7 +86,9 @@ function refraction() {
     if (!map) return null;
     const node = make('filter', { id: key, x: 0, y: 0, width: w, height: h, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' }) as SVGFilterElement;
     node.append(make('feImage', { href: map, x: 0, y: 0, width: w, height: h, preserveAspectRatio: 'none', result: 'map' }));
-    node.append(make('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: bezel * 3, xChannelSelector: 'R', yChannelSelector: 'G' }));
+    // Blur turns see-through near the edge, which lets a sharp ghost of the page show there. This makes it solid again.
+    node.append(make('feColorMatrix', { in: 'SourceGraphic', values: '1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 1', result: 'frost' }));
+    node.append(make('feDisplacementMap', { in: 'frost', in2: 'map', scale: bezel * 3, xChannelSelector: 'R', yChannelSelector: 'G' }));
     svg.append(node);
     return node;
   };
