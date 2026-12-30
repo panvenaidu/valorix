@@ -51,9 +51,13 @@
 .bar::before {
   content: '';
   position: absolute;
-  inset: 0 0 -14px;
+  inset: 0 0 -18px;
   z-index: -1;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--canvas) 88%, transparent), color-mix(in srgb, var(--canvas) 56%, transparent) 48%, transparent);
+  background: color-mix(in srgb, var(--canvas) 72%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  -webkit-mask: linear-gradient(#000 58%, transparent);
+  mask: linear-gradient(#000 58%, transparent);
   pointer-events: none;
 }
 .logo {

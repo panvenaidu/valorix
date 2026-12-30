@@ -62,7 +62,7 @@ export function Landing({ agents, maps, weaponCount, gun, bundles }: { agents: A
             Play smarter. <br />
             Track everything.
           </h1>
-          <p className="t-lead mx-auto mt-5 max-w-[34em]">Every agent, map and gun explained. Your lineups, squads and matches, saved to your account for free.</p>
+          <p className="t-lead mx-auto mt-5 max-w-[34em]">Agents, maps and guns explained. Your lineups and matches, saved.</p>
           <div className="mt-7">
             <HeroActions />
           </div>
