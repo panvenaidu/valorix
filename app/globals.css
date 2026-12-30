@@ -84,6 +84,11 @@ html {
   text-rendering: optimizeLegibility;
 }
 
+/* The page behind stays still while the welcome page is open. */
+html:has(#welcome[open]) {
+  overflow: hidden;
+}
+
 body {
   background-color: var(--color-bg-primary);
   color: var(--color-text-primary);

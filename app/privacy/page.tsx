@@ -58,7 +58,7 @@ export default function PrivacyPage() {
 
         <LegalSection id="cookies" title="Cookies and storage">
           <ul>
-            <li><strong>Needed to work:</strong> your browser stores your sign-in session and your cookie choice in local storage, and an offline page for the home screen app. These are always on, because the site needs them.</li>
+            <li><strong>Needed to work:</strong> your browser stores your sign-in session, your cookie choice and whether you have seen the welcome page in local storage, and an offline page for the home screen app. These are always on, because the site needs them.</li>
             <li>
               <strong>Analytics, only with your yes:</strong> Google Analytics sets cookies named <code>_ga</code> and <code>_ga_*</code> that last up to 2 years. They are never set unless you choose Allow analytics. You can change your choice any time with Cookie settings at the bottom of every page.
             </li>
