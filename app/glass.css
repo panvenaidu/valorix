@@ -252,6 +252,13 @@
 .field.pr-16 {
   padding-right: 64px;
 }
+select.field {
+  appearance: none;
+  padding-right: 42px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23c3cad3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") calc(100% - 18px) 50% no-repeat,
+    linear-gradient(180deg, rgba(0, 0, 0, 0.22), rgba(255, 255, 255, 0.03)), rgba(20, 27, 37, 0.78);
+}
 textarea.field {
   padding-block: 12px;
 }

@@ -180,7 +180,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                 />
-                <button type="button" onClick={() => setShow(!show)} className="absolute inset-y-0 right-3 cursor-pointer text-xs font-semibold tracking-normal text-[#a9b1bd] normal-case hover:text-white" aria-label={show ? 'Hide password' : 'Show password'}>
+                <button type="button" onClick={() => setShow(!show)} className="absolute inset-y-0 right-5 cursor-pointer text-xs font-semibold tracking-normal text-[#a9b1bd] normal-case hover:text-white" aria-label={show ? 'Hide password' : 'Show password'}>
                   {show ? 'Hide' : 'Show'}
                 </button>
               </span>

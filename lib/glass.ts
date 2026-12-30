@@ -172,7 +172,6 @@ function lens(group: HTMLElement, still: boolean, hovers: boolean) {
   const drop = document.createElement('span');
   drop.className = 'lens';
   drop.setAttribute('aria-hidden', 'true');
-  drop.style.opacity = '0';
   group.append(drop);
   group.dataset.lensed = '';
   let now: Box | null = (name && rested.get(name)) || null;

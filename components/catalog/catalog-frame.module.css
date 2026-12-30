@@ -102,6 +102,7 @@
 }
 .nav a[aria-current] {
   color: #fff;
+  background: rgba(255, 70, 85, 0.34);
 }
 .nav a[aria-current]::after {
   content: '';
