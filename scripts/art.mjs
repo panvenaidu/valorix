@@ -47,7 +47,7 @@ for (const map of maps) {
 }
 for (const mode of modes) want(mode.listViewIconTall, [480, 640, 960]);
 for (const contract of contracts) want(contract.displayIcon, [160]);
-for (const bundle of bundles.slice(0, 36)) want(bundle.displayIcon, [480, 640, 960]);
+for (const bundle of bundles.slice(0, 36)) want(bundle.displayIcon, [480, 640, 800, 1280]);
 
 const fresh = (file) => stat(file).then((info) => Date.now() - info.mtimeMs < MONTH, () => false);
 const queue = [...jobs];

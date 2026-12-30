@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { artSet } from '@/lib/art';
+import { SCENE_WIDTHS, artSet } from '@/lib/art';
 import type { CatalogOption, ValorantEndpoint } from '@/lib/valorant-catalog';
 
 export const PAGE_SIZE = 36;
@@ -187,7 +187,7 @@ export function RecordCard({
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- Catalog imagery is served by arbitrary upstream hosts. */}
           <img
-            {...(agent || map ? artSet(image, [480, 640, 960], agent ? '(max-width:768px) 46vw, 300px' : '(max-width:640px) 92vw, (max-width:1024px) 46vw, 400px') : { src: image })}
+            {...(agent || map ? artSet(image, SCENE_WIDTHS, agent ? '(max-width:768px) 46vw, 300px' : '(max-width:640px) 105vw, (max-width:1024px) 54vw, 440px') : { src: image })}
             alt=""
             loading="lazy"
             className={`h-full w-full transition-transform duration-500 motion-safe:group-hover:scale-105 ${map ? 'object-cover' : agent ? 'object-contain object-bottom' : 'object-contain p-5 drop-shadow-[0_12px_18px_rgba(0,0,0,0.5)]'}`}
