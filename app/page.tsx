@@ -9,7 +9,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 const SHOWN = 'Vandal';
-function homeGun(weapons: Weapon[]): HomeGun | null {
+function homeGun(weapons: Array<Weapon & { render?: string | null }>): HomeGun | null {
   const gun = weapons.find((weapon) => weapon.displayName === SHOWN);
   const stats = gun?.weaponStats;
   if (!gun || !stats) return null;
@@ -17,7 +17,7 @@ function homeGun(weapons: Weapon[]): HomeGun | null {
   return {
     uuid: gun.uuid,
     name: gun.displayName,
-    art: weaponArt(gun),
+    art: gun.render || weaponArt(gun),
     facts: [
       ...(gun.shopData ? [['Credits', gun.shopData.cost.toLocaleString('en-US')] as [string, string]] : []),
       ['Rounds a second', String(stats.fireRate)],
