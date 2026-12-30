@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { SCENE_WIDTHS, artSet } from '@/lib/art';
 import { useState, type ReactNode } from 'react';
 
 export interface CatalogRecordProps {
@@ -104,7 +105,8 @@ export function CatalogRecord({ record, title, locale, backHref, collectionHref 
       <section aria-label="Record overview" className="mb-6 overflow-hidden rounded-xl border border-white/10 bg-white/[0.025]">
         {mapBanner ? (
           <a href={heroImage} target="_blank" rel="noreferrer" className="relative isolate flex min-h-48 flex-col justify-end overflow-hidden p-6 sm:min-h-64 sm:p-9">
-            <Image src={heroImage} alt="" fill unoptimized priority className="-z-20 object-cover" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- small copy from /art */}
+            <img {...artSet(heroImage, SCENE_WIDTHS, '(max-width:1200px) 104vw, 1152px')} alt="" fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover" />
             <span className="absolute inset-0 -z-10 bg-gradient-to-tr from-black/95 via-black/25 to-transparent" />
             <h1 className="font-display text-5xl font-bold uppercase sm:text-6xl">{title || inferTitle(record)}</h1>
             {description && <p className="mt-2 text-sm">{description}</p>}
@@ -113,7 +115,7 @@ export function CatalogRecord({ record, title, locale, backHref, collectionHref 
           {heroImage ? (
             <a href={heroImage} target="_blank" rel="noreferrer" className="group flex min-h-64 items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,rgba(255,70,85,0.15),rgba(20,20,28,0.88)_72%)] p-6 sm:min-h-80">
               {/* eslint-disable-next-line @next/next/no-img-element -- Arbitrary API hosts cannot be enumerated in next.config. */}
-              <img src={heroImage} alt={title || inferTitle(record) || 'Record artwork'} loading="eager" className="max-h-[32rem] max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]" />
+              <img {...artSet(heroImage, [480, 960, 1280], '(max-width:1024px) 90vw, 520px')} alt={title || inferTitle(record) || 'Record artwork'} loading="eager" className="max-h-[32rem] max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]" />
             </a>
           ) : null}
           <div className="min-w-0 p-6 sm:p-8">

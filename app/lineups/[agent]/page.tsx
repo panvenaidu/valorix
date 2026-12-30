@@ -5,6 +5,7 @@ import { CatalogFrame } from '@/components/catalog/CatalogFrame';
 import { LineupLibrary } from '@/components/lineups/LineupLibrary';
 import { MAP_POOL, cleanAgents, roleColor, type Agent } from '@/lib/game';
 import { MAP_NAMES } from '@/lib/roster';
+import { art } from '@/lib/art';
 import { listValorantCatalog } from '@/services/valorant';
 
 export const revalidate = 21600;
@@ -36,7 +37,7 @@ export default async function AgentLineupsPage({ params }: { params: Promise<{ a
     <CatalogFrame>
       <header className="rise mb-8 flex items-center gap-4 sm:gap-6">
         {/* eslint-disable-next-line @next/next/no-img-element -- remote agent icon */}
-        <img src={agent.displayIcon} alt="" className="size-20 shrink-0 border border-white/10 object-cover sm:size-28" style={{ boxShadow: `inset 0 -3px 0 ${color}` }} />
+        <img src={art(agent.displayIcon, 320)} alt="" className="size-20 shrink-0 border border-white/10 object-cover sm:size-28" style={{ boxShadow: `inset 0 -3px 0 ${color}` }} />
         <div className="min-w-0">
           <nav aria-label="Breadcrumb" className="text-[11px] font-bold tracking-[0.16em] text-[#8b94a1] uppercase">
             <Link href="/lineups" className="hover:text-white">Lineups</Link> <span aria-hidden="true">/</span> <span className="text-[#c7ced7]">{agent.displayName}</span>
@@ -47,7 +48,7 @@ export default async function AgentLineupsPage({ params }: { params: Promise<{ a
           </Link>
         </div>
       </header>
-      <LineupLibrary agent={{ uuid: agent.uuid, name: agent.displayName, icon: agent.displayIcon, color }} maps={[...new Set([...MAP_POOL, ...MAP_NAMES])]} />
+      <LineupLibrary agent={{ uuid: agent.uuid, name: agent.displayName, icon: art(agent.displayIcon, 160), color }} maps={[...new Set([...MAP_POOL, ...MAP_NAMES])]} />
     </CatalogFrame>
   );
 }
