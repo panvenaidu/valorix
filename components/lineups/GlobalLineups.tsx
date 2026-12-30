@@ -140,7 +140,7 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
       {error && <p role="alert" className="border border-[#f6b545]/40 bg-[#f6b545]/10 px-4 py-3 text-sm text-[#f6d28a]">{error}</p>}
 
       {loading && rows.length === 0 ? (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {[0, 1, 2].map((key) => <div key={key} className="panel aspect-video animate-pulse" />)}
         </div>
       ) : rows.length === 0 ? (
@@ -153,7 +153,7 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
         </div>
       ) : (
         <>
-          <ul className="quick grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="quick grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {rows.filter((row) => !reported.has(row.id)).map((row) => {
               const who = byAgent.get(row.agent);
               return (
