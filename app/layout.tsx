@@ -5,6 +5,7 @@ import { ServiceWorker } from '@/components/layout/AppShell';
 import { ConsentBanner } from '@/components/layout/Consent';
 import { Backdrop } from '@/components/layout/Backdrop';
 import { Glass } from '@/components/layout/Glass';
+import { ThemeBar } from '@/components/layout/Theme';
 import { Motion } from '@/components/layout/Motion';
 import { THEME_SCRIPT } from '@/lib/theme';
 import './globals.css';

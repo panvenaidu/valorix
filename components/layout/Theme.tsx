@@ -1,6 +1,6 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { THEME_BAR, THEME_EVENT, THEME_KEY, type Theme } from '@/lib/theme';
 
 const now = (): Theme => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
@@ -20,7 +20,6 @@ const useTheme = () => useSyncExternalStore<Theme>(listen, now, () => 'light');
 
 function paint(theme: Theme) {
   document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_BAR[theme]);
   window.dispatchEvent(new Event(THEME_EVENT));
 }
 
@@ -45,6 +44,21 @@ function choose(theme: Theme, from: HTMLElement) {
     delete root.dataset.turning;
   };
   document.startViewTransition(() => paint(theme)).finished.then(done, done);
+}
+
+/** Colours the browser's own bar on phones to match. */
+export function ThemeBar() {
+  const theme = useTheme();
+  useEffect(() => {
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'theme-color';
+      document.head.append(meta);
+    }
+    meta.content = THEME_BAR[theme];
+  }, [theme]);
+  return null;
 }
 
 function Sun() {
