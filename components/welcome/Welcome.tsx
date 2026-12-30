@@ -33,10 +33,10 @@ export function Welcome() {
               ))}
             </ul>
             <p className="wl-in t-body mt-5 max-w-[27em]" style={{ ['--i' as string]: 3 }}>
-              Once Riot approves, you&apos;ll log in directly with your official Riot account.
+              Once Riot approves, you&apos;ll log in directly with your official Riot account. Easy to use.
             </p>
             <form method="dialog" className="wl-in mt-8" style={{ ['--i' as string]: 4 }}>
-              <button type="submit" autoFocus className="btn btn-primary">See what we&apos;ve built so far</button>
+              <button type="submit" autoFocus className="btn btn-primary">Check out what we&apos;ve built so far</button>
             </form>
           </div>
           <p className="t-fine pb-2">Valorix isn&apos;t endorsed by Riot Games.</p>
