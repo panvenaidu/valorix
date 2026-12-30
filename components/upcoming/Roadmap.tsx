@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import pill from './status-pill.module.css';
 
 export const LIVE = ['Agents, abilities and lineups', 'Maps and callouts', 'Weapons and every skin', 'Team builder', 'Match log synced to your account', 'Install on your home screen'];
 
@@ -14,11 +15,8 @@ export const NEXT = [
 
 export function StatusPill() {
   return (
-    <span className="inline-flex items-center gap-2 border border-warn/35 bg-warn/10 px-3 py-1.5 text-[12px] font-semibold text-warn">
-      <span className="relative flex size-2" aria-hidden="true">
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-warn opacity-60" />
-        <span className="relative inline-flex size-2 rounded-full bg-warn" />
-      </span>
+    <span className={pill.pill}>
+      <span className={pill.dot} aria-hidden="true" />
       Waiting for Riot to approve our production API key
     </span>
   );

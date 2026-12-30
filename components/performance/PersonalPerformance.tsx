@@ -1,34 +1,22 @@
 'use client';
 
-import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
-import { ScreenshotFill, type MatchFill } from './ScreenshotFill';
-import { LineChart } from '@/components/ui/LineChart';
-import type { SeriesPoint } from '@/lib/preview-data';
-import { describeSeriesTrend } from '@/utils/chart';
 import Link from 'next/link';
+import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { PageHeader } from '@/components/catalog/PageHeader';
+import { Field, FieldGroup, Notice } from '@/components/ui/Form';
 import { db, useSession } from '@/lib/auth';
+import type { MatchArt } from '@/lib/match-art';
 import { AGENT_NAMES, MAP_NAMES } from '@/lib/roster';
+import { KillsChart } from './KillsChart';
+import { summarize, type PersonalMatch } from './match';
+import { MatchHistory } from './MatchHistory';
+import { MatchSummary } from './MatchSummary';
+import { ScreenshotFill, type MatchFill } from './ScreenshotFill';
+import styles from './performance.module.css';
 
 const STORAGE_KEY = 'valorix-personal-matches-v1';
-const MAPS = MAP_NAMES;
-const AGENTS = AGENT_NAMES;
 
-interface PersonalMatch {
-  id: string;
-  map: string;
-  agent: string;
-  teamScore: number;
-  opponentScore: number;
-  kills: number;
-  deaths: number;
-  assists: number;
-  playedAt: string;
-}
-
-const inputClass = 'field mt-2';
-const fieldClass = 'block text-[10.5px] font-bold tracking-[0.16em] text-ink-3 uppercase';
-
-export function PersonalPerformance() {
+export function PersonalPerformance({ art }: { art: MatchArt }) {
   const [matches, setMatches] = useState<PersonalMatch[]>([]);
   const [ready, setReady] = useState(false);
   const [saveError, setSaveError] = useState('');
@@ -37,6 +25,7 @@ export function PersonalPerformance() {
   const cloud = Boolean(session);
   const [localCount, setLocalCount] = useState(0);
   const [cloudBusy, setCloudBusy] = useState(false);
+  const [cloudState, setCloudState] = useState<'loading' | 'loaded' | 'failed'>('loading');
   const formRef = useRef<HTMLFormElement>(null);
 
   function fillForm(values: MatchFill) {
@@ -55,8 +44,12 @@ export function PersonalPerformance() {
       .then((rows) => {
         setMatches(rows.map(fromCloud));
         setSaveError('');
+        setCloudState('loaded');
       })
-      .catch(() => setSaveError('Could not load the matches saved to your account.'))
+      .catch(() => {
+        setSaveError('Could not load the matches saved to your account.');
+        setCloudState('failed');
+      })
       .finally(() => setCloudBusy(false));
     try {
       const stored: unknown = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '[]');
@@ -133,36 +126,8 @@ export function PersonalPerformance() {
     return () => window.removeEventListener('storage', syncMatches);
   }, [authReady, session]);
 
-  const summary = useMemo(() => {
-    const wins = matches.filter((match) => match.teamScore > match.opponentScore).length;
-    const losses = matches.filter((match) => match.teamScore < match.opponentScore).length;
-    const kills = matches.reduce((total, match) => total + match.kills, 0);
-    const deaths = matches.reduce((total, match) => total + match.deaths, 0);
-    const tally = (key: 'map' | 'agent') => {
-      const counts = new Map<string, { games: number; wins: number }>();
-      for (const match of matches) {
-        const entry = counts.get(match[key]) ?? { games: 0, wins: 0 };
-        entry.games += 1;
-        if (match.teamScore > match.opponentScore) entry.wins += 1;
-        counts.set(match[key], entry);
-      }
-      return [...counts.entries()].sort((a, b) => b[1].games - a[1].games || b[1].wins - a[1].wins)[0];
-    };
-    return {
-      topMap: tally('map'),
-      topAgent: tally('agent'),
-      avgKills: matches.length ? (kills / matches.length).toFixed(1) : null,
-      form: matches.slice(0, 10).map((match) => (match.teamScore > match.opponentScore ? 'W' : match.teamScore < match.opponentScore ? 'L' : 'D')),
-      played: matches.length,
-      winRate: wins + losses === 0 ? null : Math.round((wins / (wins + losses)) * 100),
-      kd: deaths === 0 ? (kills > 0 ? '∞' : '0.00') : (kills / deaths).toFixed(2),
-    };
-  }, [matches]);
-
-  const recentKills: SeriesPoint[] = [...matches]
-    .slice(0, 10)
-    .reverse()
-    .map((match, index) => ({ label: `#${index + 1}`, value: match.kills }));
+  const summary = useMemo(() => summarize(matches), [matches]);
+  const loading = !authReady || (session ? cloudState === 'loading' : !ready);
 
   function addMatch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -223,163 +188,75 @@ export function PersonalPerformance() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl">
-      <header className="rise mb-10 flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <span className="eyebrow">Personal tracker</span>
-          <h1 className="display mt-3.5 text-[clamp(60px,8vw,128px)] text-ink">My stats</h1>
-          <p className="mt-3.5 max-w-xl leading-relaxed text-ink-2">
-            Log each match and watch your win rate, K/D and form take shape.
-          </p>
-          <p className="mt-4 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border border-line bg-fill px-3 py-2 text-sm text-ink-2">
-            <span className={`size-2 rounded-full ${cloud ? 'bg-good' : 'bg-warn'}`} aria-hidden="true" />
-            {cloud ? (
-              <>Saved to your account{cloudBusy ? ' · syncing…' : ''}</>
-            ) : (
-              <>
-                Saved on this device only.
-                <Link href="/login?next=/performance" className="font-semibold text-brand-ink hover:underline">Sign in to sync</Link>
-              </>
+    <div className={styles.page}>
+      <PageHeader
+        title="Match log"
+        text="Log each match and watch your win rate, K/D and form take shape."
+        aside={
+          <>
+            <p className={styles.saved}>
+              <i data-on={cloud || undefined} aria-hidden="true" />
+              {cloud ? (
+                <>Saved to your account{cloudBusy ? ' · syncing…' : ''}</>
+              ) : (
+                <>
+                  Saved on this device only. <Link href="/login?next=/performance">Sign in to sync</Link>
+                </>
+              )}
+            </p>
+            {cloud && localCount > 0 && (
+              <button type="button" onClick={importLocal} disabled={cloudBusy} className={`btn btn-ghost ${styles.move}`}>
+                Move {localCount} {localCount === 1 ? 'match' : 'matches'} from this device to your account
+              </button>
             )}
-          </p>
-          {cloud && localCount > 0 && (
-            <button type="button" onClick={importLocal} disabled={cloudBusy} className="btn btn-ghost mt-3 ml-0 block cursor-pointer disabled:opacity-50 sm:ml-3 sm:inline-flex">
-              Move {localCount} {localCount === 1 ? 'match' : 'matches'} from this device to your account
-            </button>
-          )}
-        </div>
-        {summary.form.length > 0 && (
-          <div className="panel p-4">
-            <span className="block text-[10.5px] font-bold tracking-[0.18em] text-ink-3 uppercase">Recent form</span>
-            <div className="mt-3 flex gap-1.5">
-              {summary.form.map((result, index) => (
-                <span
-                  key={index}
-                  className={`display grid h-9 w-8 place-items-center text-base ${result === 'W' ? 'bg-good/15 text-good shadow-[inset_0_-2px_0_#3fd8b5]' : result === 'L' ? 'bg-bad/15 text-bad shadow-[inset_0_-2px_0_#ff5b64]' : 'bg-warn/15 text-warn shadow-[inset_0_-2px_0_#f6b545]'}`}
-                >
-                  {result}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-      </header>
+          </>
+        }
+      />
 
-      <section aria-label="Performance summary" className="stagger mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <SummaryCard label="Win rate" value={summary.winRate === null ? '—' : `${summary.winRate}%`} detail={summary.winRate === null ? 'No decided matches yet' : 'Wins out of decided games'} accent />
-        <SummaryCard label="K/D" value={summary.played ? summary.kd : '—'} detail="Total kills ÷ total deaths" />
-        <SummaryCard label="Avg kills" value={summary.avgKills ?? '—'} detail="Per logged match" />
-        <SummaryCard label="Matches" value={String(summary.played)} detail={summary.topAgent ? `Most played: ${summary.topAgent[0]}${summary.topMap ? ` on ${summary.topMap[0]}` : ''}` : 'No matches yet'} />
-      </section>
+      <MatchSummary summary={summary} art={art} state={loading ? 'loading' : cloud && cloudState === 'failed' ? 'failed' : 'ready'} />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <section className="panel relative p-5 sm:p-7 lg:sticky lg:top-24" aria-labelledby="log-match-heading">
-          <span aria-hidden="true" className="absolute top-0 left-7 h-0.5 w-10 bg-brand" />
-          <div className="mb-5">
-            <h2 id="log-match-heading" className="display text-4xl text-ink">Log a match</h2>
-            <p className="text-ink-3 mt-1 text-sm">Add the final score and your personal combat stats.</p>
-          </div>
-          <form ref={formRef} onSubmit={addMatch} className="space-y-4">
+      <div className={styles.work} data-single={matches.length === 0 || undefined}>
+        <section id="log-match" className={`${styles.panel} ${styles.log}`} aria-labelledby="log-match-heading">
+          <h2 id="log-match-heading" className="t-head">Log a match</h2>
+          <p className={`t-body ${styles.sub}`}>Add the final score and your personal combat stats.</p>
+          <form ref={formRef} onSubmit={addMatch} className={styles.fields}>
             <ScreenshotFill onFill={fillForm} />
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className={fieldClass} htmlFor="match-map">Map
-                <input className={inputClass} id="match-map" name="map" list="valorix-maps" placeholder="Enter a map" required maxLength={40} />
-                <datalist id="valorix-maps">{MAPS.map((map) => <option key={map} value={map} />)}</datalist>
-              </label>
-              <label className={fieldClass} htmlFor="match-agent">Agent
-                <input className={inputClass} id="match-agent" name="agent" list="valorix-agents" placeholder="Choose or enter an agent" required maxLength={32} />
-                <datalist id="valorix-agents">{AGENTS.map((agent) => <option key={agent} value={agent} />)}</datalist>
-              </label>
+            <div className={styles.pair}>
+              <Field id="match-map" label="Map">
+                <input className="field" id="match-map" name="map" list="valorix-maps" placeholder="Enter a map" required maxLength={40} />
+                <datalist id="valorix-maps">{MAP_NAMES.map((map) => <option key={map} value={map} />)}</datalist>
+              </Field>
+              <Field id="match-agent" label="Agent">
+                <input className="field" id="match-agent" name="agent" list="valorix-agents" placeholder="Enter an agent" required maxLength={32} />
+                <datalist id="valorix-agents">{AGENT_NAMES.map((agent) => <option key={agent} value={agent} />)}</datalist>
+              </Field>
             </div>
-            <fieldset>
-              <legend className="text-[10.5px] font-bold tracking-[0.16em] text-brand-ink uppercase">Final score</legend>
-              <div className="mt-2 grid grid-cols-2 gap-4">
-                <label className={fieldClass} htmlFor="match-team-score">Your team score
-                  <input className={inputClass} id="match-team-score" name="teamScore" type="number" min="0" max="99" required />
-                </label>
-                <label className={fieldClass} htmlFor="match-opponent-score">Opponent score
-                  <input className={inputClass} id="match-opponent-score" name="opponentScore" type="number" min="0" max="99" required />
-                </label>
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend className="text-[10.5px] font-bold tracking-[0.16em] text-brand-ink uppercase">Your stats</legend>
-              <div className="mt-2 grid grid-cols-3 gap-3">
-                {(['kills', 'deaths', 'assists'] as const).map((stat) => (
-                  <label key={stat} className={`${fieldClass} capitalize`} htmlFor={`match-${stat}`}>{stat}
-                    <input className={inputClass} id={`match-${stat}`} name={stat} type="number" min="0" max="999" required />
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <button disabled={cloud ? cloudBusy : !ready || !storageWritable} className="btn btn-primary w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50" type="submit">Save match</button>
-            {saveError && <p role="alert" className="text-warning text-sm">{saveError}</p>}
+            <FieldGroup legend="Final score">
+              <Field id="match-team-score" label="Your team">
+                <input className={`field ${styles.number}`} id="match-team-score" name="teamScore" type="number" inputMode="numeric" min="0" max="99" required />
+              </Field>
+              <Field id="match-opponent-score" label="Opponent">
+                <input className={`field ${styles.number}`} id="match-opponent-score" name="opponentScore" type="number" inputMode="numeric" min="0" max="99" required />
+              </Field>
+            </FieldGroup>
+            <FieldGroup legend="Your stats" columns={3}>
+              {([['kills', 'Kills'], ['deaths', 'Deaths'], ['assists', 'Assists']] as const).map(([stat, label]) => (
+                <Field key={stat} id={`match-${stat}`} label={label}>
+                  <input className={`field ${styles.number}`} id={`match-${stat}`} name={stat} type="number" inputMode="numeric" min="0" max="999" required />
+                </Field>
+              ))}
+            </FieldGroup>
+            {saveError && <Notice tone="bad">{saveError}</Notice>}
+            <button disabled={cloud ? cloudBusy : !ready || !storageWritable} className={`btn btn-primary ${styles.save}`} type="submit">Save match</button>
           </form>
         </section>
-
-        <div className="space-y-6">
         {matches.length > 0 && (
-          <section className="panel p-5 sm:p-7" aria-labelledby="kills-trend-heading">
-            <div className="mb-3">
-              <h2 id="kills-trend-heading" className="display text-3xl text-ink">Kills per match</h2>
-              <p className="text-ink-3 mt-0.5 text-sm">Most recent {recentKills.length} matches, in order</p>
-            </div>
-            <LineChart points={recentKills} gradientId="personal-kills-trend" ariaLabel={describeSeriesTrend(recentKills.map((point) => point.value), 'Kills per match', `across the last ${recentKills.length} logged matches`)} />
-          </section>
-        )}
-        <section className="panel overflow-hidden" aria-labelledby="match-history-heading">
-          <div className="border-border flex items-center justify-between gap-3 border-b px-5 py-4 sm:px-6">
-            <div>
-              <h2 id="match-history-heading" className="display text-3xl text-ink">Match history</h2>
-              <p className="text-ink-3 mt-0.5 text-sm">{cloud ? 'Saved to your account' : 'Saved in this browser'}</p>
-            </div>
-            <span className="text-ink-3 text-xs">{summary.played} {summary.played === 1 ? 'match' : 'matches'}</span>
+          <div className={styles.results}>
+            <KillsChart matches={matches} />
+            <MatchHistory matches={matches} art={art} cloud={cloud} onDelete={deleteMatch} />
           </div>
-          {matches.length === 0 ? (
-            <div className="px-6 py-12 text-center">
-              <div className="mx-auto mb-5 grid size-14 rotate-45 place-items-center border border-brand/40 bg-brand/10 text-brand" aria-hidden="true"><span className="-rotate-45 text-xl">＋</span></div>
-              <h3 className="display text-3xl text-ink">Your history starts here</h3>
-              <p className="text-ink-3 mx-auto mt-2 max-w-sm text-sm leading-6">Add a match with the form to see your results, K/D, and win rate.</p>
-            </div>
-          ) : (
-            <ul className="divide-border divide-y">
-              {matches.map((match) => {
-                const outcome = match.teamScore === match.opponentScore ? 'Draw' : match.teamScore > match.opponentScore ? 'Win' : 'Loss';
-                const played = new Date(match.playedAt);
-                return (
-                  <li key={match.id} className="rise relative flex items-center gap-3 px-4 py-4 transition-colors hover:bg-fill sm:px-6">
-                    <span className={`absolute inset-y-0 left-0 w-[3px] ${outcome === 'Win' ? 'bg-good' : outcome === 'Loss' ? 'bg-bad' : 'bg-warn'}`} aria-hidden="true" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                        <span className="display text-2xl text-ink">{match.map}</span>
-                        <span className={`text-xs font-semibold uppercase ${outcome === 'Win' ? 'text-success' : outcome === 'Loss' ? 'text-brand' : 'text-warning'}`}>{outcome}</span>
-                      </div>
-                      <p className="text-ink-3 mt-0.5 text-xs">{match.agent} · {Number.isNaN(played.getTime()) ? 'Date unavailable' : played.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</p>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <p className="display text-2xl text-ink tabular-nums">{match.teamScore}<span className="text-ink-3 mx-1">–</span>{match.opponentScore}</p>
-                      <p className="text-ink-3 text-xs tabular-nums">{match.kills}/{match.deaths}/{match.assists}</p>
-                    </div>
-                    <button type="button" onClick={() => deleteMatch(match.id)} aria-label={`Delete ${match.map} match played ${Number.isNaN(played.getTime()) ? 'on unknown date' : played.toLocaleDateString()}`} className="text-ink-3 hover:text-brand focus-visible:text-brand ml-2 rounded px-2 py-1 text-xs transition-colors">Delete</button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-        </div>
+        )}
       </div>
-    </div>
-  );
-}
-
-function SummaryCard({ label, value, detail, accent = false }: { label: string; value: string; detail: string; accent?: boolean }) {
-  return (
-    <div className={`relative p-4 sm:p-6 ${accent ? 'border border-brand/35 bg-[radial-gradient(90%_120%_at_100%_0%,color-mix(in_srgb,var(--brand)_20%,transparent),transparent_65%),#0f151c]' : 'panel'}`}>
-      <span aria-hidden="true" className="absolute top-0 left-4 h-0.5 w-7 bg-brand sm:left-6" />
-      <p className="text-[10.5px] font-bold tracking-[0.18em] text-ink-3 uppercase">{label}</p>
-      <p key={value} className="pop display mt-3 origin-left text-5xl text-ink tabular-nums sm:text-6xl">{value}</p>
-      <p className="mt-2 truncate text-xs text-ink-3">{detail}</p>
     </div>
   );
 }
