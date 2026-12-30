@@ -15,7 +15,7 @@ function Arrow() {
 
 function Tile({ href, kicker, title, text, children, className = '' }: { href: string; kicker: string; title: string; text: string; children?: React.ReactNode; className?: string }) {
   return (
-    <Link href={href} data-fx="" className={`group relative isolate flex min-h-64 flex-col justify-end overflow-hidden border border-white/[0.08] bg-[#0d1118] p-6 hover:border-[#ff4655]/55 ${className}`}>
+    <Link href={href} data-fx="" className={`group relative isolate flex min-h-64 flex-col justify-end overflow-hidden border border-white/[0.14] bg-[#0d1118] p-6 hover:border-[#ff4655]/55 ${className}`}>
       {children}
       <span className="relative">
         <span className="text-[10.5px] font-bold tracking-[0.2em] text-[#ff6b77] uppercase">{kicker}</span>
@@ -66,7 +66,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
               href={`/catalog/agents/${featured.uuid}`}
               data-fx=""
               data-depth="0.05"
-              className="group hero-card relative isolate block aspect-[4/5] max-h-[640px] w-full overflow-hidden border border-white/10"
+              className="group hero-card relative isolate block aspect-[4/5] max-h-[640px] w-full overflow-hidden border border-white/[0.14]"
               style={{ background: `radial-gradient(90% 70% at 50% 35%, ${gradient[0]}55, transparent 70%), linear-gradient(160deg, ${gradient[1]}, ${gradient[3]})` }}
             >
               {featured.background && (
@@ -171,7 +171,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
           </div>
           <div className="no-scrollbar mx-auto mt-8 flex w-[var(--page-width)] snap-x gap-3 overflow-x-auto pb-2">
             {[...maps].filter(inPool).map((map) => (
-              <Link key={map.uuid} data-reveal="" href={`/catalog/maps/${map.uuid}`} className="group relative isolate soft h-64 w-56 shrink-0 snap-start overflow-hidden border border-white/[0.08] sm:w-64">
+              <Link key={map.uuid} data-reveal="" href={`/catalog/maps/${map.uuid}`} className="group relative isolate soft h-64 w-56 shrink-0 snap-start overflow-hidden border border-white/[0.14] sm:w-64">
                 {(map.listViewIconTall || map.splash) && (
                   // eslint-disable-next-line @next/next/no-img-element -- small copy from /art
                   <img {...artSet((map.listViewIconTall || map.splash)!, [480, 960], '455px')} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover transition duration-700 group-hover:scale-105" />

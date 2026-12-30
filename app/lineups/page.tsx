@@ -43,7 +43,7 @@ export default async function LineupsPage() {
               <ul className="quick grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-7">
                 {list.map((agent, index) => (
                   <li key={agent.uuid}>
-                    <QuickLink href={`/lineups/${agent.uuid}`} data-fx="" className="group block border border-white/[0.08] bg-[#0d1118] hover:border-[#ff4655]/60">
+                    <QuickLink href={`/lineups/${agent.uuid}`} data-fx="" className="group block border border-white/[0.14] bg-[#0d1118] hover:border-[#ff4655]/60">
                       <span className="block aspect-square overflow-hidden">
                         {/* eslint-disable-next-line @next/next/no-img-element -- remote agent icon */}
                         <img {...artSet(agent.displayIcon, ICON_WIDTHS, '(max-width:640px) 31vw, (max-width:1024px) 19vw, 180px')} alt="" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" loading={row === 0 && index < 6 ? 'eager' : 'lazy'} />

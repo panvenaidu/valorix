@@ -105,6 +105,10 @@
 .nav[data-lensed] a:is(:hover, [aria-current]) {
   background: none;
 }
+/* The sliding glass already marks the page, so the line under it is only for when that isn't there. */
+.nav[data-lensed] a::after {
+  display: none;
+}
 .nav a[aria-current]::after {
   content: '';
   position: absolute;
@@ -115,7 +119,6 @@
   height: 2px;
   border-radius: 2px;
   background: #ff4655;
-  box-shadow: 0 0 14px #ff4655;
   animation: line-in 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 @keyframes line-in {
@@ -150,7 +153,7 @@
   padding: 0 10px 0 14px;
   color: #b6bdc7;
   background: rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 -1px 1px rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 .trigger:hover {
   color: #fff;
@@ -174,12 +177,12 @@
   text-transform: uppercase;
   white-space: nowrap;
   color: #fff;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 55%), #d6293a;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 60%), #d6293a;
   box-shadow: var(--g-rim);
 }
 .stats:hover,
 .stats[aria-current] {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.04) 55%), #dc2f3e;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 60%), #dc2f3e;
 }
 .avatar {
   display: grid;
@@ -202,7 +205,7 @@
   width: 40px;
   color: #f3f1ec;
   background: rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 -1px 1px rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 .sheet {
   display: none;
@@ -321,7 +324,7 @@
 }
 .results a[data-active='true'],
 .results a:hover {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02) 60%), rgba(255, 70, 85, 0.22);
+  background: rgba(255, 70, 85, 0.24);
   box-shadow: var(--g-rim);
   color: #fff;
 }
@@ -532,8 +535,7 @@
     transition: transform 0.55s var(--spring);
   }
   /* Glass that nobody can see still costs a phone every frame, so it is off until the menu opens. */
-  .sheet[data-open='false']::before,
-  .sheet[data-open='false'] > :global(.glass-edge) {
+  .sheet[data-open='false']::before {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     transition:

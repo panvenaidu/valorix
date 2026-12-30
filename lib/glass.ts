@@ -12,8 +12,7 @@ type Box = { l: number; r: number; t: number; h: number };
 
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 
-/** Draws how each point near the edge of a rounded shape bends: red and green say which way and how far,
-    blue says how much of the clear rim shows over the frosted middle. */
+/** Draws how each point near the edge of a rounded shape bends: red and green say which way and how far. */
 function bendMap(w: number, h: number, radius: number, bezel: number) {
   const zoom = w * h > 50_000 ? 0.5 : 1;
   const cw = Math.max(2, Math.round(w * zoom));
@@ -39,7 +38,6 @@ function bendMap(w: number, h: number, radius: number, bezel: number) {
       const depth = radius - out - Math.min(Math.max(qx, qy), 0);
       let r = 128;
       let g = 128;
-      let rim = 0;
       if (depth < bezel) {
         const k = clamp(1 - depth / bezel, 0, 1);
         // How steep a round bevel is at this point.
@@ -48,12 +46,11 @@ function bendMap(w: number, h: number, radius: number, bezel: number) {
         const ny = out > 0 ? oy / out : qx > qy ? 0 : 1;
         r = 128 - Math.sign(x) * nx * push * 127;
         g = 128 - Math.sign(y) * ny * push * 127;
-        rim = Math.min(1, k * 1.7) * 255;
       }
       const at = (j * cw + i) * 4;
       d[at] = r;
       d[at + 1] = g;
-      d[at + 2] = rim;
+      d[at + 2] = 128;
       d[at + 3] = 255;
     }
   }
@@ -68,7 +65,7 @@ function make(name: string, attributes: Record<string, string | number>) {
 }
 
 /** Bends the page behind glass. Only Chrome-family browsers can do this behind a live element. */
-function refraction(fine: boolean) {
+function refraction() {
   const svg = make('svg', { width: 0, height: 0, 'aria-hidden': 'true' }) as SVGSVGElement;
   svg.style.cssText = 'position:absolute;pointer-events:none';
   document.body.append(svg);
@@ -83,26 +80,13 @@ function refraction(fine: boolean) {
     filter.node.remove();
     filters.delete(key);
   };
-  const build = (key: string, w: number, h: number, radius: number, blur: number) => {
-    const small = Math.min(w, h);
-    const bezel = clamp(small * 0.36, 10, 30);
+  const build = (key: string, w: number, h: number, radius: number) => {
+    const bezel = clamp(Math.min(w, h) * 0.24, 8, 16);
     const map = bendMap(w, h, radius, bezel);
     if (!map) return null;
-    const scale = bezel * 3.4;
     const node = make('filter', { id: key, x: 0, y: 0, width: w, height: h, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' }) as SVGFilterElement;
     node.append(make('feImage', { href: map, x: 0, y: 0, width: w, height: h, preserveAspectRatio: 'none', result: 'map' }));
-    node.append(make('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: blur, result: 'frost' }));
-    const bend = (amount: number, result: string) => make('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: amount, xChannelSelector: 'R', yChannelSelector: 'G', result });
-    if (fine) {
-      // Red, green and blue bend by slightly different amounts, which leaves a faint rainbow on the edge.
-      const only = (channel: number, from: string, result: string) =>
-        make('feColorMatrix', { in: from, values: [0, 1, 2].map((row) => [0, 1, 2].map((col) => (row === channel && col === channel ? 1 : 0)).join(' ') + ' 0 0').join(' ') + ' 0 0 0 1 0', result });
-      node.append(bend(scale * 1.12, 'r0'), only(0, 'r0', 'r1'), bend(scale, 'g0'), only(1, 'g0', 'g1'), bend(scale * 0.88, 'b0'), only(2, 'b0', 'b1'));
-      node.append(make('feBlend', { in: 'r1', in2: 'g1', mode: 'screen', result: 'rg' }), make('feBlend', { in: 'rg', in2: 'b1', mode: 'screen', result: 'bent' }));
-    } else node.append(bend(scale, 'bent'));
-    node.append(make('feColorMatrix', { in: 'map', values: '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0', result: 'rim' }));
-    node.append(make('feGaussianBlur', { in: 'bent', stdDeviation: 0.4, result: 'clear' }), make('feComposite', { in: 'clear', in2: 'rim', operator: 'in', result: 'edge' }));
-    node.append(make('feComposite', { in: 'edge', in2: 'frost', operator: 'over' }));
+    node.append(make('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: bezel * 3, xChannelSelector: 'R', yChannelSelector: 'G' }));
     svg.append(node);
     return node;
   };
@@ -110,15 +94,13 @@ function refraction(fine: boolean) {
     const w = element.offsetWidth;
     const h = element.offsetHeight;
     if (w < 24 || h < 24 || !element.isConnected) return release(element);
-    const style = getComputedStyle(element);
-    const radius = Math.min(parseFloat(style.borderTopLeftRadius) || 0, w / 2, h / 2);
-    const blur = parseFloat(style.getPropertyValue('--g-blur')) || (element.classList.contains('btn') ? 5 : 7);
-    const key = `glass-${w}-${h}-${Math.round(radius)}-${blur}`;
+    const radius = Math.min(parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0, w / 2, h / 2);
+    const key = `glass-${w}-${h}-${Math.round(radius)}`;
     if (using.get(element) === key) return;
     release(element);
     let filter = filters.get(key);
     if (!filter) {
-      const node = build(key, w, h, radius, blur);
+      const node = build(key, w, h, radius);
       if (!node) return;
       filter = { node, users: 0 };
       filters.set(key, filter);
@@ -263,8 +245,7 @@ export function startGlass(still: boolean) {
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const clear = !window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
   // Only Chrome-family browsers have this, and only they can run a filter on what is behind an element.
-  const bends = 'userAgentData' in navigator;
-  const bend = clear && bends ? refraction(fine) : null;
+  const bend = clear && 'userAgentData' in navigator ? refraction() : null;
   const drops = new Map<HTMLElement, ReturnType<typeof lens>>();
   if (!still) root.dataset.gel = '';
 
@@ -287,14 +268,6 @@ export function startGlass(still: boolean) {
     if (bend) {
       bend.tidy();
       document.querySelectorAll<HTMLElement>(fine ? '.glass, .btn-ghost' : '.glass').forEach((element) => bend.add(element));
-    } else if (clear && !bends) {
-      document.querySelectorAll<HTMLElement>('.glass:not(:has(> .glass-edge))').forEach((element) => {
-        if (!awake(element)) return void (early = true);
-        const edge = document.createElement('i');
-        edge.className = 'glass-edge';
-        edge.setAttribute('aria-hidden', 'true');
-        element.append(edge);
-      });
     }
     window.clearTimeout(again);
     if (early) again = window.setTimeout(scan, 250);

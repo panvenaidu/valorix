@@ -99,7 +99,7 @@ export function CatalogIndex({ query }: { query: string }) {
               key={slug}
               href={`/catalog/${slug}`}
               data-fx=""
-              className="group relative isolate flex h-64 items-end overflow-hidden border border-white/[0.07] bg-[radial-gradient(80%_70%_at_50%_40%,rgba(255,70,85,0.18),#0f151c)] p-6 hover:border-[#ff4655]/50"
+              className="group relative isolate flex h-64 items-end overflow-hidden border border-white/[0.14] bg-[radial-gradient(80%_70%_at_50%_40%,rgba(255,70,85,0.18),#0f151c)] p-6 hover:border-[#ff4655]/50"
             >
               <Image
                 fill
