@@ -181,7 +181,9 @@ export function CatalogNavigation() {
             aria-label={menu ? 'Close menu' : 'Open menu'}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" fill="none" aria-hidden="true">
-              <path d={menu ? 'M5 5l14 14M19 5 5 19' : 'M3 7h18M3 12h18M3 17h12'} />
+              <path d="M3 7h18" />
+              <path d="M3 12h18" />
+              <path d="M3 17h18" />
             </svg>
           </button>
         </div>

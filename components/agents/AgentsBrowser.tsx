@@ -85,6 +85,7 @@ export function AgentsBrowser({ agents, initialRole }: { agents: AgentCard[]; in
             <li key={agent.uuid} style={{ animationDelay: `${Math.min(index, 12) * 30}ms` }}>
               <Link
                 href={`/catalog/agents/${agent.uuid}`}
+                data-fx=""
                 className={styles.card}
                 style={{
                   ['--g1' as string]: agent.gradient[0],

@@ -23,7 +23,7 @@ export function MapsBrowser({ maps }: { maps: GameMap[] }) {
           const sites = mapSites(map);
           return (
             <li key={map.uuid}>
-              <Link href={`/catalog/maps/${map.uuid}`} className={styles.card}>
+              <Link href={`/catalog/maps/${map.uuid}`} data-fx="" className={styles.card}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- remote map art */}
                 <img src={map.splash || map.listViewIcon || ''} alt="" loading="lazy" />
                 {map.coordinates && <span className={`${styles.cardCoords} font-mono-hud`}>{map.coordinates}</span>}
@@ -54,7 +54,7 @@ export function MapsBrowser({ maps }: { maps: GameMap[] }) {
           </h2>
           <ul className={styles.modes}>
             {other.map((map) => (
-              <li key={map.uuid}>
+              <li key={map.uuid} data-reveal="">
                 <Link href={`/catalog/maps/${map.uuid}`} className={styles.mode}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- remote map art */}
                   <img src={map.listViewIcon || map.splash || ''} alt="" loading="lazy" />

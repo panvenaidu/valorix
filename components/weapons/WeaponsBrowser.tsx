@@ -37,7 +37,7 @@ export function WeaponsBrowser({ weapons }: { weapons: Weapon[] }) {
                 const stats = weapon.weaponStats;
                 return (
                   <li key={weapon.uuid}>
-                    <Link href={`/catalog/weapons/${weapon.uuid}`} className={styles.card}>
+                    <Link href={`/catalog/weapons/${weapon.uuid}`} data-fx="" className={styles.card}>
                       <span className={styles.cardTop}>
                         <span className={`${styles.cardName} display`}>{weapon.displayName}</span>
                         <span className={`${styles.cost} font-mono-hud`}>

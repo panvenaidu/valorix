@@ -39,10 +39,10 @@ export default async function LineupsPage() {
                 <span className="h-4 w-1" style={{ background: roleColor(role) }} aria-hidden="true" />
                 <span className="display text-3xl text-[#f3f1ec]">{role}s</span>
               </h2>
-              <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-7">
+              <ul className="quick grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-7">
                 {list.map((agent) => (
                   <li key={agent.uuid}>
-                    <Link href={`/lineups/${agent.uuid}`} className="group block border border-white/[0.08] bg-[#0d1118] transition-colors hover:border-[#ff4655]/60">
+                    <Link href={`/lineups/${agent.uuid}`} data-fx="" className="group block border border-white/[0.08] bg-[#0d1118] hover:border-[#ff4655]/60">
                       <span className="block aspect-square overflow-hidden">
                         {/* eslint-disable-next-line @next/next/no-img-element -- remote agent icon */}
                         <img src={agent.displayIcon} alt="" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" />

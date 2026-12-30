@@ -446,11 +446,11 @@ function LineupCard({
             {row.note && <p className="mt-1.5 line-clamp-2 text-sm text-[#a3acb8]">{row.note}</p>}
           </div>
           <button type="button" onClick={onStar} aria-pressed={row.starred} aria-label={row.starred ? 'Remove star' : 'Star this lineup'} className={`grid size-9 shrink-0 cursor-pointer place-items-center ${row.starred ? 'text-[#fad663]' : 'text-[#8b94a1] hover:text-white'}`}>
-            <Star on={row.starred} />
+            <span key={String(row.starred)} className={row.starred ? 'pop' : undefined}><Star on={row.starred} /></span>
           </button>
           <details className="relative shrink-0">
             <summary className="grid size-9 cursor-pointer list-none place-items-center text-xl leading-none text-[#8f98a5] hover:text-white" aria-label="More options">⋯</summary>
-            <div className="absolute right-0 bottom-10 z-10 w-44 border border-white/10 bg-[#121823] py-1 text-sm shadow-xl">
+            <div className="pop absolute right-0 bottom-10 z-10 w-44 origin-bottom-right border border-white/10 bg-[#121823] py-1 text-sm shadow-xl">
               {([
                 ['Edit', () => setEditing(true)],
                 [row.is_public ? 'Make private' : 'Share to Global', () => onSave({ is_public: !row.is_public })],
@@ -599,7 +599,7 @@ function AddLineup({
   }
 
   return (
-    <form onSubmit={submit} className="panel relative space-y-4 p-5 sm:p-6">
+    <form onSubmit={submit} className="rise panel relative space-y-4 p-5 sm:p-6">
       <span aria-hidden="true" className="absolute top-0 left-6 h-0.5 w-10" style={{ background: agent.color }} />
       <div className="grid gap-4 sm:grid-cols-3">
         <label className={label}>Name

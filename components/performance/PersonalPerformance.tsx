@@ -347,7 +347,7 @@ export function PersonalPerformance() {
                 const outcome = match.teamScore === match.opponentScore ? 'Draw' : match.teamScore > match.opponentScore ? 'Win' : 'Loss';
                 const played = new Date(match.playedAt);
                 return (
-                  <li key={match.id} className="relative flex items-center gap-3 px-4 py-4 transition-colors hover:bg-white/[0.02] sm:px-6">
+                  <li key={match.id} className="rise relative flex items-center gap-3 px-4 py-4 transition-colors hover:bg-white/[0.02] sm:px-6">
                     <span className={`absolute inset-y-0 left-0 w-[3px] ${outcome === 'Win' ? 'bg-[#3fd8b5]' : outcome === 'Loss' ? 'bg-[#ff5b64]' : 'bg-[#f6b545]'}`} aria-hidden="true" />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -378,7 +378,7 @@ function SummaryCard({ label, value, detail, accent = false }: { label: string; 
     <div className={`relative p-4 sm:p-6 ${accent ? 'border border-[#ff4655]/35 bg-[radial-gradient(90%_120%_at_100%_0%,rgba(255,70,85,0.2),transparent_65%),#0f151c]' : 'panel'}`}>
       <span aria-hidden="true" className="absolute top-0 left-4 h-0.5 w-7 bg-[#ff4655] sm:left-6" />
       <p className="text-[10.5px] font-bold tracking-[0.18em] text-[#8b94a1] uppercase">{label}</p>
-      <p className="display mt-3 text-5xl text-[#f3f1ec] tabular-nums sm:text-6xl">{value}</p>
+      <p key={value} className="pop display mt-3 origin-left text-5xl text-[#f3f1ec] tabular-nums sm:text-6xl">{value}</p>
       <p className="mt-2 truncate text-xs text-[#8a93a1]">{detail}</p>
     </div>
   );

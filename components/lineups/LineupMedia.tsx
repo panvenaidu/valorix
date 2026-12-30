@@ -78,9 +78,9 @@ export function Lightbox({ src, onClose }: { src: string | null; onClose: () => 
   }, [open]);
   if (!src) return null;
   return (
-    <div role="dialog" aria-modal="true" aria-label="Photo" className="fixed inset-0 z-[80] grid place-items-center bg-black/90 p-4" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label="Photo" className="fade-in fixed inset-0 z-[80] grid place-items-center bg-black/90 p-4" onClick={onClose}>
       {/* eslint-disable-next-line @next/next/no-img-element -- signed storage link */}
-      <img src={src} alt="Lineup step, full size" className="max-h-full max-w-full object-contain" />
+      <img src={src} alt="Lineup step, full size" className="pop max-h-full max-w-full object-contain" />
       <button ref={close} type="button" className="btn btn-ghost absolute top-4 right-4 cursor-pointer" onClick={onClose}>Close</button>
     </div>
   );
