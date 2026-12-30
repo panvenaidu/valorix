@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CalloutExplorer } from './CalloutExplorer';
+import { SCENE_WIDTHS, artSet } from '@/lib/art';
 import { mapSites, type GameMap } from '@/lib/game';
 import styles from './maps.module.css';
 
@@ -10,7 +11,7 @@ export function MapProfile({ map }: { map: GameMap }) {
     <article>
       <section className={`${styles.hero} grain`} aria-label={`${map.displayName} overview`}>
         {/* eslint-disable-next-line @next/next/no-img-element -- remote map splash */}
-        {map.splash && <img className={styles.heroImg} data-depth="0.3" src={map.splash} alt="" />}
+        {map.splash && <img className={styles.heroImg} data-depth="0.3" {...artSet(map.splash, SCENE_WIDTHS, '(max-width:760px) 640px, max(100vw, 146vh)')} alt="" fetchPriority="high" />}
         <div className={styles.heroInner}>
           <nav aria-label="Breadcrumb" className={styles.crumbs}>
             <Link href="/catalog/maps">Maps</Link>

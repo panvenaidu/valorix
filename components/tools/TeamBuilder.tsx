@@ -2,11 +2,14 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+import { ICON_WIDTHS, art, artSet } from '@/lib/art';
 import { ROLES, roleColor } from '@/lib/game';
 
 export type PickAgent = { uuid: string; name: string; role: string; icon: string; roleIcon?: string; gradient?: string[]; bg?: string };
 
 const SIZE = 5;
+// The slots reuse the picture the grid already loaded.
+const face = (icon: string) => artSet(icon, ICON_WIDTHS, '(max-width:640px) 31vw, (max-width:1024px) 19vw, 170px');
 const ADVICE: Record<string, string> = {
   Controller: 'No controller means no smokes. Sites get hard to take and hold.',
   Initiator: 'No initiator means nobody gathers info or flushes corners before your team walks in.',
@@ -83,7 +86,7 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
           ))}
         </div>
         <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 xl:grid-cols-6">
-          {shown.map((agent) => {
+          {shown.map((agent, index) => {
             const on = team.includes(agent.uuid);
             const full = !on && team.length >= SIZE;
             return (
@@ -102,10 +105,10 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
                       : {}),
                   }}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element -- remote agent icon */}
                   <span className="relative block aspect-square w-full overflow-hidden">
-                    {on && agent.bg && <span className="name-scroll" style={{ backgroundImage: `url(${agent.bg})` }} aria-hidden="true" />}
-                    <img src={agent.icon} alt="" decoding="async" draggable={false} className={`pointer-events-none relative h-full w-full object-cover ${on ? '' : 'opacity-80'}`} />
+                    {on && agent.bg && <span className="name-scroll" style={{ backgroundImage: `url(${art(agent.bg, 320)})` }} aria-hidden="true" />}
+                    {/* eslint-disable-next-line @next/next/no-img-element -- remote agent icon */}
+                    <img {...face(agent.icon)} alt="" decoding="async" loading={index < 9 ? 'eager' : 'lazy'} draggable={false} className={`pointer-events-none relative h-full w-full object-cover ${on ? '' : 'opacity-80'}`} />
                   </span>
                   <span className="block truncate px-2 pt-1.5 text-[13px] font-semibold text-[#e5e8ec]">{agent.name}</span>
                   <span className="block px-2 pb-2 text-[10px] font-bold tracking-[0.14em] uppercase" style={{ color: roleColor(agent.role) }}>
@@ -136,7 +139,7 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
                 {agent ? (
                   <button type="button" onClick={() => toggle(agent.uuid)} className="h-full w-full cursor-pointer" aria-label={`Remove ${agent.name}`} title={`Remove ${agent.name}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- remote agent icon */}
-                    <img key={agent.uuid} src={agent.icon} alt="" className="pop h-full w-full object-cover" />
+                    <img key={agent.uuid} {...face(agent.icon)} alt="" className="pop h-full w-full object-cover" />
                   </button>
                 ) : (
                   <span className="grid h-full place-items-center text-lg text-white/20" aria-hidden="true">+</span>

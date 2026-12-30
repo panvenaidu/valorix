@@ -10,7 +10,8 @@ import {
 
 const VALORANT_API_ORIGIN = "https://valorant-api.com";
 const DEFAULT_TIMEOUT_MS = 12_000;
-const REVALIDATE_SECONDS = 300;
+// Game data changes with patches, every two weeks or so. Six hours also keeps free-plan cache writes low.
+const REVALIDATE_SECONDS = 21_600;
 
 export type ValorantLocale = string;
 export type ValorantQueryValue = string | number | boolean;

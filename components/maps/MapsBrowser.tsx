@@ -1,4 +1,5 @@
-import Link from 'next/link';
+import { QuickLink } from '@/components/ui/QuickLink';
+import { SCENE_WIDTHS, art, artSet } from '@/lib/art';
 import { MAP_POOL_PATCH, inPool, isStandardMap, mapSites, type GameMap } from '@/lib/game';
 import styles from './maps.module.css';
 
@@ -19,13 +20,18 @@ export function MapsBrowser({ maps }: { maps: GameMap[] }) {
       <span className="eyebrow">{group.eyebrow}</span>
       <h2 id={`maps-${group.id}`} className="display mt-3 mb-6 text-5xl text-[#f3f1ec]">{group.title}</h2>
       <ul className={`${styles.grid} stagger`}>
-        {group.list.map((map) => {
+        {group.list.map((map, index) => {
           const sites = mapSites(map);
           return (
             <li key={map.uuid}>
-              <Link href={`/catalog/maps/${map.uuid}`} data-fx="" className={styles.card}>
+              <QuickLink href={`/catalog/maps/${map.uuid}`} data-fx="" className={styles.card}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- remote map art */}
-                <img src={map.splash || map.listViewIcon || ''} alt="" loading="lazy" />
+                <img
+                  {...artSet(map.splash || map.listViewIcon || '', SCENE_WIDTHS, '(max-width:760px) 104vw, 520px')}
+                  alt=""
+                  loading={group.id === 'pool' && index < 2 ? 'eager' : 'lazy'}
+                  fetchPriority={group.id === 'pool' && index === 0 ? 'high' : 'auto'}
+                />
                 {map.coordinates && <span className={`${styles.cardCoords} font-mono-hud`}>{map.coordinates}</span>}
                 <span className={styles.cardBody}>
                   <span className={`${styles.cardName} display`}>{map.displayName}</span>
@@ -39,7 +45,7 @@ export function MapsBrowser({ maps }: { maps: GameMap[] }) {
                     <path d="M4 12h15m-6-6 6 6-6 6" />
                   </svg>
                 </span>
-              </Link>
+              </QuickLink>
             </li>
           );
         })}
@@ -55,11 +61,11 @@ export function MapsBrowser({ maps }: { maps: GameMap[] }) {
           <ul className={styles.modes}>
             {other.map((map) => (
               <li key={map.uuid} data-reveal="">
-                <Link href={`/catalog/maps/${map.uuid}`} className={styles.mode}>
+                <QuickLink href={`/catalog/maps/${map.uuid}`} className={styles.mode}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- remote map art */}
-                  <img src={map.listViewIcon || map.splash || ''} alt="" loading="lazy" />
+                  <img src={art(map.listViewIcon || map.splash || '', 480)} alt="" loading="lazy" />
                   <span className="display">{map.displayName}</span>
-                </Link>
+                </QuickLink>
               </li>
             ))}
           </ul>

@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { CatalogFrame } from '@/components/catalog/CatalogFrame';
 import { PageHeader } from '@/components/catalog/PageHeader';
+import { QuickLink } from '@/components/ui/QuickLink';
 import { LineupTabs } from '@/components/lineups/LineupTabs';
 import { ROLES, cleanAgents, roleColor, type Agent } from '@/lib/game';
+import { ICON_WIDTHS, artSet } from '@/lib/art';
 import { listValorantCatalog } from '@/services/valorant';
 
 export const metadata: Metadata = {
@@ -33,22 +34,22 @@ export default async function LineupsPage() {
         <p className="panel p-8 text-center text-[#8f98a5]">Agent data is not available right now. Try again in a moment.</p>
       ) : (
         <div className="space-y-10">
-          {groups.map(({ role, list }) => (
+          {groups.map(({ role, list }, row) => (
             <section key={role} aria-label={`${role}s`}>
               <h2 className="mb-3 flex items-center gap-3">
                 <span className="h-4 w-1" style={{ background: roleColor(role) }} aria-hidden="true" />
                 <span className="display text-3xl text-[#f3f1ec]">{role}s</span>
               </h2>
               <ul className="quick grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-7">
-                {list.map((agent) => (
+                {list.map((agent, index) => (
                   <li key={agent.uuid}>
-                    <Link href={`/lineups/${agent.uuid}`} data-fx="" className="group block border border-white/[0.08] bg-[#0d1118] hover:border-[#ff4655]/60">
+                    <QuickLink href={`/lineups/${agent.uuid}`} data-fx="" className="group block border border-white/[0.08] bg-[#0d1118] hover:border-[#ff4655]/60">
                       <span className="block aspect-square overflow-hidden">
                         {/* eslint-disable-next-line @next/next/no-img-element -- remote agent icon */}
-                        <img src={agent.displayIcon} alt="" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" />
+                        <img {...artSet(agent.displayIcon, ICON_WIDTHS, '(max-width:640px) 31vw, (max-width:1024px) 19vw, 180px')} alt="" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" loading={row === 0 && index < 6 ? 'eager' : 'lazy'} />
                       </span>
                       <span className="block truncate px-2 py-2 text-[13px] font-semibold text-[#e5e8ec]">{agent.displayName}</span>
-                    </Link>
+                    </QuickLink>
                   </li>
                 ))}
               </ul>
