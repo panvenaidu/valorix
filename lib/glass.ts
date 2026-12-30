@@ -256,6 +256,9 @@ function lens(group: HTMLElement, still: boolean, hovers: boolean) {
   };
 }
 
+/** Adding anything to a part of the page React hasn't taken over yet makes it throw that part away and redraw. */
+const awake = (element: Element) => Object.keys(element).some((key) => key.startsWith('__reactFiber$'));
+
 export function startGlass(still: boolean) {
   const root = document.documentElement;
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -268,10 +271,14 @@ export function startGlass(still: boolean) {
 
   /* New pages and menus bring new glass. */
   let scanning = 0;
+  let again = 0;
   const scan = () => {
     scanning = 0;
+    let early = false;
     document.querySelectorAll<HTMLElement>('[data-lens]').forEach((group) => {
-      if (!drops.has(group)) drops.set(group, lens(group, still, fine));
+      if (drops.has(group)) return;
+      if (awake(group)) drops.set(group, lens(group, still, fine));
+      else early = true;
     });
     drops.forEach((drop, group) => {
       if (group.isConnected) return;
@@ -283,12 +290,15 @@ export function startGlass(still: boolean) {
       document.querySelectorAll<HTMLElement>(fine ? '.glass, .btn-ghost' : '.glass').forEach((element) => bend.add(element));
     } else if (clear && !bends) {
       document.querySelectorAll<HTMLElement>('.glass:not(:has(> .glass-edge))').forEach((element) => {
+        if (!awake(element)) return void (early = true);
         const edge = document.createElement('i');
         edge.className = 'glass-edge';
         edge.setAttribute('aria-hidden', 'true');
         element.append(edge);
       });
     }
+    window.clearTimeout(again);
+    if (early) again = window.setTimeout(scan, 250);
   };
   const changes = new MutationObserver((list) => {
     for (const change of list) {
@@ -395,6 +405,7 @@ export function startGlass(still: boolean) {
   return () => {
     changes.disconnect();
     cancelAnimationFrame(scanning);
+    window.clearTimeout(again);
     cancelAnimationFrame(moving);
     cancelAnimationFrame(turning);
     letGo();
