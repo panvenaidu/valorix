@@ -29,15 +29,15 @@
   position: absolute;
   top: -10%;
   left: 0;
-  width: 26%;
+  width: 18%;
   height: 120%;
   background: #ff4655;
   transform: translate3d(-200%, 0, 0) skewX(-18deg);
 }
 .page-slash > i:nth-child(2) {
-  width: 7%;
+  width: 3%;
   background: #f3f1ec;
-  transform: translate3d(-600%, 0, 0) skewX(-18deg);
+  transform: translate3d(-1400%, 0, 0) skewX(-18deg);
 }
 main h1.display {
   width: fit-content;
@@ -159,8 +159,8 @@ main h1.display {
 }
 
 @keyframes nav-line { from { transform: scaleX(0); } to { transform: scaleX(0.92); } }
-@keyframes slash-a { from { transform: translate3d(-200%, 0, 0) skewX(-18deg); } to { transform: translate3d(520%, 0, 0) skewX(-18deg); } }
-@keyframes slash-b { from { transform: translate3d(-600%, 0, 0) skewX(-18deg); } to { transform: translate3d(1800%, 0, 0) skewX(-18deg); } }
+@keyframes slash-a { from { transform: translate3d(-200%, 0, 0) skewX(-18deg); } to { transform: translate3d(760%, 0, 0) skewX(-18deg); } }
+@keyframes slash-b { from { transform: translate3d(-1400%, 0, 0) skewX(-18deg); } to { transform: translate3d(4200%, 0, 0) skewX(-18deg); } }
 @keyframes uncover { from { clip-path: inset(-12% 100% -12% 0); } to { clip-path: inset(-12% 0 -12% 0); } }
 @keyframes uncover-edge { from { left: 0; opacity: 1; transform: translateX(-100%); } 85% { opacity: 1; } to { left: 100%; opacity: 0; transform: translateX(-100%); } }
 @keyframes hero-line { from { transform: translate3d(0, 112%, 0) skewY(5deg); } to { transform: none; } }
@@ -175,4 +175,4 @@ main h1.display {
 @keyframes chart-draw { from { stroke-dashoffset: 1; } 45%, 90% { stroke-dashoffset: 0; opacity: 1; } to { stroke-dashoffset: 0; opacity: 0; } }
 @keyframes chart-once { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes pop-in { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: none; } }
-@keyframes pop-chip { 40% { transform: scale(1.07); } }
+@keyframes pop-chip { 40% { transform: scale(0.93); } }
