@@ -67,13 +67,13 @@
 }
 .wl-floor > i {
   position: absolute;
-  inset: -64px 0 0;
+  inset: -44px 0 0;
   transform: rotateX(64deg);
   transform-origin: 50% 0;
   background-image:
     linear-gradient(rgba(255, 92, 105, 0.3) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 92, 105, 0.3) 1px, transparent 1px);
-  background-size: 64px 64px;
+  background-size: 44px 44px;
   background-position: 50% 0;
 }
 .wl-ember {
@@ -178,12 +178,12 @@
 
 @media (prefers-reduced-motion: no-preference) {
   /* In: slashes cross, letters slam together, shockwave, panel powers on. About 1.4 seconds. */
-  #welcome[open] .wl-slashes > i { animation: wl-slash-1 0.72s cubic-bezier(0.6, 0, 0.25, 1) 0.02s both; }
-  #welcome[open] .wl-slashes > i:nth-child(2) { animation: wl-slash-2 0.72s cubic-bezier(0.6, 0, 0.25, 1) 0.1s both; }
-  #welcome[open] .wl-slashes > i:nth-child(3) { animation: wl-slash-3 0.72s cubic-bezier(0.6, 0, 0.25, 1) 0.14s both; }
+  #welcome[open] .wl-slashes > i { animation: wl-slash-1 0.68s cubic-bezier(0.4, 0.1, 0.25, 1) 0s both; }
+  #welcome[open] .wl-slashes > i:nth-child(2) { animation: wl-slash-2 0.7s cubic-bezier(0.4, 0.1, 0.25, 1) 0.07s both; }
+  #welcome[open] .wl-slashes > i:nth-child(3) { animation: wl-slash-3 0.72s cubic-bezier(0.4, 0.1, 0.25, 1) 0.12s both; }
   #welcome[open] .wl-letter { animation: wl-letter 0.5s cubic-bezier(0.16, 1.1, 0.3, 1) calc(0.26s + var(--i) * 0.045s) both; }
   #welcome[open] .wl-word { animation: wl-impact 0.34s cubic-bezier(0.2, 0.8, 0.3, 1) 0.8s both; }
-  #welcome[open] .wl-ring { animation: wl-ring 0.8s cubic-bezier(0.1, 0.7, 0.3, 1) 0.8s both; }
+  #welcome[open] .wl-ring { animation: wl-ring 0.7s cubic-bezier(0.1, 0.7, 0.3, 1) 0.8s; }
   #welcome[open] .wl-rule { animation: wl-rule 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.78s both; }
   #welcome[open] .wl-ghost-red { animation: wl-glitch-red 6.5s linear 0.8s infinite; }
   #welcome[open] .wl-ghost-ice { animation: wl-glitch-ice 6.5s linear 0.8s infinite; }
@@ -227,14 +227,14 @@
 @keyframes wl-slash-3 { from { transform: translate3d(-240%, 0, 0) skewX(-18deg); } to { transform: translate3d(500%, 0, 0) skewX(-18deg); } }
 @keyframes wl-letter { from { transform: translate3d(0, var(--from), 0); } to { transform: none; } }
 @keyframes wl-impact { 0% { transform: none; } 25% { transform: scale(1.07); } 55% { transform: scale(0.985) translate3d(-3px, 2px, 0); } 100% { transform: none; } }
-@keyframes wl-ring { from { opacity: 0.9; transform: rotate(45deg) scale(0.4); } to { opacity: 0; transform: rotate(45deg) scale(7); } }
+@keyframes wl-ring { from { opacity: 0.9; transform: rotate(45deg) scale(0.4); } to { opacity: 0; transform: rotate(45deg) scale(5); } }
 @keyframes wl-rule { from { transform: scaleX(0); } to { transform: none; } }
 @keyframes wl-open { from { clip-path: inset(0 50%); } to { clip-path: inset(0); } }
 @keyframes wl-row { from { opacity: 0; transform: translate3d(-22px, 0, 0); } to { opacity: 1; transform: none; } }
 @keyframes wl-stamp { from { opacity: 0; transform: scale(1.7); } to { opacity: 1; transform: none; } }
 @keyframes wl-up { from { opacity: 0; transform: translate3d(0, 26px, 0); } to { opacity: 1; transform: none; } }
 @keyframes wl-breathe { from { opacity: 0.65; transform: scale(0.96); } to { opacity: 1; transform: scale(1.08); } }
-@keyframes wl-floor { from { transform: rotateX(64deg) translate3d(0, 0, 0); } to { transform: rotateX(64deg) translate3d(0, 64px, 0); } }
+@keyframes wl-floor { from { transform: rotateX(64deg) translate3d(0, 0, 0); } to { transform: rotateX(64deg) translate3d(0, 44px, 0); } }
 @keyframes wl-ember { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(45deg); } 12% { opacity: 0.85; } 70% { opacity: 0.4; } 100% { opacity: 0; transform: translate3d(var(--x), -92vh, 0) rotate(405deg); } }
 @keyframes wl-scan { 0% { opacity: 1; transform: translate3d(0, -101%, 0); } 55%, 100% { opacity: 1; transform: translate3d(0, 101%, 0); } }
 @keyframes wl-ping { 0% { opacity: 0.8; transform: none; } 80%, 100% { opacity: 0; transform: scale(3.6); } }

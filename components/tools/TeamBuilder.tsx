@@ -66,7 +66,7 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
   const shown = agents.filter((agent) => filter === 'All' || agent.role === filter);
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
       <section aria-label="Pick agents">
         <div className="no-scrollbar mb-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by role">
           {['All', ...ROLES].map((role) => (
