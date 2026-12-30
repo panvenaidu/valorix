@@ -1,0 +1,70 @@
+.block + .block {
+  margin-top: clamp(56px, 7vw, 96px);
+}
+.note {
+  margin-top: 10px;
+}
+
+/* Seven items with a double first one fill 1, 2 or 4 columns exactly. */
+.tiles {
+  display: grid;
+  gap: 16px;
+  margin-top: 28px;
+}
+.tiles li {
+  min-width: 0;
+  padding: 26px 24px;
+  border-radius: var(--r-card);
+  background: var(--card);
+}
+.tiles p {
+  margin-top: 8px;
+}
+@media (min-width: 640px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tiles li:first-child {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 1100px) {
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .tiles li {
+    min-height: 176px;
+    padding: 28px;
+  }
+}
+
+.live {
+  display: grid;
+  column-gap: 48px;
+  margin-top: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.live li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  font-size: 17px;
+  line-height: 1.47;
+  color: var(--ink);
+}
+.live svg {
+  flex-shrink: 0;
+  color: var(--good);
+}
+@media (min-width: 900px) {
+  .live {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-bottom: 0;
+  }
+  .live li:nth-last-child(-n + 2) {
+    border-bottom: 1px solid var(--line);
+  }
+}

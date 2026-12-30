@@ -1,29 +1,59 @@
 import type { ReactNode } from 'react';
+import styles from './legal.module.css';
 
 export const LEGAL_UPDATED = 'December 28, 2026';
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? '';
 
-/** Shared layout for the privacy policy and terms: readable width, clear headings, high contrast text. */
-export function LegalPage({ eyebrow, title, intro, children }: { eyebrow: string; title: string; intro: string; children: ReactNode }) {
+export type LegalSection = { id: string; title: string; body: ReactNode };
+
+function ContentsList({ sections }: { sections: LegalSection[] }) {
   return (
-    <article className="mx-auto w-full max-w-3xl pb-10">
-      <header className="rise border-b border-line pb-8">
-        <span className="eyebrow">{eyebrow}</span>
-        <h1 className="display mt-3 text-[clamp(48px,8vw,88px)] leading-[0.9] text-ink">{title}</h1>
-        <p className="mt-4 max-w-2xl leading-7 text-ink-2">{intro}</p>
-        <p className="mt-3 text-sm text-ink-2">Last updated {LEGAL_UPDATED}</p>
-      </header>
-      <div className="legal-copy mt-8 space-y-8 text-[15px] leading-7 text-ink-2">{children}</div>
-    </article>
+    <ul className={styles.list}>
+      {sections.map(({ id, title }) => (
+        <li key={id}>
+          <a href={`#${id}`}>{title}</a>
+        </li>
+      ))}
+    </ul>
   );
 }
 
-export function LegalSection({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
+/** Shared layout for the privacy policy and terms: a contents list that stays in view beside one readable column. */
+export function LegalPage({ title, intro, sections }: { title: string; intro: string; sections: LegalSection[] }) {
   return (
-    <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className="scroll-mt-24 space-y-3">
-      <h2 id={id ? `${id}-title` : undefined} className="display text-3xl text-ink">{title}</h2>
-      {children}
-    </section>
+    <article>
+      <header className={styles.head}>
+        <h1 className="t-title">{title}</h1>
+        <p className={`t-lead ${styles.intro}`}>{intro}</p>
+        <p className={`t-small ${styles.updated}`}>Last updated {LEGAL_UPDATED}</p>
+      </header>
+      <div className={styles.layout}>
+        {/* One of these two shows at a time, picked by screen width. */}
+        <nav className={styles.side} aria-label="On this page">
+          <p className={styles.label} aria-hidden="true">On this page</p>
+          <ContentsList sections={sections} />
+        </nav>
+        <nav className={styles.fold} aria-label="On this page">
+          <details>
+            <summary>
+              On this page
+              <svg viewBox="0 0 12 8" width="12" height="8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M1 1.5l5 5 5-5" />
+              </svg>
+            </summary>
+            <ContentsList sections={sections} />
+          </details>
+        </nav>
+        <div className={styles.copy}>
+          {sections.map(({ id, title: heading, body }) => (
+            <section key={id} id={id} aria-labelledby={`${id}-title`}>
+              <h2 id={`${id}-title`}>{heading}</h2>
+              {body}
+            </section>
+          ))}
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -31,7 +61,7 @@ export function ContactLine() {
   return CONTACT_EMAIL ? (
     <p>
       Questions about this page or your data? Email{' '}
-      <a className="font-semibold text-brand-ink underline underline-offset-2" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
     </p>
   ) : (
     <p>You can see, change and delete your own data yourself from the Account page at any time.</p>

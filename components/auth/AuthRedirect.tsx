@@ -4,6 +4,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useState } from 'react';
 import { AuthError, completeRedirect, passwordIssues, updatePassword } from '@/lib/auth';
+import { Field, Notice } from '@/components/ui/Form';
+import { StatusScreen } from '@/components/ui/StatusScreen';
+import { AuthStage } from './AuthStage';
+import styles from './auth.module.css';
 
 export function AuthRedirect({ reset = false }: { reset?: boolean }) {
   const router = useRouter();
@@ -39,25 +43,24 @@ export function AuthRedirect({ reset = false }: { reset?: boolean }) {
     }
   }
 
+  if (state === 'working') return <StatusScreen busy title="Signing you in…" />;
+  if (state === 'done') return <StatusScreen title="Password updated" />;
+  if (state === 'error')
+    return (
+      <StatusScreen title="That link did not work" text={message}>
+        <Link href="/login" className="btn btn-primary">Back to sign in</Link>
+      </StatusScreen>
+    );
   return (
-    <div className="panel mx-auto w-full max-w-md p-8 text-center">
-      {state === 'working' && <p className="display text-4xl text-ink">Signing you in…</p>}
-      {state === 'error' && (
-        <>
-          <p className="display text-4xl text-ink">That link did not work</p>
-          <p className="mt-3 text-sm text-ink-2">{message}</p>
-          <Link href="/login" className="btn btn-primary mt-6">Back to sign in</Link>
-        </>
-      )}
-      {state === 'reset' && (
-        <form onSubmit={save} className="text-left">
-          <p className="display text-4xl text-ink">Choose a new password</p>
-          <input type="password" autoComplete="new-password" className="field mt-6" value={password} onChange={(e) => setPassword(e.target.value)} aria-label="New password" minLength={8} maxLength={72} required />
-          {message && <p role="alert" className="mt-3 text-sm text-brand-ink">{message}</p>}
-          <button className="btn btn-primary mt-5 w-full cursor-pointer" type="submit">Save password</button>
-        </form>
-      )}
-      {state === 'done' && <p className="display text-4xl text-good">Password updated</p>}
-    </div>
+    <AuthStage agent="cypher">
+      <h1 className="t-head">Choose a new password</h1>
+      <form onSubmit={save} className={`${styles.form} ${styles.first}`}>
+        <Field id="new-password" label="New password" hint="At least 8 characters, with a letter and a number.">
+          <input id="new-password" type="password" autoComplete="new-password" className="field" value={password} onChange={(e) => setPassword(e.target.value)} aria-describedby="new-password-hint" minLength={8} maxLength={72} required />
+        </Field>
+        {message && <Notice tone="bad">{message}</Notice>}
+        <button className={`btn btn-primary ${styles.wide}`} type="submit">Save password</button>
+      </form>
+    </AuthStage>
   );
 }

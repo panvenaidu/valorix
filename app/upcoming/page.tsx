@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { CatalogFrame } from '@/components/catalog/CatalogFrame';
 import { PageHeader } from '@/components/catalog/PageHeader';
 import { LIVE, NEXT, StatusPill } from '@/components/upcoming/Roadmap';
+import styles from './upcoming.module.css';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/upcoming' },
@@ -12,33 +13,32 @@ export const metadata: Metadata = {
 export default function UpcomingPage() {
   return (
     <CatalogFrame>
-      <PageHeader eyebrow="Early version" title="Upcoming" text="Valorix is an early version. Here's what works today and what comes next." />
-      <div className="mb-8"><StatusPill /></div>
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <section className="panel p-6" aria-labelledby="live-heading">
-          <h2 id="live-heading" className="display text-4xl text-ink">Live now</h2>
-          <ul className="stagger mt-4 space-y-2.5">
-            {LIVE.map((item) => (
-              <li key={item} className="flex items-center gap-3 text-ink-2">
-                <span className="pop grid size-5 place-items-center bg-good/15 text-[11px] text-good" aria-hidden="true">✓</span>
-                {item}
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section className="panel p-6" aria-labelledby="next-heading">
-          <h2 id="next-heading" className="display text-4xl text-ink">Coming next</h2>
-          <p className="mt-1 text-sm text-ink-3">These need Riot&apos;s production API key. No dates yet.</p>
-          <ul className="stagger mt-4 space-y-3">
-            {NEXT.map(([title, text]) => (
-              <li key={title} className="border-l-2 border-brand/60 pl-3">
-                <p className="font-semibold text-ink">{title}</p>
-                <p className="text-sm text-ink-2">{text}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+      <PageHeader title="Upcoming" text="Valorix is an early version. Here's what works today and what comes next." aside={<StatusPill />} />
+      <section className={styles.block} aria-labelledby="next-heading">
+        <h2 id="next-heading" className="t-head">Coming next</h2>
+        <p className={`t-body ${styles.note}`}>These need Riot&apos;s production API key. No dates yet.</p>
+        <ul className={styles.tiles}>
+          {NEXT.map(([title, text]) => (
+            <li key={title}>
+              <h3 className="t-card">{title}</h3>
+              <p className="t-body">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className={styles.block} aria-labelledby="live-heading">
+        <h2 id="live-heading" className="t-head">Live now</h2>
+        <ul className={styles.live}>
+          {LIVE.map((item) => (
+            <li key={item}>
+              <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 10.5l4 4 8-9" />
+              </svg>
+              {item}
+            </li>
+          ))}
+        </ul>
+      </section>
     </CatalogFrame>
   );
 }

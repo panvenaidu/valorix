@@ -1,0 +1,51 @@
+.screen {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: min(68svh, 640px);
+  padding: 48px 0;
+  text-align: center;
+}
+.code {
+  font-size: clamp(120px, 26vw, 260px);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  color: var(--ink);
+}
+.title {
+  max-width: 18ch;
+}
+.code + .title {
+  margin-top: 20px;
+}
+.text {
+  max-width: 44ch;
+  margin-top: 14px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+.spinner {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 26px;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  border-top-color: var(--brand);
+  animation: turn 0.9s linear infinite;
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    border-color: var(--brand);
+  }
+}
