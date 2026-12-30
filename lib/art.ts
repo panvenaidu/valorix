@@ -1,6 +1,6 @@
 import { ART_ORIGIN, ART_PATH, ART_WIDTHS } from './art-path.mjs';
 
-type Width = 160 | 320 | 480 | 640 | 960 | 1280 | 1920;
+type Width = 160 | 240 | 320 | 480 | 640 | 800 | 960 | 1280 | 1920;
 
 /** Address of a small copy of a game picture. Anything from another host is returned as it is. */
 export function art(src: string, width: Width): string {
@@ -18,6 +18,6 @@ export function artSet(src: string, widths: [Width, ...Width[]], sizes: string):
 }
 
 /** Sizes used on more than one page, kept here so the build script prepares the same ones. */
-export const ICON_WIDTHS: [Width, ...Width[]] = [160, 320, 480];
+export const ICON_WIDTHS: [Width, ...Width[]] = [160, 240, 320, 480];
 export const PORTRAIT_WIDTHS: [Width, ...Width[]] = [320, 480, 640, 960, 1280, 1920];
-export const SCENE_WIDTHS: [Width, ...Width[]] = [480, 640, 960, 1280, 1920];
+export const SCENE_WIDTHS: [Width, ...Width[]] = [480, 640, 800, 1280, 1920];

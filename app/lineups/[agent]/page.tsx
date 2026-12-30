@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CatalogFrame } from '@/components/catalog/CatalogFrame';
+import { profileIds } from '@/components/catalog/Profile';
 import { LineupLibrary } from '@/components/lineups/LineupLibrary';
 import { MAP_POOL, cleanAgents, roleColor, type Agent } from '@/lib/game';
 import { MAP_NAMES } from '@/lib/roster';
@@ -9,6 +10,10 @@ import { art } from '@/lib/art';
 import { listValorantCatalog } from '@/services/valorant';
 
 export const revalidate = 21600;
+
+export async function generateStaticParams() {
+  return (await profileIds('agents')).map(({ id }) => ({ agent: id }));
+}
 
 async function findAgent(id: string) {
   try {

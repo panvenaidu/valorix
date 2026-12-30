@@ -11,9 +11,9 @@ import { ART_ORIGIN, ART_PATH } from '../lib/art-path.mjs';
 const CACHE = '.next/cache/valorix-art-v1';
 const MONTH = 30 * 86_400_000;
 const DEADLINE = Date.now() + 150_000;
-const ICON = [160, 320, 480];
+const ICON = [160, 240, 320, 480];
 const PORTRAIT = [320, 480, 640, 960, 1280, 1920];
-const SCENE = [480, 640, 960, 1280, 1920];
+const SCENE = [480, 640, 800, 1280, 1920];
 
 async function list(path) {
   try {

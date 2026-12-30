@@ -103,7 +103,7 @@ export function AgentsBrowser({ agents, initialRole }: { agents: AgentCard[]; in
                 {/* eslint-disable-next-line @next/next/no-img-element -- remote agent portrait */}
                 <img
                   className={styles.portrait}
-                  {...artSet(agent.portrait, PORTRAIT_WIDTHS, '(max-width:760px) 70vw, 380px')}
+                  {...artSet(agent.portrait, PORTRAIT_WIDTHS, '(max-width:760px) 66vw, 380px')}
                   alt=""
                   loading={index < 5 ? 'eager' : 'lazy'}
                   fetchPriority={index < 4 ? 'high' : 'auto'}
