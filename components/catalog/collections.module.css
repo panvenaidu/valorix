@@ -671,29 +671,3 @@
   display: grid;
   gap: clamp(56px, 7vw, 96px);
 }
-
-/* ── Loading ── */
-.wait {
-  display: grid;
-  gap: 16px;
-}
-.wait i {
-  display: block;
-  border-radius: 14px;
-  background: var(--fill);
-}
-.waitGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(44%, 220px), 1fr));
-  gap: 24px 16px;
-  margin-top: 28px;
-}
-.waitGrid i {
-  aspect-ratio: 1;
-  border-radius: var(--r-card);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .wait i {
-    animation: var(--m-fade, none);
-  }
-}
