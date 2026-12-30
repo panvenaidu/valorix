@@ -64,6 +64,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
             <Link
               href={`/catalog/agents/${featured.uuid}`}
               data-fx=""
+              data-depth="0.05"
               className="group hero-card relative isolate block aspect-[4/5] max-h-[640px] w-full overflow-hidden border border-white/10"
               style={{ background: `radial-gradient(90% 70% at 50% 35%, ${gradient[0]}55, transparent 70%), linear-gradient(160deg, ${gradient[1]}, ${gradient[3]})` }}
             >
@@ -93,7 +94,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
       </section>
 
       {/* Numbers */}
-      <section className="border-b border-white/[0.06] bg-[#0a0d12]" aria-label="Valorix at a glance">
+      <section className="border-b border-white/[0.06] bg-[#0a0d12]/70" aria-label="Valorix at a glance">
         <dl className="mx-auto grid w-[var(--page-width)] grid-cols-2 md:grid-cols-4">
           {[
             [agents.length, 'Agents'],
@@ -159,7 +160,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
 
       {/* Maps rail */}
       {maps.length > 0 && (
-        <section className="border-y border-white/[0.06] bg-[#0a0d12] py-16" aria-label="Map pool">
+        <section className="border-y border-white/[0.06] bg-[#0a0d12]/60 py-16" aria-label="Map pool">
           <div className="mx-auto flex w-[var(--page-width)] items-end justify-between gap-4">
             <div>
               <span className="eyebrow">Current map pool · {MAP_POOL_PATCH}</span>

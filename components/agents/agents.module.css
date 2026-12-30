@@ -189,7 +189,7 @@
   overflow: hidden;
   background:
     radial-gradient(70% 90% at 72% 40%, color-mix(in srgb, var(--g2) 55%, transparent), transparent 70%),
-    linear-gradient(180deg, #0b1018, #090d12);
+    linear-gradient(180deg, rgba(11, 16, 24, 0.5), rgba(9, 13, 18, 0.2));
 }
 .profileBg {
   position: absolute;

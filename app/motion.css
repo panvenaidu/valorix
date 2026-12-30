@@ -8,6 +8,32 @@
   --m-art: slide-art 0.85s var(--m-out) both;
   --m-bar: progress 0.9s var(--m-out) both;
 }
+/* Living background. As tall as the screen gets once a phone's toolbar hides, so it never jumps. */
+.backdrop {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.14s linear;
+}
+.backdrop[data-on] {
+  opacity: 1;
+  transition-duration: 0.7s;
+}
+.scroll-line {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 99;
+  height: 2px;
+  background: linear-gradient(90deg, #8f1c2a, #ff4655);
+  transform: scaleX(var(--read, 0));
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
 .nav-line,
 .page-slash {
   position: fixed;
@@ -138,6 +164,13 @@ main h1.display {
 
   [data-fx][data-fx] { transition: transform 0.35s var(--m-out), border-color 0.25s, background-color 0.25s, box-shadow 0.35s; }
   [data-fx]::before { transition: opacity 0.3s; }
+  /* Phones have no pointer to lean toward, so cards light up as they pass the middle of the screen. */
+  [data-fx][data-fx][data-lit] {
+    transform: translate3d(0, -4px, 0) scale(1.012);
+    border-color: rgba(255, 70, 85, 0.7);
+    box-shadow: 0 24px 44px -26px rgba(255, 70, 85, 0.75);
+  }
+  [data-fx][data-lit]::before { opacity: 1; }
   [data-fx][data-fx]:active { transform: scale(0.975); transition-duration: 0.12s; }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {

@@ -31,6 +31,7 @@ export function Motion() {
   const last = useRef(path);
   const wentBack = useRef(false);
   const [slash, setSlash] = useState(0);
+  const progress = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     delete document.documentElement.dataset.nav;
@@ -115,7 +116,30 @@ export function Motion() {
     };
     const tilts = window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced();
     if (tilts) document.addEventListener('pointermove', onMove, { passive: true });
+    const lights = window.matchMedia('(pointer: coarse)').matches && !reduced();
+    let lit = new Set<HTMLElement>();
+    let scrolling = 0;
+    const onScroll = () => {
+      if (scrolling) return;
+      scrolling = requestAnimationFrame(() => {
+        scrolling = 0;
+        const room = document.documentElement.scrollHeight - window.innerHeight;
+        progress.current?.style.setProperty('--read', room > 200 ? String(Math.min(1, window.scrollY / room)) : '0');
+        if (!lights) return;
+        const next = new Set<HTMLElement>();
+        for (const share of window.scrollY > 40 ? [0.2, 0.5, 0.8] : []) {
+          const card = document.elementFromPoint(window.innerWidth * share, window.innerHeight * 0.46)?.closest<HTMLElement>('[data-fx]');
+          if (card) next.add(card);
+        }
+        lit.forEach((card) => !next.has(card) && delete card.dataset.lit);
+        next.forEach((card) => (card.dataset.lit = ''));
+        lit = next;
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(scrolling);
       window.clearTimeout(timer);
       cancelAnimationFrame(frame);
       window.removeEventListener('popstate', onBack);
@@ -126,6 +150,7 @@ export function Motion() {
 
   return (
     <>
+      <div ref={progress} className="scroll-line" aria-hidden="true" />
       <div className="nav-line" aria-hidden="true" />
       {slash > 0 && (
         <div key={slash} className="page-slash" aria-hidden="true">

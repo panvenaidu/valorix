@@ -10,7 +10,7 @@ export function MapProfile({ map }: { map: GameMap }) {
     <article>
       <section className={`${styles.hero} grain`} aria-label={`${map.displayName} overview`}>
         {/* eslint-disable-next-line @next/next/no-img-element -- remote map splash */}
-        {map.splash && <img className={styles.heroImg} src={map.splash} alt="" />}
+        {map.splash && <img className={styles.heroImg} data-depth="0.3" src={map.splash} alt="" />}
         <div className={styles.heroInner}>
           <nav aria-label="Breadcrumb" className={styles.crumbs}>
             <Link href="/catalog/maps">Maps</Link>

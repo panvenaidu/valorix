@@ -46,7 +46,7 @@ export function AgentProfile({ agent, prev, next }: { agent: Agent; prev?: Agent
       <section className={`${styles.profile} grain`} aria-label={`${agent.displayName} overview`}>
         {/* eslint-disable-next-line @next/next/no-img-element -- remote agent background */}
         {agent.background && <img className={styles.profileBg} src={agent.background} alt="" />}
-        <div className={styles.profileWord} aria-hidden="true">
+        <div className={styles.profileWord} data-depth="-0.3" data-side="x" aria-hidden="true">
           {agent.displayName}
         </div>
         <div className={styles.profileInner}>
@@ -80,7 +80,7 @@ export function AgentProfile({ agent, prev, next }: { agent: Agent; prev?: Agent
               </Link>
             </div>
           </div>
-          <div className={styles.profileArt}>
+          <div className={styles.profileArt} data-depth="0.14">
             {/* eslint-disable-next-line @next/next/no-img-element -- remote agent portrait */}
             <img src={agentArt(agent)} alt={`${agent.displayName} full portrait`} />
           </div>
