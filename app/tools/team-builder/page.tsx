@@ -22,6 +22,7 @@ export default async function Page() {
       role: agent.role?.displayName ?? 'Agent',
       icon: agent.displayIcon,
       portrait: agentArt(agent),
+      names: agent.background ?? '',
       gradient: agentGradient(agent),
     }));
   } catch {
