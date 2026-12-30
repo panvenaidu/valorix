@@ -85,7 +85,7 @@ html {
 }
 
 /* The page behind stays still while the welcome page is open. */
-html:has(#welcome[open]) {
+html:has(#welcome[open]):not([data-welcome]) {
   overflow: hidden;
 }
 
