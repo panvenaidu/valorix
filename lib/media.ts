@@ -52,6 +52,7 @@ function makeVideo(src: string, host?: HTMLElement | null) {
   video.defaultMuted = true;
   video.playsInline = true;
   video.loop = false;
+  video.disableRemotePlayback = true;
   video.preload = 'auto';
   video.setAttribute('muted', '');
   video.setAttribute('playsinline', '');
