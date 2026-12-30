@@ -42,7 +42,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
       <section className="relative isolate border-b border-white/[0.06]">
         <div className="grid-bg absolute inset-0 -z-10 opacity-70 [mask-image:radial-gradient(70%_70%_at_30%_40%,#000,transparent)]" aria-hidden="true" />
         <div className="absolute -top-40 -left-40 -z-10 size-[620px] rounded-full bg-[#ff4655]/20 blur-[140px]" aria-hidden="true" />
-        <div className="mx-auto grid w-[var(--page-width)] items-center gap-10 py-14 md:py-20 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="mx-auto grid w-[var(--page-width)] grid-cols-[minmax(0,1fr)] items-center gap-10 py-14 md:py-20 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="stagger">
             <span className="eyebrow">Your VALORANT companion</span>
             <h1 className="display hero-title mt-5 text-[clamp(64px,10vw,150px)] text-[#f3f1ec]">
