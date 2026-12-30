@@ -46,9 +46,10 @@
     linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.015) 46%, rgba(255, 255, 255, 0.05)),
     rgba(var(--g-ink), var(--g-tint, 0.46));
   box-shadow: var(--g-rim), var(--g-drop);
-  -webkit-backdrop-filter: blur(var(--g-blur, 7px)) brightness(var(--g-dim, 0.72)) saturate(1.9);
-  /* --g-bend is the filter that frosts the middle and bends the rim. */
-  backdrop-filter: var(--g-bend, blur(var(--g-blur, 7px))) brightness(var(--g-dim, 0.72)) saturate(1.9);
+  -webkit-backdrop-filter: blur(var(--g-blur, 7px)) brightness(var(--g-dim, 0.66)) saturate(1.9);
+  /* --g-bend is the filter that frosts the middle and bends the rim. The small blur after it keeps words
+     readable in any browser that skips it. */
+  backdrop-filter: var(--g-bend, blur(var(--g-blur, 7px))) blur(1.2px) brightness(var(--g-dim, 0.66)) saturate(1.9);
   transition: --glow 0.35s ease;
 }
 /* The bright line that travels round the edge as the page and the pointer move. */

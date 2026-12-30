@@ -453,7 +453,7 @@
 .menu[aria-expanded='true'] path:nth-child(3) {
   transform: translateY(-5px) rotate(-45deg);
 }
-@media (max-width: 1180px) {
+@media (max-width: 1340px) {
   .trigger {
     width: 40px;
     padding: 0;
@@ -462,6 +462,8 @@
   .trigger kbd {
     display: none;
   }
+}
+@media (max-width: 1180px) {
   .nav a {
     padding: 0 10px;
   }
@@ -515,6 +517,15 @@
     visibility: visible;
     transform: none;
     transition: transform 0.55s var(--spring);
+  }
+  /* Glass that nobody can see still costs a phone every frame, so it is off until the menu opens. */
+  .sheet[data-open='false']::before,
+  .sheet[data-open='false'] > :global(.glass-edge) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transition:
+      -webkit-backdrop-filter 0s 0.26s,
+      backdrop-filter 0s 0.26s;
   }
   .sheet a {
     display: flex;

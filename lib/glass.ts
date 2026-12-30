@@ -101,7 +101,7 @@ function refraction(fine: boolean) {
       node.append(make('feBlend', { in: 'r1', in2: 'g1', mode: 'screen', result: 'rg' }), make('feBlend', { in: 'rg', in2: 'b1', mode: 'screen', result: 'bent' }));
     } else node.append(bend(scale, 'bent'));
     node.append(make('feColorMatrix', { in: 'map', values: '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0', result: 'rim' }));
-    node.append(make('feGaussianBlur', { in: 'bent', stdDeviation: 0.7, result: 'clear' }), make('feComposite', { in: 'clear', in2: 'rim', operator: 'in', result: 'edge' }));
+    node.append(make('feGaussianBlur', { in: 'bent', stdDeviation: 0.4, result: 'clear' }), make('feComposite', { in: 'clear', in2: 'rim', operator: 'in', result: 'edge' }));
     node.append(make('feComposite', { in: 'edge', in2: 'frost', operator: 'over' }));
     svg.append(node);
     return node;
