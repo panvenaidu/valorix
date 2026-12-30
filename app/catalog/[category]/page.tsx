@@ -201,6 +201,7 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
                 key={`${String((record as Record<string, unknown>)?.uuid ?? (record as Record<string, unknown>)?.id ?? index)}`}
                 endpoint={selected}
                 value={record}
+                first={index < 2}
                 locale={language}
                 categoryHref={collectionHref}
                 query={{ ...listQuery, page: String(currentPage) }}

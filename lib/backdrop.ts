@@ -606,7 +606,7 @@ export function startBackdrop(canvas: HTMLCanvasElement, still: boolean): Backdr
   let lastTime = 0;
   let raf = 0;
   let wait = 0;
-  let lag = 0.016;
+  let lag = 0;
   let half = false;
   let shown = 0;
 
@@ -716,9 +716,11 @@ export function startBackdrop(canvas: HTMLCanvasElement, still: boolean): Backdr
     }
     const y = window.scrollY;
     const idle = now - lastInput > 900 && y === lastY && Math.abs(f.v) < 0.01 && !bursts.length;
-    // Half speed while nothing is happening, to go easy on batteries.
-    if ((idle || half) && now - lastTime < 30) return run();
-    const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
+    // Half speed while nothing is happening, to go easy on batteries, and slower still on a struggling device.
+    const gap = idle && half ? 90 : idle || half ? 30 : 0;
+    if (now - lastTime < gap) return run();
+    const late = lastTime ? (now - lastTime - (gap ? gap + 4 : 17)) / 1000 : 0;
+    const dt = lastTime ? Math.min(gap > 30 ? 0.11 : 0.05, (now - lastTime) / 1000) : 0.016;
     lastTime = now;
     const speed = clamp((y - lastY) / dt / 2600, -1, 1);
     lastY = y;
@@ -733,17 +735,15 @@ export function startBackdrop(canvas: HTMLCanvasElement, still: boolean): Backdr
     paint();
     move(f.y, f.h);
     // Slow device: draw fewer pixels first, then fewer frames.
-    if (!idle) {
-      lag += (dt - lag) * 0.08;
-      if (++shown > 45 && lag > 0.024) {
-        shown = 0;
-        if (best > 0.75) best = Math.max(0.75, best - 0.35);
-        else {
-          half = true;
-          document.documentElement.dataset.glass = 'lite';
-        }
-        size(true);
+    lag += (clamp(late, 0, 0.1) - lag) * 0.08;
+    if (++shown > 24 && lag > 0.008 && !half) {
+      shown = 0;
+      if (best > 0.75) best = Math.max(0.75, best - 0.35);
+      else {
+        half = true;
+        document.documentElement.dataset.glass = 'lite';
       }
+      size(true);
     }
     run();
   };

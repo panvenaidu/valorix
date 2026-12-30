@@ -134,12 +134,15 @@ export function RecordCard({
   locale,
   categoryHref,
   query,
+  first = false,
 }: {
   endpoint: ValorantEndpoint;
   value: unknown;
   locale: string;
   categoryHref: string;
   query: Record<string, string>;
+  /** On screen when the page opens, so its picture is not held back. */
+  first?: boolean;
 }) {
   const label = recordName(value, locale);
   const id = recordId(value);
@@ -189,7 +192,8 @@ export function RecordCard({
           <img
             {...(agent || map ? artSet(image, SCENE_WIDTHS, agent ? '(max-width:768px) 46vw, 300px' : '(max-width:640px) 105vw, (max-width:1024px) 54vw, 440px') : { src: image })}
             alt=""
-            loading="lazy"
+            loading={first ? 'eager' : 'lazy'}
+            fetchPriority={first ? 'high' : 'auto'}
             className={`h-full w-full transition-transform duration-500 motion-safe:group-hover:scale-105 ${map ? 'object-cover' : agent ? 'object-contain object-bottom' : 'object-contain p-5 drop-shadow-[0_12px_18px_rgba(0,0,0,0.5)]'}`}
           />
         </div>
