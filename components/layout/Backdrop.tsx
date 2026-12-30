@@ -15,11 +15,14 @@ export function Backdrop() {
     let gone = false;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const load = () =>
-      void import('@/lib/backdrop').then(({ startBackdrop }) => {
-        if (gone || !canvas.current) return;
-        running.current = startBackdrop(canvas.current, still);
-        running.current.show(current.current);
-      });
+      void import('@/lib/backdrop')
+        .then(({ startBackdrop }) => {
+          if (gone || !canvas.current) return;
+          running.current = startBackdrop(canvas.current, still);
+          running.current.show(current.current);
+        })
+        // Leaving mid-load or going offline stops it. The page is fine on its plain colour.
+        .catch(() => {});
     const idle = 'requestIdleCallback' in window;
     const ticket = idle ? window.requestIdleCallback(load, { timeout: 1500 }) : setTimeout(load, 200);
     return () => {
