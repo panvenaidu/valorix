@@ -332,6 +332,9 @@
   padding-block: var(--section);
 }
 .closeArt {
+  aspect-ratio: 1.1;
+  object-fit: cover;
+  object-position: 50% 0;
   position: absolute;
   z-index: -1;
   top: 8%;
