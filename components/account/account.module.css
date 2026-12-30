@@ -148,12 +148,12 @@ form.panel,
   font-size: 15px;
   font-weight: 600;
   color: var(--bad);
-  background: color-mix(in srgb, var(--bad) 12%, transparent);
+  background: color-mix(in srgb, var(--bad) 7%, transparent);
   cursor: pointer;
   transition: background 0.2s;
 }
 .delete:hover {
-  background: color-mix(in srgb, var(--bad) 20%, transparent);
+  background: color-mix(in srgb, var(--bad) 10%, transparent);
 }
 .delete:disabled {
   opacity: 0.6;

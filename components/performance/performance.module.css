@@ -387,7 +387,7 @@
   font-size: 13px;
   letter-spacing: 0;
   color: var(--tone);
-  background: color-mix(in srgb, var(--tone) 13%, transparent);
+  background: color-mix(in srgb, var(--tone) 8%, transparent);
 }
 .result [data-result='Win'] {
   --tone: var(--good);
@@ -430,6 +430,9 @@
   }
 }
 @media (max-width: 374px) {
+  .portrait {
+    right: -66%;
+  }
   .thumb {
     display: none;
   }
