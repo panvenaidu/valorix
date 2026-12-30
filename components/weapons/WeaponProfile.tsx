@@ -46,7 +46,7 @@ export function WeaponProfile({ weapon, tiers = TIER_FALLBACK }: { weapon: Weapo
     <article>
       <section className={`${styles.hero} grain`} aria-label={`${weapon.displayName} overview`}>
         <div className={`${styles.heroGrid} grid-bg`} aria-hidden="true" />
-        <div className={styles.heroWord} aria-hidden="true">
+        <div className={styles.heroWord} data-depth="-0.3" data-side="x" aria-hidden="true">
           {weapon.displayName}
         </div>
         <div className={styles.heroInner}>
@@ -69,7 +69,7 @@ export function WeaponProfile({ weapon, tiers = TIER_FALLBACK }: { weapon: Weapo
             </div>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element -- remote weapon art */}
-          <img className={styles.heroGun} src={weaponArt(weapon)} alt={`${weapon.displayName}`} />
+          <img className={styles.heroGun} data-depth="0.16" data-side="x" src={weaponArt(weapon)} alt={`${weapon.displayName}`} />
         </div>
       </section>
 

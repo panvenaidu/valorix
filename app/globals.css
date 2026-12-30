@@ -357,7 +357,7 @@ body {
   text-transform: uppercase;
   color: #a9b1bd;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(14, 19, 26, 0.72);
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
@@ -377,7 +377,7 @@ body {
   background: color-mix(in srgb, var(--chip, #ff4655) 16%, transparent);
 }
 .panel {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012)), rgba(10, 14, 20, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.07);
 }
 .hairline {
@@ -394,8 +394,8 @@ body {
   letter-spacing: normal;
   text-transform: none;
   color: #f3f1ec;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(14, 19, 26, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 6px;
   outline: none;
   transition:

@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google';
 import { SITE_NAME, SITE_DESCRIPTION, SITE_URL } from '@/lib/constants';
 import { ServiceWorker } from '@/components/layout/AppShell';
 import { ConsentBanner } from '@/components/layout/Consent';
+import { Backdrop } from '@/components/layout/Backdrop';
 import { Motion } from '@/components/layout/Motion';
 import './globals.css';
 import './motion.css';
@@ -75,6 +76,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} dark`} suppressHydrationWarning>
       <body className="bg-bg-primary text-text-primary flex min-h-screen flex-col font-sans antialiased">
+        <Backdrop />
         {children}
         <Motion />
         <ServiceWorker />
