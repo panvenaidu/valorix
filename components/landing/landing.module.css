@@ -104,6 +104,9 @@
   position: absolute;
   inset: 22px 24px auto;
 }
+.agentScene {
+  z-index: -2;
+}
 .agentArt {
   position: absolute;
   z-index: -1;

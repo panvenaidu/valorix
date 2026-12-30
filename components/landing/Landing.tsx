@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { AccountBand, HeroActions, SearchLauncher } from './HeroActions';
 import { MapStage } from './MapStage';
 import { Shelf } from './Shelf';
+import { AgentScene } from '@/components/ui/AgentScene';
 import { RoadmapBand } from '@/components/upcoming/Roadmap';
 import { ICON_WIDTHS, PORTRAIT_WIDTHS, art, artSet } from '@/lib/art';
 import { MAP_POOL_PATCH, ROLES, agentArt, agentGradient, inPool, mapSites, roleColor, type Agent, type GameMap } from '@/lib/game';
@@ -98,10 +99,11 @@ export function Landing({ agents, maps, weaponCount, gun, bundles }: { agents: A
           </div>
           <Shelf label="Agents">
             {agents.map((agent) => {
-              const [, body, deep] = agentGradient(agent);
+              const [own = '#ff8a8a', body, deep] = agentGradient(agent);
               return (
                 <li key={agent.uuid}>
                   <Link href={`/catalog/agents/${agent.uuid}`} prefetch={false} data-fx="" className={styles.agent} style={{ ['--a' as string]: body, ['--b' as string]: deep }}>
+                    <AgentScene name={agent.displayName} color={own} shade={0.9} className={styles.agentScene} />
                     <span className={styles.agentName}>
                       <span className="t-card block">{agent.displayName}</span>
                       <span className="block text-[15px]" style={{ color: roleColor(agent.role?.displayName) }}>{agent.role?.displayName}</span>
