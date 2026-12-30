@@ -326,7 +326,7 @@
 .player {
   overflow: hidden;
   aspect-ratio: 16 / 9;
-  border-radius: var(--r-card, 22px);
+  border-radius: var(--r-card);
   background: var(--card);
 }
 .player video,

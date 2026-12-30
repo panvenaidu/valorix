@@ -1,6 +1,5 @@
-import Image from 'next/image';
 import Link from 'next/link';
-import { art, artSet } from '@/lib/art';
+import { PORTRAIT_WIDTHS, SCENE_WIDTHS, art, artSet } from '@/lib/art';
 import { VALORANT_ENDPOINTS } from '@/lib/valorant-catalog';
 import { CATEGORY_COPY } from './catalog-utils';
 import { SectionHead, kit } from './kit';
@@ -41,6 +40,9 @@ const SHELVES: Array<[title: string, slugs: string[]]> = [
 ];
 
 const MEDIA = 'https://media.valorant-api.com/';
+const JETT = `${MEDIA}agents/add6443a-41bd-e414-f6ad-e58d267f4e95/fullportrait.png`;
+const VANDAL = `${MEDIA}weaponskinchromas/19629ae1-4996-ae98-7742-24a240d41f99/fullrender.png`;
+const ASCENT = `${MEDIA}maps/7eaecc1b-4337-bbf6-6ab9-04b8f06b3319/splash.png`;
 const REAVER = `${MEDIA}weaponskinchromas/2bd28382-48c6-8579-83e8-e9b64b783de3/fullrender.png`;
 const ELDERFLAME = `${MEDIA}bundles/1ba50cf0-46dd-848f-13a9-dc92fb0a3e3b/displayicon.png`;
 const RADIANT = `${MEDIA}competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/27/largeicon.png`;
@@ -52,22 +54,22 @@ const CARDS = ['8bbdc250-4ffc-f6ba-61a0-0d84c4756a4e', '6e3d1cd3-4494-8b21-cbc7-
 function Tiles() {
   return (
     <div className={styles.hub}>
-      <Link href="/catalog/agents" className={`${styles.tile} tone-dark`} data-size="lead">
+      <Link href="/catalog/agents" className={`${styles.tile} ${styles.agents} tone-dark`} data-size="lead">
         <b>Agents</b>
         <span>Every kit, role and story.</span>
-        <Image src="/spotlight/jett.webp" alt="" fill priority sizes="(max-width:900px) 92vw, 600px" className="object-contain object-bottom pt-[24%]" />
+        <img className={styles.figure} {...artSet(JETT, PORTRAIT_WIDTHS, '(max-width:900px) 600px, 900px')} alt="" fetchPriority="high" />
       </Link>
       <Link href="/catalog/maps" className={`${styles.tile} tone-dark`} data-size="large" data-photo="">
         <b>Maps</b>
         <span>Layouts, sites and callouts.</span>
-        <Image src="/dashboard/ascent.webp" alt="" fill sizes="(max-width:900px) 92vw, 800px" className="object-cover" />
+        <img className={styles.cover} {...artSet(ASCENT, SCENE_WIDTHS, '(max-width:900px) 130vw, 760px')} alt="" />
       </Link>
-      <Link href="/catalog/weapons" className={styles.tile} data-size="large">
+      <Link href="/catalog/weapons" className={`${styles.tile} ${styles.lit}`} data-size="large">
         <b>Weapons</b>
         <span>Cost, damage and fire rate for every gun.</span>
-        <Image src="/catalog/vandal.webp" alt="" fill sizes="(max-width:900px) 92vw, 800px" className="object-contain px-[10%] pt-[16%] pb-[4%]" />
+        <img className={styles.gun} src={art(VANDAL, 640)} alt="" />
       </Link>
-      <Link href="/catalog/weapons?endpoint=weapon-skins" className={styles.tile}>
+      <Link href="/catalog/weapons?endpoint=weapon-skins" className={`${styles.tile} ${styles.lit}`}>
         <b>Skins</b>
         <span>All of them, by edition.</span>
         <img className={styles.resting} {...artSet(REAVER, [240, 320, 480], '(max-width:900px) 40vw, 280px')} alt="" loading="lazy" />

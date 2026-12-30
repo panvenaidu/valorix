@@ -20,7 +20,7 @@
   display: flex;
   align-items: flex-end;
   aspect-ratio: 16 / 10;
-  border-radius: var(--r-card, 22px);
+  border-radius: var(--r-card);
   background: var(--card);
 }
 .tile > img {
@@ -174,7 +174,7 @@
   position: relative;
   aspect-ratio: 1;
   scroll-margin: 84px 0 16px;
-  border-radius: var(--r-card, 22px);
+  border-radius: var(--r-card);
   background: var(--card);
 }
 .minimap img {

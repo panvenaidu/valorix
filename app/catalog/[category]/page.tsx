@@ -143,7 +143,7 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
       <CatalogFrame>
         <PageHeader
           crumbs={selected.id === category ? [['Catalog', '/catalog']] : [['Catalog', '/catalog'], [title, collectionHref]]}
-          title={selected.label}
+          title={selected.id === 'competitive-tiers' ? 'Ranks' : selected.label}
           text={selected.id === category ? CATEGORY_COPY[category] : undefined}
           aside={`${total.toLocaleString('en-US')} ${total === 1 ? 'result' : 'results'}`}
         />

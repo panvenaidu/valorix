@@ -252,6 +252,14 @@ function lastPart(value: unknown) {
   return typeof value === 'string' ? value.split('::').pop()?.replace(/([a-z])([A-Z])/g, '$1 $2') : undefined;
 }
 
+/** "ACT I" says little on its own, so the episode comes from the season's file name: "Episode 8, Act 3". */
+export function seasonName(record: Record<string, unknown>): string | undefined {
+  const file = typeof record.assetPath === 'string' ? /Season_Episode([A-Z]?\d+(?:-\d+)?)(?:_Act(\d+))?_/i.exec(record.assetPath) : null;
+  if (!file) return undefined;
+  const episode = /^\d+$/.test(file[1]!) ? `Episode ${file[1]}` : file[1]!.replace('-', ', part ');
+  return file[2] ? `${episode}, Act ${file[2]}` : episode;
+}
+
 /** The small line under a name. */
 function recordNote(endpoint: ValorantEndpoint, record: Loose, label: string, locale: string): string | undefined {
   if (endpoint.category === 'agents') {
@@ -288,7 +296,7 @@ export function RecordCard({
   const name = recordName(value, locale);
   const label =
     (endpoint.category === 'player-titles' && localizedString(record.titleText, locale)) ||
-    (endpoint.category === 'seasons' && localizedString(record.title, locale)) ||
+    (endpoint.category === 'seasons' && seasonName(record)) ||
     name;
   const note = recordNote(endpoint, record, label, locale);
   const id = recordId(value);

@@ -136,7 +136,7 @@ export function GameModesView({ modes, splash }: { modes: Loose[]; splash: Recor
     <ul className={`stagger ${styles.modes}`}>
       {list.map((mode, index) => {
         const name = text(mode.displayName)!;
-        const scene = text(mode.listViewIconTall) ?? splash[name.toLowerCase()] ?? null;
+        const scene = text(mode.listViewIconTall) ?? splash[name.toLowerCase()] ?? (/replication/i.test(name) ? splash.replication : splash.standard) ?? null;
         return (
           <li key={String(mode.uuid)}>
             <Link href={`/catalog/gamemodes/${mode.uuid}`} className={kit.item}>
