@@ -39,6 +39,10 @@
   background: #f3f1ec;
   transform: translate3d(-600%, 0, 0) skewX(-18deg);
 }
+main h1.display {
+  width: fit-content;
+  max-width: 100%;
+}
 .hero-line {
   display: block;
   overflow: hidden;
