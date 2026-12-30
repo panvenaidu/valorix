@@ -105,9 +105,9 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
                       : {}),
                   }}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element -- remote agent icon */}
                   <span className="relative block aspect-square w-full overflow-hidden">
                     {on && agent.bg && <span className="name-scroll" style={{ backgroundImage: `url(${art(agent.bg, 320)})` }} aria-hidden="true" />}
+                    {/* eslint-disable-next-line @next/next/no-img-element -- remote agent icon */}
                     <img {...face(agent.icon)} alt="" decoding="async" loading={index < 9 ? 'eager' : 'lazy'} draggable={false} className={`pointer-events-none relative h-full w-full object-cover ${on ? '' : 'opacity-80'}`} />
                   </span>
                   <span className="block truncate px-2 pt-1.5 text-[13px] font-semibold text-[#e5e8ec]">{agent.name}</span>
