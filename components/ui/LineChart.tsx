@@ -80,7 +80,7 @@ export function LineChart({
 
       {showArea ? <path d={areaPath} fill={`url(#${gradientId})`} /> : null}
 
-      <path d={linePath} stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={linePath} pathLength={1} className="chart-once" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
 
       {markLast && lastPoint ? (
         <>

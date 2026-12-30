@@ -151,7 +151,7 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
         </div>
       ) : (
         <>
-          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="quick grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {rows.filter((row) => !reported.has(row.id)).map((row) => {
               const who = byAgent.get(row.agent);
               return (

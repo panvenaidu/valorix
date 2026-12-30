@@ -117,11 +117,11 @@ export function AuthForm({ mode }: { mode: Mode }) {
   return (
     <div className="mx-auto grid w-full max-w-5xl overflow-hidden border border-white/[0.08] bg-[#0c0f15] md:grid-cols-[1fr_1.05fr]">
       <aside className="relative hidden min-h-[560px] overflow-hidden bg-[radial-gradient(120%_80%_at_0%_100%,rgba(255,70,85,0.35),transparent_60%),#10141c] p-10 md:block">
-        <div className="grid-bg absolute inset-0 opacity-60" aria-hidden="true" />
+        <div className="grid-bg drift absolute -inset-14 opacity-60" aria-hidden="true" />
         <div className="relative">
           <span className="eyebrow">Valorix account</span>
           <p className="display mt-5 text-6xl text-[#f3f1ec]">Your game,<br />saved.</p>
-          <ul className="mt-8 space-y-4 text-sm text-[#a9b1bd]">
+          <ul className="stagger mt-8 space-y-4 text-sm text-[#a9b1bd]">
             {['Match log synced across your phone and laptop', 'Win rate, K/D and form at a glance', 'Your main agent and rank on your profile', 'Protected sign-in, your data stays yours'].map((item) => (
               <li key={item} className="flex gap-3">
                 <span className="mt-1.5 size-2 rotate-45 bg-[#ff4655]" aria-hidden="true" />
@@ -131,7 +131,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
           </ul>
         </div>
       </aside>
-      <section className="p-6 sm:p-10">
+      <section className="stagger p-6 sm:p-10">
         <span className="eyebrow">{copy.eyebrow}</span>
         <h1 className="display mt-3 text-5xl text-[#f3f1ec] sm:text-6xl">{copy.title}</h1>
         <p className="mt-3 text-sm leading-6 text-[#8f98a5]">{copy.text}</p>
@@ -187,7 +187,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
               {mode === 'signup' && (
                 <span className="mt-2 flex gap-1.5" aria-hidden="true">
                   {[0, 1, 2].map((step) => (
-                    <span key={step} className={`h-1 flex-1 ${3 - issues.length > step ? (issues.length ? 'bg-[#f6b545]' : 'bg-[#3fd8b5]') : 'bg-white/10'}`} />
+                    <span key={step} className={`role-fill h-1 flex-1 ${3 - issues.length > step ? (issues.length ? 'bg-[#f6b545]' : 'bg-[#3fd8b5]') : 'bg-white/10'}`} />
                   ))}
                 </span>
               )}
@@ -196,8 +196,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
               )}
             </label>
           )}
-          {error && <p role="alert" className="border-l-2 border-[#ff4655] bg-[#ff4655]/10 px-3 py-2 text-sm text-[#ffb3ba]">{error}</p>}
-          {notice && <p role="status" className="border-l-2 border-[#3fd8b5] bg-[#3fd8b5]/10 px-3 py-2 text-sm text-[#b5f5e5]">{notice}</p>}
+          {error && <p role="alert" className="rise border-l-2 border-[#ff4655] bg-[#ff4655]/10 px-3 py-2 text-sm text-[#ffb3ba]">{error}</p>}
+          {notice && <p role="status" className="rise border-l-2 border-[#3fd8b5] bg-[#3fd8b5]/10 px-3 py-2 text-sm text-[#b5f5e5]">{notice}</p>}
           {pending && mode !== 'forgot' && (
             <button type="button" onClick={resend} disabled={cooldown > 0} className="btn btn-ghost w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50">
               {cooldown > 0 ? `Resend confirmation email in ${cooldown}s` : 'Resend confirmation email'}

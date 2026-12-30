@@ -203,8 +203,7 @@
   #welcome[open] .btn svg { animation: wl-nudge 1.7s ease-in-out 1.5s infinite; }
 
   /* The home page holds its own entrance until the welcome page parts. */
-  html:has(#welcome[open]):not([data-welcome]) #main-content :is(.rise, .fade-in) { animation-name: none; }
-  html[data-welcome] #main-content :is(.rise, .fade-in) { animation-delay: 0.32s; }
+  html:has(#welcome[open]):not([data-arrive]) #main-content * { animation-name: none !important; }
   html[data-welcome] #main-content > div > section:first-child { animation: wl-arrive 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) 0.16s both; }
 
   /* Out: the name rushes past, a red line ignites and the screen splits along it. */

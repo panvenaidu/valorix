@@ -39,7 +39,7 @@ export function RoadmapBand() {
         </div>
         <ul className="grid content-start gap-2 sm:grid-cols-2">
           {NEXT.map(([title]) => (
-            <li key={title} className="flex items-center gap-3 border border-white/[0.06] bg-white/[0.02] px-4 py-3 text-sm text-[#d5dae0]">
+            <li key={title} data-reveal="" className="flex items-center gap-3 border border-white/[0.06] bg-white/[0.02] px-4 py-3 text-sm text-[#d5dae0]">
               <span className="size-1.5 rotate-45 bg-[#ff4655]" aria-hidden="true" />
               {title}
             </li>

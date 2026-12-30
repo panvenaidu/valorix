@@ -14,7 +14,7 @@ function Arrow() {
 
 function Tile({ href, kicker, title, text, children, className = '' }: { href: string; kicker: string; title: string; text: string; children?: React.ReactNode; className?: string }) {
   return (
-    <Link href={href} className={`group relative isolate flex min-h-64 flex-col justify-end overflow-hidden border border-white/[0.08] bg-[#0d1118] p-6 transition-colors hover:border-[#ff4655]/55 ${className}`}>
+    <Link href={href} data-fx="" className={`group relative isolate flex min-h-64 flex-col justify-end overflow-hidden border border-white/[0.08] bg-[#0d1118] p-6 hover:border-[#ff4655]/55 ${className}`}>
       {children}
       <span className="relative">
         <span className="text-[10.5px] font-bold tracking-[0.2em] text-[#ff6b77] uppercase">{kicker}</span>
@@ -43,12 +43,11 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
         <div className="grid-bg absolute inset-0 -z-10 opacity-70 [mask-image:radial-gradient(70%_70%_at_30%_40%,#000,transparent)]" aria-hidden="true" />
         <div className="absolute -top-40 -left-40 -z-10 size-[620px] rounded-full bg-[#ff4655]/20 blur-[140px]" aria-hidden="true" />
         <div className="mx-auto grid w-[var(--page-width)] items-center gap-10 py-14 md:py-20 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="rise">
+          <div className="stagger">
             <span className="eyebrow">Your VALORANT companion</span>
-            <h1 className="display mt-5 text-[clamp(64px,10vw,150px)] text-[#f3f1ec]">
-              Play smarter.
-              <br />
-              <span className="text-[#ff4655]">Track</span> everything.
+            <h1 className="display hero-title mt-5 text-[clamp(64px,10vw,150px)] text-[#f3f1ec]">
+              <span className="hero-line"><span>Play smarter.</span></span>{' '}
+              <span className="hero-line"><span><span className="text-[#ff4655]">Track</span> everything.</span></span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-[#a3acb8]">
               Every agent, map and gun explained. Save your own lineups, plan comps with your squad and log your matches. Free, with everything saved to your account.
@@ -64,7 +63,8 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
           {featured && (
             <Link
               href={`/catalog/agents/${featured.uuid}`}
-              className="group fade-in relative isolate block aspect-[4/5] max-h-[640px] w-full overflow-hidden border border-white/10"
+              data-fx=""
+              className="group hero-card relative isolate block aspect-[4/5] max-h-[640px] w-full overflow-hidden border border-white/10"
               style={{ background: `radial-gradient(90% 70% at 50% 35%, ${gradient[0]}55, transparent 70%), linear-gradient(160deg, ${gradient[1]}, ${gradient[3]})` }}
             >
               {featured.background && (
@@ -79,6 +79,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
                 className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
                 unoptimized
               />
+              <span className="scan-line" aria-hidden="true" />
               <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#07090d] via-[#07090d]/80 to-transparent p-6 pt-24">
                 <span className="text-[10.5px] font-bold tracking-[0.22em] uppercase" style={{ color }}>
                   Agent of the day · {featured.role?.displayName}
@@ -102,7 +103,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
           ].map(([value, label], index) => (
             <div key={String(label)} className={`px-2 py-7 md:px-6 ${index ? 'md:border-l md:border-white/[0.06]' : ''} ${index % 2 ? 'border-l border-white/[0.06] md:border-l' : ''}`}>
               <dt className="text-[10.5px] font-bold tracking-[0.2em] text-[#8b94a1] uppercase">{label}</dt>
-              <dd className="display mt-1 text-6xl text-[#f3f1ec]">{value || '—'}</dd>
+              <dd data-count={value} className="display mt-1 text-6xl text-[#f3f1ec]">{value || '—'}</dd>
             </div>
           ))}
         </dl>
@@ -122,11 +123,12 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
               ))}
             </div>
             <span className="absolute inset-0 -z-10 bg-gradient-to-t from-[#07090d] via-[#07090d]/70 to-[#07090d]/10" aria-hidden="true" />
+            <span className="scan-line -z-10" aria-hidden="true" />
           </Tile>
           <Tile href="/lineups" kicker="New · Your playbook" title="Lineups" text="Save clips or screenshots of your lineups for every agent. Folders, stars and search." className="md:col-span-3">
             <div className="absolute top-6 right-6 -z-10 grid grid-cols-3 gap-1.5 opacity-70" aria-hidden="true">
               {[0, 1, 2, 3, 4, 5].map((cell) => (
-                <span key={cell} className={`h-10 w-16 border ${cell === 1 ? 'border-[#ff4655] bg-[#ff4655]/20' : 'border-white/15 bg-white/[0.03]'}`} />
+                <span key={cell} style={{ ['--i' as string]: cell }} className={`cell-pulse h-10 w-16 border ${cell === 1 ? 'border-[#ff4655] bg-[#ff4655]/20' : 'border-white/15 bg-white/[0.03]'}`} />
               ))}
             </div>
           </Tile>
@@ -139,15 +141,15 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
           </Tile>
           <Tile href="/tools/team-builder" kicker="New tool" title="Team builder" text="Pick five agents and get a role balance score you can share." className="md:col-span-2">
             <div className="absolute top-6 left-6 flex gap-1.5" aria-hidden="true">
-              {ROLES.map((role) => (
-                <span key={role} className="h-10 w-7" style={{ background: roleColor(role) }} />
+              {ROLES.map((role, index) => (
+                <span key={role} className="role-wave h-10 w-7" style={{ background: roleColor(role), ['--i' as string]: index }} />
               ))}
               <span className="h-10 w-7 border border-dashed border-white/30" />
             </div>
           </Tile>
           <Tile href="/performance" kicker="Your stats" title="Match log" text="Win rate, K/D and recent form, synced to your account." className="md:col-span-2">
             <svg className="absolute top-6 right-6 left-6 -z-10 h-20 w-[calc(100%-48px)]" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0 48 L25 40 L50 44 L75 26 L100 32 L125 18 L150 22 L175 10 L200 14" fill="none" stroke="#ff4655" strokeWidth="2.5" />
+              <path d="M0 48 L25 40 L50 44 L75 26 L100 32 L125 18 L150 22 L175 10 L200 14" pathLength={1} className="chart-draw" fill="none" stroke="#ff4655" strokeWidth="2.5" />
               <path d="M0 48 L25 40 L50 44 L75 26 L100 32 L125 18 L150 22 L175 10 L200 14 V60 H0Z" fill="#ff4655" opacity="0.12" />
             </svg>
           </Tile>
@@ -167,7 +169,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
           </div>
           <div className="no-scrollbar mx-auto mt-8 flex w-[var(--page-width)] snap-x gap-3 overflow-x-auto pb-2">
             {[...maps].filter(inPool).map((map) => (
-              <Link key={map.uuid} href={`/catalog/maps/${map.uuid}`} className="group relative isolate h-64 w-56 shrink-0 snap-start overflow-hidden border border-white/[0.08] sm:w-64">
+              <Link key={map.uuid} data-reveal="" href={`/catalog/maps/${map.uuid}`} className="group relative isolate h-64 w-56 shrink-0 snap-start overflow-hidden border border-white/[0.08] sm:w-64">
                 {(map.listViewIconTall || map.splash) && (
                   <Image src={(map.listViewIconTall || map.splash)!} alt="" fill sizes="260px" className="-z-10 object-cover transition duration-700 group-hover:scale-105" unoptimized />
                 )}
@@ -189,7 +191,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
       {/* Account */}
       <section className="mx-auto w-[var(--page-width)] py-20">
         <div className="relative isolate overflow-hidden border border-[#ff4655]/30 bg-[radial-gradient(70%_120%_at_100%_0%,rgba(255,70,85,0.28),transparent_60%),#0d1118] p-8 sm:p-12">
-          <div className="grid-bg absolute inset-0 -z-10 opacity-40" aria-hidden="true" />
+          <div className="grid-bg drift absolute -inset-14 -z-10 opacity-40" aria-hidden="true" />
           <span className="eyebrow">Free account</span>
           <h2 className="display mt-3 max-w-2xl text-[clamp(44px,6vw,80px)] text-[#f3f1ec]">Your stats, on every device</h2>
           <p className="mt-4 max-w-xl leading-7 text-[#a3acb8]">

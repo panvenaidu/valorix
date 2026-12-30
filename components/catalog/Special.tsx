@@ -64,7 +64,7 @@ export function ContractsView({ contracts, agents }: { contracts: Loose[]; agent
         return (
           <section key={role} aria-labelledby={`role-${role}`}>
             <h2 id={`role-${role}`} className="display text-4xl" style={{ color: roleColor(role) }}>{role}s</h2>
-            <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <ul className="stagger mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {list.map((agent) => {
                 const contract = byAgent.get(agent.uuid);
                 const href = contract ? `/catalog/contracts/${contract.uuid}` : `/catalog/agents/${agent.uuid}`;
@@ -88,7 +88,7 @@ export function ContractsView({ contracts, agents }: { contracts: Loose[]; agent
       {other.length > 0 && (
         <section aria-labelledby="role-other">
           <h2 id="role-other" className="display text-4xl text-[#f3f1ec]">Battle passes and events</h2>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="stagger mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {other.map((contract) => (
               <li key={String(contract.uuid)}>
                 <Link href={`/catalog/contracts/${contract.uuid}`} className="flex items-center gap-4 border border-white/[0.07] bg-[#0f151c] p-4 hover:border-white/25">

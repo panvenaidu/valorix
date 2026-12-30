@@ -112,7 +112,7 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
                     {agent.role}
                   </span>
                   {on && (
-                    <span className="display absolute top-1.5 right-1.5 grid size-6 place-items-center text-sm text-[#090d12]" style={{ background: roleColor(agent.role) }}>
+                    <span className="pop display absolute top-1.5 right-1.5 grid size-6 place-items-center text-sm text-[#090d12]" style={{ background: roleColor(agent.role) }}>
                       {team.indexOf(agent.uuid) + 1}
                     </span>
                   )}
@@ -136,7 +136,7 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
                 {agent ? (
                   <button type="button" onClick={() => toggle(agent.uuid)} className="h-full w-full cursor-pointer" aria-label={`Remove ${agent.name}`} title={`Remove ${agent.name}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- remote agent icon */}
-                    <img src={agent.icon} alt="" className="h-full w-full object-cover" />
+                    <img key={agent.uuid} src={agent.icon} alt="" className="pop h-full w-full object-cover" />
                   </button>
                 ) : (
                   <span className="grid h-full place-items-center text-lg text-white/20" aria-hidden="true">+</span>
@@ -152,7 +152,7 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
               <span className="w-24 text-[#a9b1bd]">{role}</span>
               <span className="flex flex-1 gap-1">
                 {[0, 1, 2].map((step) => (
-                  <span key={step} className="h-2 flex-1" style={{ background: (counts[role] ?? 0) > step ? roleColor(role) : 'rgba(255,255,255,0.07)' }} />
+                  <span key={step} className="role-fill h-2 flex-1" style={{ background: (counts[role] ?? 0) > step ? roleColor(role) : 'rgba(255,255,255,0.07)' }} />
                 ))}
               </span>
               <span className="font-mono-hud w-4 text-right text-[#8b94a1]">{counts[role]}</span>
@@ -164,7 +164,7 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
           <div className="mt-5 border-t border-white/[0.07] pt-4">
             <p className="text-[10.5px] font-bold tracking-[0.18em] text-[#8b94a1] uppercase">Balance</p>
             <p className="display mt-1 text-5xl" style={{ color: score >= 80 ? '#3fd8b5' : score >= 50 ? '#f6b545' : '#ff5b64' }}>
-              {score}
+              <span key={score} className="pop inline-block">{score}</span>
               <span className="text-2xl text-[#8b94a1]">/100</span>
             </p>
             <ul className="mt-3 space-y-2 text-sm leading-6 text-[#a9b1bd]">
