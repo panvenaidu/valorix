@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { QuickLink } from '@/components/ui/QuickLink';
-import { PORTRAIT_WIDTHS, art, artSet } from '@/lib/art';
+import { Caption, kit } from '@/components/catalog/kit';
+import { PORTRAIT_WIDTHS, artSet } from '@/lib/art';
 import { ROLES, roleColor } from '@/lib/game';
 import styles from './agents.module.css';
 
@@ -44,23 +45,23 @@ export function AgentsBrowser({ agents, initialRole }: { agents: AgentCard[]; in
     <div>
       <div className={styles.toolbar}>
         <div className="rail glass">
-        <div className="rail-track no-scrollbar" data-lens="" role="group" aria-label="Filter by role">
-          {['All', ...ROLES].map((name) => (
-            <button
-              key={name}
-              type="button"
-              className="chip"
-              aria-pressed={role === name}
-              onClick={() => setRole(name)}
-              style={{ ['--chip' as string]: name === 'All' ? 'var(--brand)' : roleColor(name) }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element -- remote role icon */}
-              {name !== 'All' && icons[name] && <img src={icons[name]} alt="" width={14} height={14} />}
-              {name}
-              <span className="font-mono-hud opacity-60">{counts[name] ?? 0}</span>
-            </button>
-          ))}
-        </div>
+          <div className="rail-track no-scrollbar" data-lens="" role="group" aria-label="Filter by role">
+            {['All', ...ROLES].map((name) => (
+              <button
+                key={name}
+                type="button"
+                className="chip"
+                aria-pressed={role === name}
+                onClick={() => setRole(name)}
+                style={name === 'All' ? undefined : { ['--chip' as string]: roleColor(name) }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- remote role icon */}
+                {name !== 'All' && icons[name] && <img className={styles.mono} src={icons[name]} alt="" width={14} height={14} />}
+                {name}
+                <span className="tabular-nums opacity-60">{counts[name] ?? 0}</span>
+              </button>
+            ))}
+          </div>
         </div>
         <label className={`glass ${styles.search}`}>
           <span className="sr-only">Search agents</span>
@@ -85,52 +86,42 @@ export function AgentsBrowser({ agents, initialRole }: { agents: AgentCard[]; in
       {visible.length ? (
         <ul className={styles.grid} key={role}>
           {visible.map((agent, index) => (
-            <li key={agent.uuid} style={{ animationDelay: `${Math.min(index, 12) * 30}ms` }}>
-              <QuickLink
-                href={`/catalog/agents/${agent.uuid}`}
-                data-fx=""
-                className={styles.card}
-                style={{
-                  ['--g1' as string]: agent.gradient[0],
-                  ['--g2' as string]: agent.gradient[1],
-                  ['--g3' as string]: agent.gradient[2],
-                  ['--g4' as string]: agent.gradient[3],
-                  ['--accent' as string]: roleColor(agent.role),
-                }}
-              >
-                {agent.background && (
-                  // eslint-disable-next-line @next/next/no-img-element -- remote agent background
-                  <img className={styles.bgText} src={art(agent.background, 320)} alt="" loading="lazy" />
-                )}
-                {/* eslint-disable-next-line @next/next/no-img-element -- remote agent portrait */}
-                <img
-                  className={styles.portrait}
-                  {...artSet(agent.portrait, PORTRAIT_WIDTHS, '(max-width:760px) 66vw, 380px')}
-                  alt=""
-                  loading={index < 5 ? 'eager' : 'lazy'}
-                  fetchPriority={index < 4 ? 'high' : 'auto'}
-                />
-                <span className={styles.shade} aria-hidden="true" />
-                <span className={styles.info}>
-                  <span className={styles.roleTag}>
+            <li key={agent.uuid} style={{ animationDelay: `${Math.min(index, 8) * 30}ms` }}>
+              <QuickLink href={`/catalog/agents/${agent.uuid}`} className={styles.card}>
+                <span
+                  className={styles.tile}
+                  style={{
+                    ['--g1' as string]: agent.gradient[0],
+                    ['--g2' as string]: agent.gradient[1],
+                    ['--g3' as string]: agent.gradient[2],
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- small copy of the portrait from /art */}
+                  <img
+                    {...artSet(agent.portrait, PORTRAIT_WIDTHS, '(max-width:760px) 74vw, (max-width:1100px) 48vw, min(35vw, 570px)')}
+                    alt=""
+                    loading={index < 5 ? 'eager' : 'lazy'}
+                    fetchPriority={index < 4 ? 'high' : 'auto'}
+                  />
+                </span>
+                <Caption title={agent.name}>
+                  <span className={styles.role}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- remote role icon */}
-                    {agent.roleIcon && <img src={agent.roleIcon} alt="" width={12} height={12} />}
+                    {agent.roleIcon && <img className={styles.mono} src={agent.roleIcon} alt="" width={13} height={13} />}
                     {agent.role}
                   </span>
-                  <span className={`${styles.cardName} display`}>{agent.name}</span>
-                </span>
-                <span className={styles.corner} aria-hidden="true" />
+                </Caption>
               </QuickLink>
             </li>
           ))}
         </ul>
       ) : (
-        <div className={styles.empty}>
-          <p className="display text-4xl">No agents found</p>
-          <p className="mt-2 text-sm text-ink-3">Try another name or role.</p>
+        <div className={kit.empty}>
+          <b>No agents found</b>
+          <p>Try another name or role.</p>
           <button
             type="button"
-            className="btn btn-ghost mt-6"
+            className="btn btn-ghost"
             onClick={() => {
               setQuery('');
               setRole('All');

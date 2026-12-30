@@ -1,425 +1,432 @@
+/* ── All weapons ── */
 .jump {
   position: sticky;
   top: 78px;
   z-index: 10;
-  margin-bottom: 26px;
+  margin-bottom: clamp(36px, 5vw, 64px);
 }
-@media (max-width: 940px) {
-  .jump {
-    top: 68px;
-  }
+.count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
 }
 .groups {
   display: grid;
-  gap: 56px;
+  gap: clamp(72px, 9vw, 120px);
 }
 .group {
-  scroll-margin-top: 150px;
-}
-.groupHead {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  margin-bottom: 18px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
-}
-.groupHead h2 {
-  font-size: clamp(40px, 4vw, 60px);
-  color: var(--ink);
-}
-.groupHead span {
-  font-size: 12px;
-  color: var(--brand-ink);
+  scroll-margin-top: 156px;
 }
 .list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 14px;
-}
-.card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 20px;
-  border: 1px solid var(--g-line);
-  background:
-    radial-gradient(80% 60% at 50% 55%, color-mix(in srgb, var(--ink) 4%, transparent), transparent 70%),
-    var(--card);
-  transition:
-    border-color 0.25s,
-    background 0.25s,
-    transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.card:hover {
-  border-color: color-mix(in srgb, var(--brand) 50%, transparent);
-  background:
-    radial-gradient(80% 60% at 50% 55%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 70%),
-    var(--card);
-  transform: translateY(-4px);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 44px 20px;
 }
 .cardTop {
   display: flex;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 2px 16px;
+  padding: 16px 4px 0;
+  font-size: 15px;
+  color: var(--ink-2);
 }
-.cardName {
-  font-size: 34px;
+.cardTop b {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   color: var(--ink);
-}
-.cost {
-  padding: 4px 8px;
-  font-size: 11.5px;
-  color: var(--ink);
-  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-  white-space: nowrap;
-}
-.card > img {
-  height: 92px;
-  width: 100%;
-  margin: 22px 0;
-  object-fit: contain;
-  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.55));
-  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.card:hover > img {
-  transform: translateX(6px) scale(1.05);
 }
 .cardStats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin-top: auto;
-  border-top: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
-  padding-top: 14px;
-}
-.cardStats span {
-  display: grid;
-  gap: 4px;
-}
-.cardStats b {
-  font: 700 24px/1 var(--font-display);
-  color: var(--ink);
-}
-.cardStats small {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-
-/* Profile */
-.hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background:
-    radial-gradient(60% 70% at 65% 60%, color-mix(in srgb, var(--brand) 16%, transparent), transparent 70%),
-    linear-gradient(180deg, color-mix(in srgb, var(--canvas) 45%, transparent), color-mix(in srgb, var(--canvas) 15%, transparent));
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
-}
-.heroGrid {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  mask-image: radial-gradient(60% 70% at 60% 55%, #000, transparent);
-}
-.heroWord {
-  position: absolute;
-  z-index: -1;
-  right: -2vw;
-  bottom: -2.5vw;
-  font: 700 clamp(160px, 22vw, 400px) / 0.8 var(--font-display);
-  text-transform: uppercase;
-  color: transparent;
-  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--ink) 6%, transparent);
-  white-space: nowrap;
-  user-select: none;
-}
-.heroInner {
-  position: relative;
-  width: var(--page-width);
-  margin: 0 auto;
-  min-height: clamp(520px, 70svh, 720px);
-  padding: 108px 0 48px;
-  display: flex;
-  flex-direction: column;
-}
-.crumbs {
-  display: flex;
-  gap: 10px;
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-.crumbs a:hover {
-  color: var(--ink);
-}
-.heroRow {
-  margin-top: 36px;
-  animation: var(--m-rise);
-}
-.heroName {
-  margin: 14px 0 20px;
-  font-size: clamp(96px, 12vw, 200px);
-  letter-spacing: -0.035em;
-  color: var(--ink);
-}
-.tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 2px 18px;
+  padding: 6px 4px 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
 }
-.tags span {
-  padding: 7px 12px;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+.cardStats b {
+  font-weight: 600;
   color: var(--ink-2);
-  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-  background: color-mix(in srgb, var(--ink) 2%, transparent);
 }
-.tags .price {
+
+/* ── One weapon or skin ── */
+.hero {
+  padding: calc(72px + clamp(20px, 3vw, 40px)) 0 clamp(40px, 6vw, 80px);
+  overflow: hidden;
+  background: var(--soft);
+}
+.heroCopy {
+  text-align: center;
+}
+.heroCopy h1 {
+  margin-top: clamp(12px, 3vw, 32px);
+  font-size: clamp(60px, 11vw, 152px);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   color: var(--ink);
-  background: var(--brand);
-  border-color: var(--brand);
 }
-.heroGun {
-  margin: auto 0 0 auto;
-  width: min(820px, 70%);
-  max-height: 300px;
+.heroCopy h1[data-long='true'] {
+  font-size: clamp(40px, 7vw, 96px);
+  line-height: 1.02;
+  letter-spacing: -0.038em;
+}
+.lead {
+  margin-top: clamp(14px, 1.6vw, 22px);
+  font-size: clamp(19px, 2vw, 26px);
+  line-height: 1.35;
+  letter-spacing: -0.018em;
+  color: var(--ink-2);
+}
+.traits {
+  margin-top: 8px;
+  font-size: clamp(14px, 1.2vw, 17px);
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+/* The game's own pictures are 512 pixels wide, so past about 880 they turn soft. */
+.gun {
+  display: block;
+  width: min(880px, 96%);
+  height: clamp(190px, 27vw, 400px);
+  margin: clamp(28px, 4vw, 56px) auto 0;
   object-fit: contain;
-  filter: drop-shadow(0 40px 50px rgba(0, 0, 0, 0.6));
-  animation: var(--m-art);
+  filter: drop-shadow(0 22px 26px var(--art-shadow));
 }
-.section {
-  width: var(--page-width);
-  margin: 0 auto;
-  padding: clamp(56px, 6vw, 88px) 0 0;
+@media (prefers-reduced-motion: no-preference) {
+  /* It slides without fading, so it counts as shown from the first frame. */
+  .gun {
+    animation: arrive 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
 }
-.section:last-child {
-  padding-bottom: clamp(64px, 6vw, 96px);
-}
-.section h2 {
-  margin-top: 12px;
-  font-size: clamp(44px, 5vw, 76px);
-  color: var(--ink);
-}
-.specGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 18px;
-  margin-top: 28px;
+@keyframes arrive {
+  from {
+    transform: translate3d(48px, 0, 0);
+  }
 }
 .specs {
   display: grid;
-  gap: 20px;
-  padding: 26px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: clamp(32px, 4vw, 56px) clamp(24px, 4vw, 64px);
 }
-.bar {
-  display: grid;
-  gap: 8px;
-}
-.barHead {
+.spec {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-3);
+  flex-direction: column;
 }
-.barHead b {
-  font-size: 15px;
+.spec dd:not([aria-hidden]) {
+  order: -1;
+  font-size: clamp(36px, 4.4vw, 60px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
-  letter-spacing: 0;
 }
-.barHead small {
-  margin-left: 2px;
-  font-size: 11px;
+.spec small {
+  margin-left: 0.25em;
+  font-size: 0.36em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--ink-3);
 }
-.barTrack {
-  height: 6px;
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
-  position: relative;
-  overflow: hidden;
+.spec dt {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--ink-3);
 }
-.barTrack i {
-  position: absolute;
-  inset: 0 auto 0 0;
-  background: linear-gradient(90deg, var(--brand), var(--brand-ink));
-  transform-origin: left;
+.track {
+  height: 4px;
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--fill);
+}
+.track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ink);
+  transform-origin: 0 50%;
   animation: var(--m-bar);
 }
-.pen {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-3);
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-top: 14px;
 }
-.penBars {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+.steps i {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--fill);
 }
-.penBars i {
-  width: 22px;
-  height: 8px;
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
-  transform: skewX(-20deg);
-}
-.penBars i[data-on='true'] {
-  background: var(--brand);
-}
-.penBars b {
-  margin-left: 10px;
-  color: var(--ink);
-  letter-spacing: 0.08em;
+.steps i[data-on='true'] {
+  background: var(--ink);
 }
 .damage {
-  padding: 26px;
+  margin-top: clamp(56px, 7vw, 96px);
 }
 .damage h3 {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  color: var(--ink);
+}
+.damage p {
+  margin-top: 10px;
+  font-size: 15px;
   color: var(--ink-3);
 }
 .damage table {
   width: 100%;
   margin-top: 18px;
   border-collapse: collapse;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
 }
-.damage th,
-.damage td {
+.damage :is(th, td) {
+  padding: 16px 0;
+  text-align: right;
+  vertical-align: baseline;
+  border-bottom: 1px solid var(--line);
+}
+.damage :is(th, td):first-child {
+  width: 34%;
   text-align: left;
-  padding: 14px 10px;
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.damage th {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-2);
 }
 .damage thead th {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  padding-block: 10px;
+  font-size: 14px;
   color: var(--ink-3);
-}
-.damage tbody th {
-  font-size: 13px;
-  color: var(--ink-2);
-  font-weight: 500;
 }
 .damage td {
-  position: relative;
-  width: 24%;
-}
-.damage td span {
-  position: relative;
-  z-index: 1;
-  font-size: 18px;
-  font-weight: 700;
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
-.damage td span[data-lethal='true'] {
-  color: var(--bad);
+.damage td small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
-.damage td i {
-  position: absolute;
-  left: 10px;
-  bottom: 6px;
-  height: 3px;
-  max-width: calc(100% - 20px);
-  background: color-mix(in srgb, var(--brand) 45%, transparent);
+.damage td[data-lethal='true'] {
+  color: var(--brand-ink);
 }
-.note {
-  margin-top: 14px;
-  font-size: 12.5px;
-  color: var(--ink-3);
+
+/* ── Skins ── */
+.skinsBand {
+  padding-bottom: clamp(64px, 9vw, 120px);
+}
+.hero + .skinsBand {
+  padding-top: clamp(64px, 9vw, 120px);
 }
 .skinBar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  margin: 24px 0 18px;
+  margin-bottom: 28px;
+}
+.skinSearch {
+  width: min(300px, 100%);
 }
 .skins {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 12px;
-}
-.skin {
-  border-radius: 18px;
-  display: flex;
-  flex-direction: column;
-  padding: 18px;
-  border: 1px solid var(--g-line);
-  background:
-    radial-gradient(80% 60% at 50% 45%, color-mix(in srgb, var(--ink) 4%, transparent), transparent 70%),
-    var(--card);
-  transition: border-color 0.2s;
-  animation: var(--m-rise);
-}
-.skin:hover {
-  border-color: color-mix(in srgb, var(--ink) 20%, transparent);
-}
-.skin img {
-  height: 84px;
-  width: 100%;
-  object-fit: contain;
-  margin-bottom: 16px;
-  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.5));
-}
-.skinName {
-  font-size: 14px;
-  font-weight: 650;
-  color: var(--ink);
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 36px 18px;
 }
 .skinMeta {
+  display: flex !important;
   flex-wrap: wrap;
+  gap: 0 12px;
+}
+.dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  margin-right: 0.45em;
+  border-radius: 50%;
+  /* A pale edition colour still needs an edge on white. */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+:global(.chip) .dot {
+  margin-right: 0;
+}
+.colors {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin-top: clamp(28px, 4vw, 48px);
+}
+.colors p {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.colors [role='radiogroup'] {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
-  margin-top: 6px;
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+}
+.colors label {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 5px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.colors input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+.colors img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.colors label:has(input:checked) {
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+.colors label:has(input:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+.upgrades {
+  display: grid;
+  gap: 28px clamp(28px, 4vw, 64px);
+}
+.player {
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-card, 22px);
+  background: var(--card);
+}
+.player video,
+.player button {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.player button {
+  position: relative;
+  cursor: pointer;
+}
+.player button > img {
+  width: 74%;
+  height: 100%;
+  margin-inline: auto;
+  object-fit: contain;
+  opacity: 0.55;
+}
+.player button > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: auto;
+  padding-left: 3px;
+  border-radius: 50%;
+  color: var(--on-brand);
+  background: var(--brand);
+}
+.levels li + li {
+  border-top: 1px solid var(--line);
+}
+.levels li > * {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  min-height: 72px;
+  padding: 14px 0;
+  text-align: left;
+}
+.levels button {
+  cursor: pointer;
+}
+.levels i {
+  width: 1.1em;
+  flex-shrink: 0;
+  font-size: 28px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
   color: var(--ink-3);
 }
-@media (max-width: 980px) {
-  .specGrid {
-    grid-template-columns: minmax(0, 1fr);
+.levels [aria-pressed='true'] i {
+  color: var(--brand-ink);
+}
+.levels span {
+  flex: 1;
+  min-width: 0;
+}
+.levels b {
+  display: block;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.018em;
+  color: var(--ink);
+}
+.levels small {
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.levels em {
+  font-size: 15px;
+  font-style: normal;
+  color: var(--brand-ink);
+}
+@media (min-width: 981px) {
+  .upgrades[data-clip='true']:has(.levels) {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: center;
   }
-  .heroGun {
-    width: 100%;
-    margin-top: 36px;
+}
+@media (max-width: 940px) {
+  .jump {
+    top: 68px;
+  }
+  .hero {
+    padding-top: calc(64px + 20px);
   }
 }
 @media (max-width: 760px) {
-  .jump {
-    top: 64px;
-  }
-  .heroName {
-    font-size: 80px;
-  }
-  .damage {
-    padding: 18px 12px;
-  }
-  .damage td span {
-    font-size: 15px;
+  .specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .skins {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 12px;
+  }
+  .skinSearch {
+    width: 100%;
   }
 }

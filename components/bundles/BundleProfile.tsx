@@ -1,5 +1,7 @@
 import Link from 'next/link';
-import { art, artSet } from '@/lib/art';
+import { Caption, Crumbs, SectionHead, Stage, kit } from '@/components/catalog/kit';
+import styles from '@/components/catalog/collections.module.css';
+import { artSet } from '@/lib/art';
 
 export type BundleItem = { uuid: string; name: string; kind: string; image?: string | null; href?: string };
 export type Bundle = {
@@ -16,58 +18,87 @@ export type Bundle = {
 const ORDER = ['Weapon', 'Melee', 'Buddy', 'Player card', 'Spray', 'Title'];
 const PLURAL: Record<string, string> = { Weapon: 'Weapons', Melee: 'Melee', Buddy: 'Buddies', 'Player card': 'Player cards', Spray: 'Sprays', Title: 'Titles' };
 
+function itemArt(kind: string, image?: string | null) {
+  if (!image) return {};
+  if (kind === 'Player card') return artSet(image, [160, 240, 320], '(max-width:640px) 46vw, 220px');
+  if (kind === 'Spray') return artSet(image, [160, 240, 320], '(max-width:640px) 36vw, 200px');
+  if (kind === 'Buddy') return { src: image };
+  return artSet(image, [320, 480], '(max-width:640px) 80vw, 380px');
+}
+
 export function BundleProfile({ bundle, items }: { bundle: Bundle; items: BundleItem[] }) {
   const banner = bundle.displayIcon || bundle.displayIcon2 || bundle.verticalPromoImage;
   const groups = ORDER.map((kind) => [kind, items.filter((item) => item.kind === kind)] as const).filter(([, list]) => list.length);
   const blurb = [bundle.extraDescription, bundle.promoDescription].find((text) => text && text.trim());
   return (
-    <article className="mx-auto w-full max-w-6xl">
-      <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-sm text-ink-3">
-        <Link className="hover:text-ink" href="/catalog/bundles">Bundles</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page" className="truncate text-ink-2">{bundle.displayName}</span>
-      </nav>
-      <section className="relative isolate overflow-hidden rounded-[22px] border border-line bg-card">
-        {banner && (
-          // eslint-disable-next-line @next/next/no-img-element -- remote bundle art
-          <img {...artSet(banner, [640, 960, 1280, 1920], '(max-width:1200px) 104vw, 1152px')} alt="" fetchPriority="high" className="aspect-[16/7] w-full object-cover" />
-        )}
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-canvas via-canvas/70 to-transparent p-6 pt-24 sm:p-9 sm:pt-32">
-          <span className="eyebrow">Bundle</span>
-          <h1 className="display mt-2 text-5xl text-ink sm:text-7xl">{bundle.displayName}</h1>
-          <p className="mt-2 text-sm text-ink-2">
-            {items.length ? `${items.length} items in this bundle` : 'Item list not available for this bundle'}
-          </p>
-        </div>
-      </section>
-      {blurb && <p className="mt-6 max-w-3xl text-[15px] leading-7 text-ink-2">{blurb}</p>}
-      {groups.map(([kind, list]) => (
-        <section key={kind} className="mt-10" aria-labelledby={`group-${kind}`}>
-          <h2 id={`group-${kind}`} className="display mb-4 text-3xl text-ink">
-            {list.length > 1 ? PLURAL[kind] : kind}
-            <span className="font-mono-hud ml-3 text-sm text-ink-3">{String(list.length).padStart(2, '0')}</span>
-          </h2>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {list.map((item) => {
-              const card = (
-                <div className="group h-full rounded-[22px] border border-line bg-[radial-gradient(80%_60%_at_50%_45%,color-mix(in_srgb,var(--ink)_5%,transparent),transparent_70%),#0f151c] p-4 transition-colors hover:border-brand/50">
-                  <div className={`grid place-items-center ${kind === 'Player card' ? 'h-48' : 'h-28'}`}>
-                    {item.image ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- remote item art
-                      <img src={kind === 'Player card' || kind === 'Spray' ? art(item.image, 320) : item.image} alt="" loading="lazy" className="max-h-full max-w-full object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.5)]" />
-                    ) : (
-                      <span className="font-mono-hud text-xs text-ink-3 uppercase">{kind}</span>
-                    )}
-                  </div>
-                  <p className="mt-3 text-sm font-semibold text-ink">{item.name}</p>
-                  <p className="mt-0.5 text-[10.5px] font-bold tracking-[0.14em] text-brand-ink uppercase">{kind}</p>
-                </div>
-              );
-              return <li key={item.uuid}>{item.href ? <Link href={item.href}>{card}</Link> : card}</li>;
-            })}
-          </ul>
-        </section>
-      ))}
+    <article>
+      <Crumbs items={[['Bundles', '/catalog/bundles']]} current={bundle.displayName} />
+      {banner && (
+        // eslint-disable-next-line @next/next/no-img-element -- small copy from /art
+        <img {...artSet(banner, [640, 960, 1280, 1920], '(max-width:640px) 155vw, 88vw')} alt="" fetchPriority="high" className={styles.banner} />
+      )}
+      <header className={styles.intro}>
+        <h1 className={styles.title}>{bundle.displayName}</h1>
+        {blurb && <p className={styles.lead}>{blurb}</p>}
+        <p className={styles.count}>
+          {items.length ? `${items.length} ${items.length === 1 ? 'item' : 'items'} in this bundle` : 'Item list not available for this bundle'}
+        </p>
+      </header>
+      {groups.map(([kind, list]) => {
+        const id = `group-${kind.toLowerCase().replace(' ', '-')}`;
+        const shape = kind === 'Player card' ? 'tall' : kind === 'Weapon' || kind === 'Melee' ? 'wide' : 'square';
+        return (
+          <section key={kind} className={styles.block} aria-labelledby={id}>
+            <SectionHead id={id} title={list.length > 1 ? (PLURAL[kind] ?? kind) : kind} />
+            {kind === 'Title' ? (
+              <ul className={kit.rows}>
+                {list.map((item) => (
+                  <li key={item.uuid}>
+                    <Row item={item} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul className={`${styles.grid} ${styles[shape]}`}>
+                {list.map((item) => {
+                  const card = (
+                    <>
+                      <Stage shape={shape} fill={shape === 'tall'} {...itemArt(kind, item.image)} />
+                      <Caption title={item.name} />
+                    </>
+                  );
+                  return (
+                    <li key={item.uuid} className="min-w-0">
+                      {item.href ? (
+                        <Link href={item.href} prefetch={false} className={kit.item}>
+                          {card}
+                        </Link>
+                      ) : (
+                        <div className={kit.item}>{card}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        );
+      })}
     </article>
+  );
+}
+
+function Row({ item }: { item: BundleItem }) {
+  const words = (
+    <span>
+      <b>{item.name}</b>
+    </span>
+  );
+  return item.href ? (
+    <Link href={item.href} prefetch={false} className={kit.row}>
+      {words}
+    </Link>
+  ) : (
+    <div className={kit.row}>{words}</div>
   );
 }

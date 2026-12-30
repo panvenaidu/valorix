@@ -5,13 +5,17 @@ import { CatalogFrame } from '@/components/catalog/CatalogFrame';
 import { CatalogControls } from '@/components/catalog/CatalogControls';
 import { CatalogRecord } from '@/components/catalog/CatalogRecord';
 import {
+  CATEGORY_COPY,
   Pagination,
   PAGE_SIZE,
   RecordCard,
+  gridClass,
   recordName,
   searchText,
   makeFilterOptions,
 } from '@/components/catalog/catalog-utils';
+import { kit } from '@/components/catalog/kit';
+import styles from '@/components/catalog/collections.module.css';
 import { getEndpointById, LOCALE_OPTIONS, VALORANT_ENDPOINTS } from '@/lib/valorant-catalog';
 import { getValorantCatalogSingleton, listValorantCatalog } from '@/services/valorant';
 import { PageHeader } from '@/components/catalog/PageHeader';
@@ -138,48 +142,42 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
     return (
       <CatalogFrame>
         <PageHeader
-          crumbs={[['Catalog', '/catalog'], [title, collectionHref]]}
-          eyebrow="Collection"
+          crumbs={selected.id === category ? [['Catalog', '/catalog']] : [['Catalog', '/catalog'], [title, collectionHref]]}
           title={selected.label}
-          aside={
-            <div className="panel px-6 py-4">
-              <b className="display block text-5xl text-ink">{total.toLocaleString()}</b>
-              <span className="mt-1 block text-[11px] font-bold tracking-[0.18em] text-ink-3 uppercase">
-                {total === 1 ? 'Result' : 'Results'}
-              </span>
-            </div>
-          }
+          text={selected.id === category ? CATEGORY_COPY[category] : undefined}
+          aside={`${total.toLocaleString('en-US')} ${total === 1 ? 'result' : 'results'}`}
         />
-        {related.length ? (
-          <div className="glass rail mb-5">
-          <nav className="rail-track no-scrollbar" data-lens="" aria-label="Related collections">
-            {related.map((endpoint) => (
-              <Link
-                key={endpoint.id}
-                href={`${collectionHref}?endpoint=${endpoint.id}&language=${encodeURIComponent(language)}`}
-                className="chip shrink-0"
-              >
-                {endpoint.label}
-              </Link>
-            ))}
-          </nav>
+        {related.length || selected.id === 'weapon-skins' ? (
+          <div className={styles.rails}>
+            {related.length ? (
+              <div className="glass rail">
+                <nav className="rail-track no-scrollbar" data-lens="" aria-label="Related collections">
+                  {related.map((endpoint) => (
+                    <Link key={endpoint.id} href={`${collectionHref}?endpoint=${endpoint.id}&language=${encodeURIComponent(language)}`} className="chip shrink-0">
+                      {endpoint.label}
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            ) : null}
+            {selected.id === 'weapon-skins' && (
+              <div className="glass rail">
+                <nav className="rail-track no-scrollbar" data-lens="" aria-label="Filter by edition">
+                  {[{ name: 'All', color: undefined }, ...Object.values(TIER_FALLBACK).sort((a, b) => b.rank - a.rank)].map((tier) => {
+                    const on = tier.name === 'All' ? !tierId : tierName?.toLowerCase() === tier.name.toLowerCase();
+                    const params = new URLSearchParams({ endpoint: selected.id, language, ...(q ? { q } : {}), ...(tier.name === 'All' ? {} : { tier: tier.name }) });
+                    return (
+                      <Link key={tier.name} href={`${collectionHref}?${params}`} className="chip shrink-0" aria-current={on ? 'page' : undefined}>
+                        {tier.color && <span aria-hidden="true" className={styles.dot} style={{ background: tier.color }} />}
+                        {tier.name}
+                      </Link>
+                    );
+                  })}
+                </nav>
+              </div>
+            )}
           </div>
         ) : null}
-        {selected.id === 'weapon-skins' && (
-          <div className="glass rail mb-5">
-          <nav className="rail-track no-scrollbar" data-lens="" aria-label="Filter by edition">
-            {[{ name: 'All', color: 'var(--brand)' }, ...Object.values(TIER_FALLBACK).sort((a, b) => b.rank - a.rank)].map((tier) => {
-              const on = tier.name === 'All' ? !tierId : tierName?.toLowerCase() === tier.name.toLowerCase();
-              const params = new URLSearchParams({ endpoint: selected.id, language, ...(q ? { q } : {}), ...(tier.name === 'All' ? {} : { tier: tier.name }) });
-              return (
-                <Link key={tier.name} href={`${collectionHref}?${params}`} className="chip shrink-0" aria-current={on ? 'page' : undefined} style={{ ['--chip' as string]: tier.color }}>
-                  {tier.name}
-                </Link>
-              );
-            })}
-          </nav>
-          </div>
-        )}
         <CatalogControls
           key={`${selected.id}:${language}:${q}`}
           controls={controls}
@@ -188,14 +186,7 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
           resetHref={`${collectionHref}?${new URLSearchParams({ endpoint: selected.id, language }).toString()}`}
         />
         {rows.length ? (
-          <section
-            className={
-              category === 'agents'
-                ? 'stagger grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
-                : 'stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
-            }
-            aria-label={`${selected.label} records`}
-          >
+          <ul className={gridClass(selected)} aria-label={`${selected.label} records`}>
             {rows.map((record, index) => (
               <RecordCard
                 key={`${String((record as Record<string, unknown>)?.uuid ?? (record as Record<string, unknown>)?.id ?? index)}`}
@@ -207,17 +198,13 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
                 query={{ ...listQuery, page: String(currentPage) }}
               />
             ))}
-          </section>
+          </ul>
         ) : (
-          <div className="border border-dashed border-line px-6 py-16 text-center">
-            <h2 className="display text-4xl">No matching records</h2>
-            <p className="text-ink-3 mt-2 text-sm">
-              Try a different search term or clear a filter.
-            </p>
-            <Link
-              href={`${collectionHref}?${new URLSearchParams({ endpoint: selected.id, language }).toString()}`}
-              className="btn btn-ghost mt-6"
-            >
+          <div className={kit.empty}>
+            <b>No matching records</b>
+            Try a different search term or clear a filter.
+            <br />
+            <Link href={`${collectionHref}?${new URLSearchParams({ endpoint: selected.id, language }).toString()}`} className="btn btn-ghost">
               Clear filters
             </Link>
           </div>
@@ -246,19 +233,13 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
 
 function CatalogLoadError({ title, message }: { title: string; message?: string }) {
   return (
-    <section className="panel mx-auto my-16 w-full max-w-2xl p-10 text-center">
-      <p className="text-brand text-xs font-semibold tracking-[0.2em] uppercase">
-        Catalog unavailable
-      </p>
-      <h1 className="display mt-4 text-5xl">Could not load {title}</h1>
-      <p className="text-ink-2 mt-3 text-sm leading-6">
-        The upstream catalog did not return data. Please try again in a moment.
-      </p>
-      {message ? <p className="text-ink-3 mt-3 text-xs">{message}</p> : null}
-      <Link
-        href="/catalog"
-        className="btn btn-primary mt-8"
-      >
+    <section className={kit.empty}>
+      <h1>
+        <b>Could not load {title}</b>
+      </h1>
+      <p>The game data did not come back. Please try again in a moment.</p>
+      {message ? <p className="mt-2 text-sm text-ink-3">{message}</p> : null}
+      <Link href="/catalog" className="btn btn-primary">
         Back to catalog
       </Link>
     </section>

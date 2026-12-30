@@ -47,10 +47,8 @@ export async function renderFeatured(category: string, role?: string) {
       return (
         <CatalogFrame>
           <PageHeader
-            eyebrow="The roster"
             title="Agents"
-            text="Every playable agent, sorted by role. Pick one to see their kit, role and story."
-            aside={<Stat value={cards.length} label="Agents" />}
+            text={`${cards.length} agents in four roles. Pick one to see their kit, role and story.`}
           />
           <AgentsBrowser agents={cards} initialRole={role} />
         </CatalogFrame>
@@ -62,10 +60,8 @@ export async function renderFeatured(category: string, role?: string) {
       return (
         <CatalogFrame>
           <PageHeader
-            eyebrow="Battlegrounds"
             title="Maps"
-            text="Every competitive map with its layout, spike sites and full callout list."
-            aside={<Stat value={standard} label="Competitive maps" />}
+            text={`${standard} competitive maps, each with its layout, spike sites and full callout list.`}
           />
           <MapsBrowser maps={response.data} />
         </CatalogFrame>
@@ -75,7 +71,7 @@ export async function renderFeatured(category: string, role?: string) {
       const response = await listValorantCatalog<Record<string, unknown>>('ceremonies');
       return (
         <CatalogFrame>
-          <PageHeader eyebrow="End of round" title="Ceremonies" text="The banners the game shows after a big play, what each one means, and an example." />
+          <PageHeader title="Ceremonies" text="The banners the game shows after a big play, what each one means, and an example." />
           <CeremoniesView items={response.data} />
         </CatalogFrame>
       );
@@ -87,7 +83,7 @@ export async function renderFeatured(category: string, role?: string) {
       ]);
       return (
         <CatalogFrame>
-          <PageHeader eyebrow="Agent gear" title="Contracts" text="Every agent's gear, sorted by role, plus battle passes and event passes." />
+          <PageHeader title="Contracts" text="Every agent's gear, sorted by role, plus battle passes and event passes." />
           <ContractsView contracts={contracts.data} agents={cleanAgents(agents.data)} />
         </CatalogFrame>
       );
@@ -105,7 +101,7 @@ export async function renderFeatured(category: string, role?: string) {
       };
       return (
         <CatalogFrame>
-          <PageHeader eyebrow="Play" title="Game modes" text="Every way to play, from ranked to quick fun modes." />
+          <PageHeader title="Game modes" text="Every way to play, from ranked to quick fun modes." />
           <GameModesView modes={modes.data} splash={splash} />
         </CatalogFrame>
       );
@@ -113,18 +109,12 @@ export async function renderFeatured(category: string, role?: string) {
     if (category === 'weapons') {
       const response = await listValorantCatalog<Weapon>('weapons');
       const weapons: Weapon[] = response.data.map((weapon) => ({ ...weapon, skins: (weapon.skins ?? []).map((skin) => ({ uuid: skin.uuid, displayName: skin.displayName })) }));
+      const skins = response.data.reduce((sum, weapon) => sum + (weapon.skins?.length ?? 0), 0);
       return (
         <CatalogFrame>
           <PageHeader
-            eyebrow="Arsenal"
             title="Weapons"
-            text="Every gun in the buy menu with cost, fire rate, magazine and headshot damage. Open one for full stats and skins."
-            aside={
-              <div className="flex flex-wrap gap-3">
-                <Stat value={weapons.length} label="Weapons" />
-                <Stat value={response.data.reduce((sum, weapon) => sum + (weapon.skins?.length ?? 0), 0)} label="Skins" />
-              </div>
-            }
+            text={`${weapons.length} weapons and ${skins.toLocaleString('en-US')} skins. Compare cost, fire rate and damage, then open one for everything.`}
           />
           <WeaponsBrowser weapons={weapons} />
         </CatalogFrame>
@@ -134,13 +124,4 @@ export async function renderFeatured(category: string, role?: string) {
     return null;
   }
   return null;
-}
-
-function Stat({ value, label }: { value: number; label: string }) {
-  return (
-    <div className="panel min-w-36 px-6 py-5">
-      <b className="display block text-6xl text-ink">{value.toLocaleString()}</b>
-      <span className="mt-2 block text-[11px] font-bold tracking-[0.18em] text-ink-3 uppercase">{label}</span>
-    </div>
-  );
 }

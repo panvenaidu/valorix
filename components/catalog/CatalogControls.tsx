@@ -1,4 +1,5 @@
 import type { CatalogOption } from '@/lib/valorant-catalog';
+import styles from './collections.module.css';
 
 export interface CatalogControl {
   name: string;
@@ -8,6 +9,7 @@ export interface CatalogControl {
   value: string;
 }
 
+/** Search first, then the few filters a collection has. A plain form, so it works before any script loads. */
 export function CatalogControls({
   controls,
   action,
@@ -20,13 +22,9 @@ export function CatalogControls({
   resetHref?: string;
 }) {
   return (
-    <form
-      action={action}
-      method="get"
-      className="panel mb-7 flex min-w-0 flex-wrap gap-3 p-3 sm:p-4"
-    >
-      <label className="flex min-w-0 flex-[2_1_240px] flex-col gap-1.5 text-[10.5px] font-bold tracking-[0.16em] text-ink-3 uppercase">
-        Search
+    <form action={action} method="get" className={styles.controls}>
+      <label className={styles.search}>
+        <span className="sr-only">Search</span>
         <input
           name="q"
           type="search"
@@ -38,50 +36,28 @@ export function CatalogControls({
       {controls
         .filter((item) => item.name !== 'q')
         .map((control) => (
-          <label
-            key={control.name}
-            className="flex min-w-0 flex-[1_1_130px] flex-col gap-1.5 text-[10.5px] font-bold tracking-[0.16em] text-ink-3 uppercase"
-          >
-            {control.label}
+          <label key={control.name} className={styles.pick}>
+            <span className="sr-only">{control.label}</span>
             {control.type === 'text' ? (
-              <input
-                name={control.name}
-                defaultValue={control.value}
-                placeholder={control.label}
-                className="field"
-              />
+              <input name={control.name} defaultValue={control.value} placeholder={control.label} className="field" />
             ) : (
-              <select
-                name={control.name}
-                defaultValue={control.value}
-                className="field"
-              >
-                {control.name !== 'language' ? <option value="">All</option> : null}
+              <select name={control.name} defaultValue={control.value} className="field">
+                {control.name !== 'language' ? <option value="">{control.label}: all</option> : null}
                 {control.options?.map((option) => (
                   <option key={option.value} value={option.value}>
-                    {option.label}
+                    {control.name === 'language' ? option.label : `${control.label}: ${option.label.toLowerCase()}`}
                   </option>
                 ))}
               </select>
             )}
           </label>
         ))}
-      <div className="flex items-end gap-2">
-        <button
-          className="btn btn-primary cursor-pointer"
-          style={{ minHeight: 46 }}
-          type="submit"
-        >
-          Apply
-        </button>
-        <a
-          href={resetHref}
-          className="btn btn-ghost"
-          style={{ minHeight: 46 }}
-        >
-          Reset
-        </a>
-      </div>
+      <button className="btn btn-primary cursor-pointer" type="submit">
+        Apply
+      </button>
+      <a href={resetHref} className={styles.reset}>
+        Reset
+      </a>
       <input type="hidden" name="page" value="1" />
       {Object.entries(hidden).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />

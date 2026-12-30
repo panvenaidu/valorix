@@ -1,0 +1,192 @@
+/* Shared pieces of the catalog pages: section heads, stages, fact rows and lists. Type and colours come from the shared design. */
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.crumbs a {
+  color: inherit;
+}
+.crumbs a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 32px;
+  margin-bottom: clamp(20px, 2.4vw, 32px);
+}
+/* The rest of the sentence runs on in grey after the heading, on the same line. */
+.sectionHead h2 span {
+  color: var(--ink-3);
+}
+
+/* A picture on a plain stage with its words underneath. */
+.item {
+  display: block;
+  min-width: 0;
+  height: 100%;
+}
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: var(--r-card);
+  background: var(--soft);
+}
+.stage[data-shape='wide'] {
+  aspect-ratio: 16 / 10;
+}
+.stage[data-shape='tall'] {
+  aspect-ratio: 268 / 640;
+}
+.stage img {
+  max-width: 78%;
+  max-height: 72%;
+  object-fit: contain;
+}
+.stage[data-fill] img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+}
+.stage[data-shape='wide']:not([data-fill]) img {
+  max-width: 86%;
+  max-height: 62%;
+}
+.caption {
+  display: block;
+  padding: 14px 4px 0;
+}
+.caption b {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.caption small {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage img {
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@media (hover: hover) {
+  .item:hover .stage img {
+    transform: scale(1.04);
+  }
+}
+
+/* Big plain numbers in a row. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px clamp(36px, 6vw, 96px);
+}
+.facts dt {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.facts dd {
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.facts dd small {
+  margin-left: 0.15em;
+  font-size: 0.5em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-3);
+}
+.facts > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+/* Text-only collections: one calm list. */
+.rows {
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: var(--card);
+}
+.rows li + li {
+  border-top: 1px solid var(--line);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 60px;
+  padding: 12px 22px;
+  color: var(--ink);
+}
+a.row:hover {
+  background: var(--fill);
+}
+.row > span {
+  min-width: 0;
+  flex: 1;
+}
+.row b {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.row small {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+a.row::after {
+  content: '›';
+  font-size: 22px;
+  line-height: 1;
+  color: var(--ink-3);
+}
+.empty {
+  padding: clamp(48px, 9vw, 110px) 20px;
+  text-align: center;
+  color: var(--ink-2);
+}
+.empty b {
+  display: block;
+  margin-bottom: 8px;
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.empty :global(.btn) {
+  margin-top: 24px;
+}
