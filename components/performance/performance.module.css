@@ -429,6 +429,14 @@
     border-radius: 12px;
   }
 }
+@media (max-width: 374px) {
+  .thumb {
+    display: none;
+  }
+  .panel {
+    padding-inline: 18px;
+  }
+}
 @media (min-width: 620px) {
   .pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -468,7 +476,7 @@
     min-height: 420px;
   }
   .portrait {
-    right: -13%;
+    right: -19%;
   }
   .summary[data-empty] .portrait {
     right: 4%;
@@ -488,5 +496,10 @@
   .work:not([data-single]) .log {
     position: sticky;
     top: 92px;
+  }
+}
+@media (min-width: 1200px) {
+  .portrait {
+    right: -13%;
   }
 }
