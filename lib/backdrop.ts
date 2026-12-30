@@ -617,7 +617,7 @@ export function startBackdrop(canvas: HTMLCanvasElement, still: boolean): Backdr
     // The ground colour washes back over the scene, so it stays quieter than anything in front of it,
     // and more so at the top, where the page title is.
     const calm = clamp(1 - f.y / (f.h * 0.6), 0, 1);
-    c.globalAlpha = (dark ? 0.42 : 0.5) + calm * 0.12;
+    c.globalAlpha = (dark ? 0.42 : 0.5) + calm * 0.24;
     c.fillStyle = BASE;
     c.fillRect(0, 0, f.w, f.h);
     c.globalAlpha = 1;
