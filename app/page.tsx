@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 import { CatalogFrame } from '@/components/catalog/CatalogFrame';
 import { Landing, type HomeGun } from '@/components/landing/Landing';
 import { Welcome } from '@/components/welcome/Welcome';
-import { cleanAgents, isStandardMap, weaponArt, type Agent, type GameMap, type Weapon } from '@/lib/game';
+import { cleanAgents, isStandardMap, type Agent, type GameMap, type Weapon } from '@/lib/game';
 import { listValorantCatalog } from '@/services/valorant';
 
 export const revalidate = 3600;
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 const SHOWN = 'Vandal';
-function homeGun(weapons: Array<Weapon & { render?: string | null }>): HomeGun | null {
+function homeGun(weapons: Weapon[]): HomeGun | null {
   const gun = weapons.find((weapon) => weapon.displayName === SHOWN);
   const stats = gun?.weaponStats;
   if (!gun || !stats) return null;
@@ -17,7 +17,6 @@ function homeGun(weapons: Array<Weapon & { render?: string | null }>): HomeGun |
   return {
     uuid: gun.uuid,
     name: gun.displayName,
-    art: gun.render || weaponArt(gun),
     facts: [
       ...(gun.shopData ? [['Credits', gun.shopData.cost.toLocaleString('en-US')] as [string, string]] : []),
       ['Rounds a second', String(stats.fireRate)],

@@ -1,5 +1,5 @@
 // Valorix service worker: lets the home screen app open fast and show a friendly page when offline.
-const CACHE = 'valorix-v2';
+const CACHE = 'valorix-v3';
 const OFFLINE = '/offline';
 
 // Keeps the offline page together with its styles, so it still looks right with no connection.

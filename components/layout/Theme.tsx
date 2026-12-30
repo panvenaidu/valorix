@@ -3,11 +3,11 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { THEME_BAR, THEME_EVENT, THEME_KEY, type Theme } from '@/lib/theme';
 
-const now = (): Theme => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+const now = (): Theme => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
 function listen(change: () => void) {
   // Another tab may change it too.
   const other = (event: StorageEvent) => {
-    if (event.key === THEME_KEY) paint(event.newValue === 'dark' ? 'dark' : 'light');
+    if (event.key === THEME_KEY) paint(event.newValue === 'light' ? 'light' : 'dark');
   };
   window.addEventListener(THEME_EVENT, change);
   window.addEventListener('storage', other);
@@ -16,7 +16,7 @@ function listen(change: () => void) {
     window.removeEventListener('storage', other);
   };
 }
-const useTheme = () => useSyncExternalStore<Theme>(listen, now, () => 'light');
+const useTheme = () => useSyncExternalStore<Theme>(listen, now, () => 'dark');
 
 function paint(theme: Theme) {
   document.documentElement.dataset.theme = theme;
@@ -96,7 +96,7 @@ export function ThemeChoice({ tabIndex }: { tabIndex?: number }) {
   const theme = useTheme();
   return (
     <div className="segment theme-choice" role="group" aria-label="Theme">
-      {(['light', 'dark'] as const).map((name) => (
+      {(['dark', 'light'] as const).map((name) => (
         <button key={name} type="button" tabIndex={tabIndex} aria-pressed={theme === name} onClick={(event) => choose(name, event.currentTarget)}>
           {name === 'light' ? 'Light' : 'Dark'}
         </button>

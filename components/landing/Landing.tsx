@@ -7,7 +7,7 @@ import { ICON_WIDTHS, PORTRAIT_WIDTHS, art, artSet } from '@/lib/art';
 import { MAP_POOL_PATCH, ROLES, agentArt, agentGradient, inPool, mapSites, roleColor, type Agent, type GameMap } from '@/lib/game';
 import styles from './landing.module.css';
 
-export type HomeGun = { uuid: string; name: string; art: string; facts: Array<[string, string]> };
+export type HomeGun = { uuid: string; name: string; facts: Array<[string, string]> };
 
 const Portrait = ({ agent, sizes, eager, className }: { agent: Agent; sizes: string; eager?: boolean; className?: string }) => (
   // eslint-disable-next-line @next/next/no-img-element -- small copy from /art
@@ -121,10 +121,20 @@ export function Landing({ agents, maps, weaponCount, gun, bundles }: { agents: A
         <section className={`section text-center ${styles.guns}`} data-scrub="">
           <div className="wrap">
             <h2 className="t-title">Every gun, down to the numbers.</h2>
-            <p className="t-lead mx-auto mt-4 max-w-[30em]">Cost, fire rate and damage by range, plus every skin with its video.</p>
+            <p className="t-lead mx-auto mt-4 max-w-[30em] text-balance">Cost, fire rate and damage by range, plus every skin with its video.</p>
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element -- small copy from /art */}
-          <img {...artSet(gun.art, [640, 960, 1280, 1920], '(max-width:760px) 120vw, 1180px')} alt={gun.name} loading="lazy" className={styles.gun} />
+          {/* The game's own picture of this skin is 512 pixels wide, so these are enlarged copies kept with the site. */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- already sized */}
+          <img
+            sizes="(max-width:1000px) 118vw, 1180px"
+            srcSet={[960, 1600, 2560].map((width) => `/images/gaia-vandal-${width}.webp ${width}w`).join(', ')}
+            src="/images/gaia-vandal-1600.webp"
+            width={2560}
+            height={700}
+            alt="Gaia's Vengeance Vandal in blue"
+            loading="lazy"
+            className={styles.gun}
+          />
           <dl className={`wrap ${styles.facts}`}>
             {gun.facts.map(([label, value]) => (
               <div key={label}>
