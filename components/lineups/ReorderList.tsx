@@ -16,8 +16,7 @@ export function ReorderList({ items, urls, onCommit }: { items: Lineup[]; urls: 
   function start(id: string, event: ReactPointerEvent<HTMLButtonElement>) {
     if (event.button) return;
     event.preventDefault();
-    const handle = event.currentTarget;
-    handle.setPointerCapture(event.pointerId);
+    const pointer = event.pointerId;
     let current = saved;
     let y = event.clientY;
     let frame = 0;
@@ -46,21 +45,23 @@ export function ReorderList({ items, urls, onCommit }: { items: Lineup[]; urls: 
       frame = requestAnimationFrame(roll);
     };
     const onMove = (move: PointerEvent) => {
+      if (move.pointerId !== pointer) return;
       y = move.clientY;
       place();
     };
-    const onUp = () => {
+    const onUp = (up: PointerEvent) => {
+      if (up.pointerId !== pointer) return;
       cancelAnimationFrame(frame);
-      handle.removeEventListener('pointermove', onMove);
-      handle.removeEventListener('pointerup', onUp);
-      handle.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
       setDragging(null);
       setOrder(null);
-      if (current.join() !== saved.join()) onCommit(current);
+      if (up.type === 'pointerup' && current.join() !== saved.join()) onCommit(current);
     };
-    handle.addEventListener('pointermove', onMove);
-    handle.addEventListener('pointerup', onUp);
-    handle.addEventListener('pointercancel', onUp);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
     frame = requestAnimationFrame(roll);
   }
 
@@ -75,13 +76,15 @@ export function ReorderList({ items, urls, onCommit }: { items: Lineup[]; urls: 
 
   return (
     <ul className={styles.order}>
-      {(order ?? saved).map((id) => {
+      {saved.map((id) => {
         const row = byId.get(id);
         if (!row) return null;
         const cover = row.kind === 'video' ? row.poster : row.media[0];
         return (
           <li
             key={id}
+            // Rows change place by number only: Safari lets go of a drag when its element is moved in the page.
+            style={order ? { order: order.indexOf(id) } : undefined}
             data-dragging={dragging === id || undefined}
             ref={(node) => {
               if (node) nodes.current.set(id, node);
