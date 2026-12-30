@@ -128,11 +128,12 @@ export function inPool(map: Pick<GameMap, 'displayName'>) {
 export const ROLES = ['Duelist', 'Initiator', 'Controller', 'Sentinel'] as const;
 export type RoleName = (typeof ROLES)[number];
 
+/** Named in app/theme.css, so each theme and tone gets a shade that reads well on it. */
 export const ROLE_COLOR: Record<string, string> = {
-  Duelist: '#ff5b64',
-  Initiator: '#f6b545',
-  Controller: '#a48bff',
-  Sentinel: '#3fd8b5',
+  Duelist: 'var(--role-duelist)',
+  Initiator: 'var(--role-initiator)',
+  Controller: 'var(--role-controller)',
+  Sentinel: 'var(--role-sentinel)',
 };
 
 export const ROLE_BLURB: Record<string, string> = {
@@ -143,7 +144,7 @@ export const ROLE_BLURB: Record<string, string> = {
 };
 
 export function roleColor(role?: string | null) {
-  return (role && ROLE_COLOR[role]) || '#ff4655';
+  return (role && ROLE_COLOR[role]) || 'var(--brand-ink)';
 }
 
 /** valorant-api colors come as RRGGBBAA. */

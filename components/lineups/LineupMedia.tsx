@@ -32,7 +32,7 @@ export function LineupMedia({
         className="aspect-video w-full bg-black"
       />
     ) : (
-      <div className="grid aspect-video place-items-center bg-black text-sm text-[#8b94a1]">Loading clip…</div>
+      <div className="grid aspect-video place-items-center bg-black text-sm text-ink-3">Loading clip…</div>
     );
   }
   return (
@@ -43,7 +43,7 @@ export function LineupMedia({
             // eslint-disable-next-line @next/next/no-img-element -- signed storage link
             <img src={urls[path]} alt={`Step ${index + 1}`} className="h-full w-full object-contain" loading="lazy" />
           ) : (
-            <span className="grid h-full place-items-center text-sm text-[#8b94a1]">Loading…</span>
+            <span className="grid h-full place-items-center text-sm text-ink-3">Loading…</span>
           )}
           {media.length > 1 && (
             <span className="absolute bottom-2 left-2 rounded-full bg-black/70 px-2.5 py-0.5 text-[11px] font-bold tracking-[0.12em] text-white uppercase">

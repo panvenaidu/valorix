@@ -108,11 +108,11 @@ export function ScreenshotFill({ onFill }: { onFill: (values: MatchFill) => void
   }
 
   return (
-    <div className="soft border border-dashed border-white/15 bg-white/[0.02] p-4">
+    <div className="soft border border-dashed border-line bg-fill p-4">
       <label className="flex cursor-pointer flex-wrap items-center justify-between gap-3">
         <span>
-          <span className="block font-semibold text-[#eef0f3]">Fill from a screenshot</span>
-          <span className="block text-xs text-[#7c8592]">Upload your end-of-match screen and we&apos;ll read the score and your K/D/A.</span>
+          <span className="block font-semibold text-ink">Fill from a screenshot</span>
+          <span className="block text-xs text-ink-3">Upload your end-of-match screen and we&apos;ll read the score and your K/D/A.</span>
         </span>
         <span className="btn btn-ghost pointer-events-none">{state === 'loading' ? 'Loading reader…' : state === 'reading' ? 'Reading…' : 'Upload'}</span>
         <input
@@ -127,8 +127,8 @@ export function ScreenshotFill({ onFill }: { onFill: (values: MatchFill) => void
           }}
         />
       </label>
-      {message && <p role="status" className="mt-3 text-sm text-[#a3acb8]">{message}</p>}
-      <p className="mt-2 text-[11px] text-[#8b94a1]">The screenshot is read on your device and isn&apos;t uploaded.</p>
+      {message && <p role="status" className="mt-3 text-sm text-ink-2">{message}</p>}
+      <p className="mt-2 text-[11px] text-ink-3">The screenshot is read on your device and isn&apos;t uploaded.</p>
     </div>
   );
 }

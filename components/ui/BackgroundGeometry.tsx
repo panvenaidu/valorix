@@ -29,20 +29,20 @@ interface GeoShape {
 }
 
 const DESKTOP_SHAPES: GeoShape[] = [
-  { id: 'g-1', points: POLYGON.hexagon, left: '-7%', top: '54%', size: 460, depth: 0.1, spin: 76, stroke: 'rgba(255,70,85,0.11)' },
-  { id: 'g-2', points: POLYGON.triangle, left: '68%', top: '70%', size: 520, depth: 0.16, spin: 62, reverse: true, stroke: 'rgba(255,70,85,0.1)' },
-  { id: 'g-3', points: POLYGON.quadA, left: '22%', top: '96%', size: 300, depth: 0.24, spin: 48, stroke: 'rgba(255,70,85,0.09)' },
-  { id: 'g-4', points: POLYGON.pentagon, left: '82%', top: '16%', size: 600, depth: 0.06, spin: 84, reverse: true, stroke: 'rgba(255,70,85,0.1)' },
-  { id: 'g-5', points: POLYGON.diamond, left: '44%', top: '36%', size: 240, depth: 0.2, spin: 44, stroke: 'rgba(255,70,85,0.09)' },
-  { id: 'g-6', points: POLYGON.quadB, left: '-12%', top: '10%', size: 420, depth: 0.08, spin: 70, stroke: 'rgba(255,70,85,0.11)' },
-  { id: 'g-7', points: POLYGON.hexagon, left: '56%', top: '112%', size: 340, depth: 0.3, spin: 52, reverse: true, stroke: 'rgba(255,70,85,0.08)' },
-  { id: 'g-8', points: POLYGON.triangle, left: '4%', top: '84%', size: 220, depth: 0.18, spin: 56, stroke: 'rgba(255,70,85,0.09)' },
+  { id: 'g-1', points: POLYGON.hexagon, left: '-7%', top: '54%', size: 460, depth: 0.1, spin: 76, stroke: 'color-mix(in srgb, var(--brand) 11%, transparent)' },
+  { id: 'g-2', points: POLYGON.triangle, left: '68%', top: '70%', size: 520, depth: 0.16, spin: 62, reverse: true, stroke: 'color-mix(in srgb, var(--brand) 10%, transparent)' },
+  { id: 'g-3', points: POLYGON.quadA, left: '22%', top: '96%', size: 300, depth: 0.24, spin: 48, stroke: 'color-mix(in srgb, var(--brand) 9%, transparent)' },
+  { id: 'g-4', points: POLYGON.pentagon, left: '82%', top: '16%', size: 600, depth: 0.06, spin: 84, reverse: true, stroke: 'color-mix(in srgb, var(--brand) 10%, transparent)' },
+  { id: 'g-5', points: POLYGON.diamond, left: '44%', top: '36%', size: 240, depth: 0.2, spin: 44, stroke: 'color-mix(in srgb, var(--brand) 9%, transparent)' },
+  { id: 'g-6', points: POLYGON.quadB, left: '-12%', top: '10%', size: 420, depth: 0.08, spin: 70, stroke: 'color-mix(in srgb, var(--brand) 11%, transparent)' },
+  { id: 'g-7', points: POLYGON.hexagon, left: '56%', top: '112%', size: 340, depth: 0.3, spin: 52, reverse: true, stroke: 'color-mix(in srgb, var(--brand) 8%, transparent)' },
+  { id: 'g-8', points: POLYGON.triangle, left: '4%', top: '84%', size: 220, depth: 0.18, spin: 56, stroke: 'color-mix(in srgb, var(--brand) 9%, transparent)' },
 ];
 
 const MOBILE_SHAPES: GeoShape[] = [
-  { id: 'g-1', points: POLYGON.hexagon, left: '-18%', top: '58%', size: 300, depth: 0.06, spin: 76, stroke: 'rgba(255,70,85,0.06)' },
-  { id: 'g-4', points: POLYGON.pentagon, left: '68%', top: '12%', size: 340, depth: 0.04, spin: 84, reverse: true, stroke: 'rgba(255,70,85,0.05)' },
-  { id: 'g-8', points: POLYGON.triangle, left: '10%', top: '96%', size: 220, depth: 0.1, spin: 56, stroke: 'rgba(255,70,85,0.05)' },
+  { id: 'g-1', points: POLYGON.hexagon, left: '-18%', top: '58%', size: 300, depth: 0.06, spin: 76, stroke: 'color-mix(in srgb, var(--brand) 6%, transparent)' },
+  { id: 'g-4', points: POLYGON.pentagon, left: '68%', top: '12%', size: 340, depth: 0.04, spin: 84, reverse: true, stroke: 'color-mix(in srgb, var(--brand) 5%, transparent)' },
+  { id: 'g-8', points: POLYGON.triangle, left: '10%', top: '96%', size: 220, depth: 0.1, spin: 56, stroke: 'color-mix(in srgb, var(--brand) 5%, transparent)' },
 ];
 
 const DESKTOP_QUERY = '(min-width: 768px)';

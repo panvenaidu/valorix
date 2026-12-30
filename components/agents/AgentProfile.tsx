@@ -55,7 +55,7 @@ export function AgentProfile({ agent, prev, next }: { agent: Agent; prev?: Agent
             <nav aria-label="Breadcrumb" className={styles.crumbs}>
               <Link href="/catalog/agents">Agents</Link>
               <span aria-hidden="true">/</span>
-              <span aria-current="page" className="text-[#c7ced7]">{agent.displayName}</span>
+              <span aria-current="page" className="text-ink-2">{agent.displayName}</span>
             </nav>
             <h1 className={`${styles.profileName} display`}>{agent.displayName}</h1>
             <div className={styles.roleRow}>

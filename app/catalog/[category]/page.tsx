@@ -143,8 +143,8 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
           title={selected.label}
           aside={
             <div className="panel px-6 py-4">
-              <b className="display block text-5xl text-[#f3f1ec]">{total.toLocaleString()}</b>
-              <span className="mt-1 block text-[11px] font-bold tracking-[0.18em] text-[#8b94a1] uppercase">
+              <b className="display block text-5xl text-ink">{total.toLocaleString()}</b>
+              <span className="mt-1 block text-[11px] font-bold tracking-[0.18em] text-ink-3 uppercase">
                 {total === 1 ? 'Result' : 'Results'}
               </span>
             </div>
@@ -168,7 +168,7 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
         {selected.id === 'weapon-skins' && (
           <div className="glass rail mb-5">
           <nav className="rail-track no-scrollbar" data-lens="" aria-label="Filter by edition">
-            {[{ name: 'All', color: '#ff4655' }, ...Object.values(TIER_FALLBACK).sort((a, b) => b.rank - a.rank)].map((tier) => {
+            {[{ name: 'All', color: 'var(--brand)' }, ...Object.values(TIER_FALLBACK).sort((a, b) => b.rank - a.rank)].map((tier) => {
               const on = tier.name === 'All' ? !tierId : tierName?.toLowerCase() === tier.name.toLowerCase();
               const params = new URLSearchParams({ endpoint: selected.id, language, ...(q ? { q } : {}), ...(tier.name === 'All' ? {} : { tier: tier.name }) });
               return (
@@ -209,9 +209,9 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
             ))}
           </section>
         ) : (
-          <div className="border border-dashed border-white/10 px-6 py-16 text-center">
+          <div className="border border-dashed border-line px-6 py-16 text-center">
             <h2 className="display text-4xl">No matching records</h2>
-            <p className="text-text-tertiary mt-2 text-sm">
+            <p className="text-ink-3 mt-2 text-sm">
               Try a different search term or clear a filter.
             </p>
             <Link
@@ -251,10 +251,10 @@ function CatalogLoadError({ title, message }: { title: string; message?: string 
         Catalog unavailable
       </p>
       <h1 className="display mt-4 text-5xl">Could not load {title}</h1>
-      <p className="text-text-secondary mt-3 text-sm leading-6">
+      <p className="text-ink-2 mt-3 text-sm leading-6">
         The upstream catalog did not return data. Please try again in a moment.
       </p>
-      {message ? <p className="text-text-tertiary mt-3 text-xs">{message}</p> : null}
+      {message ? <p className="text-ink-3 mt-3 text-xs">{message}</p> : null}
       <Link
         href="/catalog"
         className="btn btn-primary mt-8"

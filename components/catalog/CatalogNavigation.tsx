@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { displayName, useSession } from '@/lib/auth';
+import { ThemeButton, ThemeChoice } from '@/components/layout/Theme';
 import { VALORANT_ENDPOINTS } from '@/lib/valorant-catalog';
 import styles from './catalog-frame.module.css';
 
@@ -31,16 +32,50 @@ const AUTH_PAGES = ['/login', '/signup', '/forgot-password', '/auth/callback', '
 
 function SearchIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
       <circle cx="10.5" cy="10.5" r="6.5" />
       <path d="m15.5 15.5 5 5" />
     </svg>
   );
 }
 
+/** Says when a near-black section is behind the bar, so the glass and its words can turn with it. */
+function useToneBehind(path: string) {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const under = new Set<Element>();
+    // A line across the page at the middle of the bar.
+    const watch = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => (entry.isIntersecting ? under.add(entry.target) : under.delete(entry.target)));
+        setDark(under.size > 0);
+      },
+      { rootMargin: `-30px 0px ${31 - window.innerHeight}px 0px` },
+    );
+    const known = new WeakSet<Element>();
+    const find = () =>
+      document.querySelectorAll('main .tone-dark[data-band]').forEach((element) => {
+        if (known.has(element)) return;
+        known.add(element);
+        watch.observe(element);
+      });
+    find();
+    const main = document.querySelector('main');
+    const changes = new MutationObserver(find);
+    if (main) changes.observe(main, { childList: true, subtree: true });
+    return () => {
+      changes.disconnect();
+      watch.disconnect();
+      setDark(false);
+    };
+  }, [path]);
+  return dark;
+}
+
 export function CatalogNavigation() {
   const path = usePathname();
   const router = useRouter();
+  const overDark = useToneBehind(path);
   const [menu, setMenu] = useState(false);
   const { session, ready: authReady } = useSession();
   const player = session ? displayName(session.user) : '';
@@ -142,48 +177,49 @@ export function CatalogNavigation() {
   let lastGroup = '';
   return (
     <header className={styles.header}>
-      <div className={`glass glass-bar ${styles.bar}`}>
-        <Link href="/" className={styles.logo} aria-label="Valorix home">
-          VALORIX
+      <div className={`${styles.bar} ${overDark && !menu ? 'tone-dark' : ''}`}>
+        <Link href="/" className={`wordmark ${styles.logo}`} aria-label="Valorix home">
+          Valorix
         </Link>
-        <nav className={styles.nav} data-lens="menu" aria-label="Primary navigation">
-          {links.map(([label, href]) => (
-            <Link key={href} href={href} aria-current={active === href ? 'page' : undefined}>
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <div className={styles.actions}>
-          <button className={`gel ${styles.trigger}`} onClick={openSearch} aria-label="Search Valorix">
+        <div className={`glass glass-bar ${styles.pill}`}>
+          <nav className={styles.nav} data-lens="menu" aria-label="Primary navigation">
+            {links.slice(1).map(([label, href]) => (
+              <Link key={href} href={href} aria-current={active === href ? 'page' : undefined}>
+                {label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+        <div className={`glass glass-bar ${styles.actions}`}>
+          <button type="button" className={`gel ${styles.tool}`} onClick={openSearch} aria-label="Search Valorix" title="Search (⌘ K)">
             <SearchIcon />
-            <span>Search</span>
-            <kbd>⌘ K</kbd>
           </button>
+          <ThemeButton className={`gel ${styles.tool}`} />
           {authReady && session ? (
-            <Link className={`gel ${styles.avatar}`} href="/account" aria-label={`Your account, ${player}`} aria-current={path === '/account' ? 'page' : undefined}>
-              <span aria-hidden="true">{player.slice(0, 1).toUpperCase()}</span>
+            <Link className={`gel ${styles.tool}`} href="/account" aria-label={`Your account, ${player}`} aria-current={path === '/account' ? 'page' : undefined}>
+              <span className={styles.avatar} aria-hidden="true">{player.slice(0, 1).toUpperCase()}</span>
             </Link>
           ) : (
-            <Link className={`gel ${styles.stats}`} href={AUTH_PAGES.includes(path) ? '/login' : `/login?next=${encodeURIComponent(path || '/')}`} aria-label="Sign in">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+            <Link className={`gel ${styles.tool} ${styles.sign}`} href={AUTH_PAGES.includes(path) ? '/login' : `/login?next=${encodeURIComponent(path || '/')}`} aria-label="Sign in">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.8" />
+                <path d="M4.5 20.2c1.3-3.8 4.2-5.6 7.5-5.6s6.2 1.8 7.5 5.6" />
               </svg>
               <span>Sign in</span>
             </Link>
           )}
           <button
             ref={menuButton}
-            className={`gel ${styles.menu}`}
+            type="button"
+            className={`gel ${styles.tool} ${styles.menu}`}
             onClick={() => setMenu(!menu)}
             aria-expanded={menu}
             aria-controls="mobile-sheet"
             aria-label={menu ? 'Close menu' : 'Open menu'}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" fill="none" aria-hidden="true">
-              <path d="M3 7h18" />
-              <path d="M3 12h18" />
-              <path d="M3 17h18" />
+            <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" fill="none" aria-hidden="true">
+              <path d="M4 9h16" />
+              <path d="M4 15h16" />
             </svg>
           </button>
         </div>
@@ -207,6 +243,9 @@ export function CatalogNavigation() {
           {session ? 'Account' : 'Sign in'}
           <small>{session ? player : 'Sync your stats'}</small>
         </Link>
+        <div className={styles.sheetTheme}>
+          <ThemeChoice tabIndex={menu ? 0 : -1} />
+        </div>
       </nav>
       <dialog
         ref={dialog}
@@ -239,7 +278,7 @@ export function CatalogNavigation() {
             spellCheck={false}
           />
           <button type="button" className={styles.esc} onClick={() => dialog.current?.close()}>
-            ESC
+            Close
           </button>
         </form>
         <div className={styles.results} role="listbox" aria-label="Results">
@@ -259,7 +298,6 @@ export function CatalogNavigation() {
                   onMouseEnter={() => setCursor(position)}
                   onClick={() => dialog.current?.close()}
                 >
-                  <span aria-hidden="true" />
                   {item.title}
                   <small>{item.group === 'collections' ? 'Collection' : item.group.slice(0, -1)}</small>
                 </Link>

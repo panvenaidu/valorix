@@ -89,7 +89,7 @@ export function AccountPage() {
     }
   }
 
-  if (!session) return <p className="py-20 text-center text-[#8f98a5]">Loading your account…</p>;
+  if (!session) return <p className="py-20 text-center text-ink-2">Loading your account…</p>;
 
   const wins = matches?.filter((m) => m.team_score > m.opponent_score).length ?? 0;
   const losses = matches?.filter((m) => m.team_score < m.opponent_score).length ?? 0;
@@ -104,15 +104,15 @@ export function AccountPage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl">
-      <header className="rise flex flex-wrap items-end justify-between gap-6 border-b border-white/[0.07] pb-8">
+      <header className="rise flex flex-wrap items-end justify-between gap-6 border-b border-line pb-8">
         <div className="flex items-center gap-5">
-          <span className="display grid size-20 place-items-center bg-[#ff4655] text-5xl text-white" aria-hidden="true">
+          <span className="display grid size-20 place-items-center bg-brand text-5xl text-white" aria-hidden="true">
             {name.slice(0, 1)}
           </span>
           <div>
             <span className="eyebrow">Your profile</span>
-            <h1 className="display mt-2 text-5xl text-[#f3f1ec] sm:text-6xl">{name}</h1>
-            <p className="mt-1 text-sm text-[#8f98a5]">
+            <h1 className="display mt-2 text-5xl text-ink sm:text-6xl">{name}</h1>
+            <p className="mt-1 text-sm text-ink-2">
               {session.user.email}
               {profile.main_agent ? ` · Main ${profile.main_agent}` : ''}
               {profile.rank ? ` · ${profile.rank}` : ''}
@@ -134,28 +134,28 @@ export function AccountPage() {
       <section className="stagger mt-8 grid grid-cols-3 gap-3" aria-label="Your numbers">
         {stats.map(([label, value]) => (
           <div key={label} className="panel p-5">
-            <p className="text-[10.5px] font-bold tracking-[0.18em] text-[#8b94a1] uppercase">{label}</p>
-            <p className="display mt-2 text-5xl text-[#f3f1ec]">{value}</p>
+            <p className="text-[10.5px] font-bold tracking-[0.18em] text-ink-3 uppercase">{label}</p>
+            <p className="display mt-2 text-5xl text-ink">{value}</p>
           </div>
         ))}
       </section>
 
       <div className="mt-6 grid gap-6 md:grid-cols-[1.2fr_1fr]">
         <form onSubmit={save} className="panel space-y-4 p-6">
-          <h2 className="display text-3xl text-[#f3f1ec]">Edit profile</h2>
-          <label className="block text-[11px] font-bold tracking-[0.16em] text-[#8b94a1] uppercase">
+          <h2 className="display text-3xl text-ink">Edit profile</h2>
+          <label className="block text-[11px] font-bold tracking-[0.16em] text-ink-3 uppercase">
             Player name
             <input name="display_name" defaultValue={profile.display_name ?? ''} key={profile.display_name ?? ''} maxLength={32} className="field mt-2" />
           </label>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-[11px] font-bold tracking-[0.16em] text-[#8b94a1] uppercase">
+            <label className="block text-[11px] font-bold tracking-[0.16em] text-ink-3 uppercase">
               Main agent
               <select name="main_agent" defaultValue={profile.main_agent ?? ''} key={`a${profile.main_agent}`} className="field mt-2">
                 <option value="">Not set</option>
                 {AGENT_NAMES.map((agent) => <option key={agent}>{agent}</option>)}
               </select>
             </label>
-            <label className="block text-[11px] font-bold tracking-[0.16em] text-[#8b94a1] uppercase">
+            <label className="block text-[11px] font-bold tracking-[0.16em] text-ink-3 uppercase">
               Rank
               <select name="rank" defaultValue={profile.rank ?? ''} key={`r${profile.rank}`} className="field mt-2">
                 <option value="">Not set</option>
@@ -165,13 +165,13 @@ export function AccountPage() {
           </div>
           <div className="flex items-center gap-4">
             <button className="btn btn-primary cursor-pointer" type="submit">Save</button>
-            <span role="status" className="text-sm text-[#8f98a5]">{status}</span>
+            <span role="status" className="text-sm text-ink-2">{status}</span>
           </div>
         </form>
         <div className="panel flex flex-col justify-between p-6">
           <div>
-            <h2 className="display text-3xl text-[#f3f1ec]">Match log</h2>
-            <p className="mt-2 text-sm leading-6 text-[#8f98a5]">Your matches are saved to your account, so they show on every device you sign in on.</p>
+            <h2 className="display text-3xl text-ink">Match log</h2>
+            <p className="mt-2 text-sm leading-6 text-ink-2">Your matches are saved to your account, so they show on every device you sign in on.</p>
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/performance" className="btn btn-primary">Log a match</Link>
@@ -180,22 +180,22 @@ export function AccountPage() {
         </div>
       </div>
 
-      <section className="panel mt-6 border border-[#ff4655]/25 p-6" aria-labelledby="delete-account">
-        <h2 id="delete-account" className="display text-3xl text-[#f3f1ec]">Delete account</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#a3acb8]">
+      <section className="panel mt-6 border border-brand/25 p-6" aria-labelledby="delete-account">
+        <h2 id="delete-account" className="display text-3xl text-ink">Delete account</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-2">
           This erases your profile, match log, lineups and every clip and photo you uploaded, including lineups you shared to Global. It cannot be undone. See the{' '}
-          <Link href="/privacy" className="text-[#ff6b77] underline underline-offset-2">privacy policy</Link> for details.
+          <Link href="/privacy" className="text-brand-ink underline underline-offset-2">privacy policy</Link> for details.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-4">
           <button
             type="button"
             disabled={deleting}
             onClick={deleteAccount}
-            className="btn cursor-pointer border border-[#ff4655]/60 text-[#ffb3ba] hover:bg-[#ff4655]/10 disabled:opacity-60"
+            className="btn cursor-pointer border border-brand/60 text-brand-ink hover:bg-brand/10 disabled:opacity-60"
           >
             {deleting ? 'Deleting…' : 'Delete my account'}
           </button>
-          {deleteError && <span role="alert" className="text-sm text-[#ffb3ba]">{deleteError}</span>}
+          {deleteError && <span role="alert" className="text-sm text-brand-ink">{deleteError}</span>}
         </div>
       </section>
     </div>

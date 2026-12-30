@@ -25,7 +25,7 @@ export function CatalogControls({
       method="get"
       className="panel mb-7 flex min-w-0 flex-wrap gap-3 p-3 sm:p-4"
     >
-      <label className="flex min-w-0 flex-[2_1_240px] flex-col gap-1.5 text-[10.5px] font-bold tracking-[0.16em] text-[#8b94a1] uppercase">
+      <label className="flex min-w-0 flex-[2_1_240px] flex-col gap-1.5 text-[10.5px] font-bold tracking-[0.16em] text-ink-3 uppercase">
         Search
         <input
           name="q"
@@ -40,7 +40,7 @@ export function CatalogControls({
         .map((control) => (
           <label
             key={control.name}
-            className="flex min-w-0 flex-[1_1_130px] flex-col gap-1.5 text-[10.5px] font-bold tracking-[0.16em] text-[#8b94a1] uppercase"
+            className="flex min-w-0 flex-[1_1_130px] flex-col gap-1.5 text-[10.5px] font-bold tracking-[0.16em] text-ink-3 uppercase"
           >
             {control.label}
             {control.type === 'text' ? (

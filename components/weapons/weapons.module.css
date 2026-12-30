@@ -22,15 +22,15 @@
   gap: 16px;
   margin-bottom: 18px;
   padding-bottom: 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
 }
 .groupHead h2 {
   font-size: clamp(40px, 4vw, 60px);
-  color: #f3f1ec;
+  color: var(--ink);
 }
 .groupHead span {
   font-size: 12px;
-  color: #ff6b77;
+  color: var(--brand-ink);
 }
 .list {
   display: grid;
@@ -45,18 +45,18 @@
   padding: 20px;
   border: 1px solid var(--g-line);
   background:
-    radial-gradient(80% 60% at 50% 55%, rgba(255, 255, 255, 0.04), transparent 70%),
-    #0f151c;
+    radial-gradient(80% 60% at 50% 55%, color-mix(in srgb, var(--ink) 4%, transparent), transparent 70%),
+    var(--card);
   transition:
     border-color 0.25s,
     background 0.25s,
     transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .card:hover {
-  border-color: rgba(255, 70, 85, 0.5);
+  border-color: color-mix(in srgb, var(--brand) 50%, transparent);
   background:
-    radial-gradient(80% 60% at 50% 55%, rgba(255, 70, 85, 0.12), transparent 70%),
-    #121a23;
+    radial-gradient(80% 60% at 50% 55%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 70%),
+    var(--card);
   transform: translateY(-4px);
 }
 .cardTop {
@@ -67,13 +67,13 @@
 }
 .cardName {
   font-size: 34px;
-  color: #f3f1ec;
+  color: var(--ink);
 }
 .cost {
   padding: 4px 8px;
   font-size: 11.5px;
-  color: #ece8e1;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
   white-space: nowrap;
 }
 .card > img {
@@ -91,7 +91,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   margin-top: auto;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
   padding-top: 14px;
 }
 .cardStats span {
@@ -100,14 +100,14 @@
 }
 .cardStats b {
   font: 700 24px/1 var(--font-display);
-  color: #f3f1ec;
+  color: var(--ink);
 }
 .cardStats small {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #8b94a1;
+  color: var(--ink-3);
 }
 
 /* Profile */
@@ -116,9 +116,9 @@
   isolation: isolate;
   overflow: hidden;
   background:
-    radial-gradient(60% 70% at 65% 60%, rgba(255, 70, 85, 0.16), transparent 70%),
-    linear-gradient(180deg, rgba(12, 18, 26, 0.45), rgba(9, 13, 18, 0.15));
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    radial-gradient(60% 70% at 65% 60%, color-mix(in srgb, var(--brand) 16%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--canvas) 45%, transparent), color-mix(in srgb, var(--canvas) 15%, transparent));
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
 }
 .heroGrid {
   position: absolute;
@@ -134,7 +134,7 @@
   font: 700 clamp(160px, 22vw, 400px) / 0.8 var(--font-display);
   text-transform: uppercase;
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(236, 232, 225, 0.06);
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--ink) 6%, transparent);
   white-space: nowrap;
   user-select: none;
 }
@@ -154,10 +154,10 @@
   font-weight: 650;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #8b94a1;
+  color: var(--ink-3);
 }
 .crumbs a:hover {
-  color: #fff;
+  color: var(--ink);
 }
 .heroRow {
   margin-top: 36px;
@@ -167,7 +167,7 @@
   margin: 14px 0 20px;
   font-size: clamp(96px, 12vw, 200px);
   letter-spacing: -0.035em;
-  color: #f3f1ec;
+  color: var(--ink);
 }
 .tags {
   display: flex;
@@ -180,14 +180,14 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #c7ced7;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.02);
+  color: var(--ink-2);
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  background: color-mix(in srgb, var(--ink) 2%, transparent);
 }
 .tags .price {
-  color: #fff;
-  background: #ff4655;
-  border-color: #ff4655;
+  color: var(--ink);
+  background: var(--brand);
+  border-color: var(--brand);
 }
 .heroGun {
   margin: auto 0 0 auto;
@@ -208,7 +208,7 @@
 .section h2 {
   margin-top: 12px;
   font-size: clamp(44px, 5vw, 76px);
-  color: #f3f1ec;
+  color: var(--ink);
 }
 .specGrid {
   display: grid;
@@ -233,28 +233,28 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #8a93a1;
+  color: var(--ink-3);
 }
 .barHead b {
   font-size: 15px;
-  color: #f3f1ec;
+  color: var(--ink);
   letter-spacing: 0;
 }
 .barHead small {
   margin-left: 2px;
   font-size: 11px;
-  color: #8b94a1;
+  color: var(--ink-3);
 }
 .barTrack {
   height: 6px;
-  background: rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
   position: relative;
   overflow: hidden;
 }
 .barTrack i {
   position: absolute;
   inset: 0 auto 0 0;
-  background: linear-gradient(90deg, #ff4655, #ff8a94);
+  background: linear-gradient(90deg, var(--brand), var(--brand-ink));
   transform-origin: left;
   animation: var(--m-bar);
 }
@@ -267,7 +267,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #8a93a1;
+  color: var(--ink-3);
 }
 .penBars {
   display: flex;
@@ -277,15 +277,15 @@
 .penBars i {
   width: 22px;
   height: 8px;
-  background: rgba(255, 255, 255, 0.08);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
   transform: skewX(-20deg);
 }
 .penBars i[data-on='true'] {
-  background: #ff4655;
+  background: var(--brand);
 }
 .penBars b {
   margin-left: 10px;
-  color: #f3f1ec;
+  color: var(--ink);
   letter-spacing: 0.08em;
 }
 .damage {
@@ -296,7 +296,7 @@
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #8a93a1;
+  color: var(--ink-3);
 }
 .damage table {
   width: 100%;
@@ -307,18 +307,18 @@
 .damage td {
   text-align: left;
   padding: 14px 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
 }
 .damage thead th {
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #8b94a1;
+  color: var(--ink-3);
 }
 .damage tbody th {
   font-size: 13px;
-  color: #c7ced7;
+  color: var(--ink-2);
   font-weight: 500;
 }
 .damage td {
@@ -330,10 +330,10 @@
   z-index: 1;
   font-size: 18px;
   font-weight: 700;
-  color: #f3f1ec;
+  color: var(--ink);
 }
 .damage td span[data-lethal='true'] {
-  color: #ff5b64;
+  color: var(--bad);
 }
 .damage td i {
   position: absolute;
@@ -341,12 +341,12 @@
   bottom: 6px;
   height: 3px;
   max-width: calc(100% - 20px);
-  background: rgba(255, 70, 85, 0.45);
+  background: color-mix(in srgb, var(--brand) 45%, transparent);
 }
 .note {
   margin-top: 14px;
   font-size: 12.5px;
-  color: #8b94a1;
+  color: var(--ink-3);
 }
 .skinBar {
   display: flex;
@@ -367,13 +367,13 @@
   padding: 18px;
   border: 1px solid var(--g-line);
   background:
-    radial-gradient(80% 60% at 50% 45%, rgba(255, 255, 255, 0.04), transparent 70%),
-    #0f151c;
+    radial-gradient(80% 60% at 50% 45%, color-mix(in srgb, var(--ink) 4%, transparent), transparent 70%),
+    var(--card);
   transition: border-color 0.2s;
   animation: var(--m-rise);
 }
 .skin:hover {
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: color-mix(in srgb, var(--ink) 20%, transparent);
 }
 .skin img {
   height: 84px;
@@ -385,7 +385,7 @@
 .skinName {
   font-size: 14px;
   font-weight: 650;
-  color: #e5e8ec;
+  color: var(--ink);
 }
 .skinMeta {
   flex-wrap: wrap;
@@ -395,7 +395,7 @@
   font-size: 10.5px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #8b94a1;
+  color: var(--ink-3);
 }
 @media (max-width: 980px) {
   .specGrid {

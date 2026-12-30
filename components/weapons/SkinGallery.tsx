@@ -31,12 +31,12 @@ export function SkinGallery({ skins }: { skins: Skin[] }) {
           aria-label="Search skins"
           style={{ maxWidth: 320 }}
         />
-        <span className="font-mono-hud text-xs text-[#8b94a1]">{visible.length} shown</span>
+        <span className="font-mono-hud text-xs text-ink-3">{visible.length} shown</span>
       </div>
       {tiers.length > 1 && (
         <div className="glass rail mb-5">
         <div className="rail-track no-scrollbar" data-lens="" role="group" aria-label="Filter by edition">
-          {[{ name: 'All', color: '#ff4655' }, ...tiers].map((item) => (
+          {[{ name: 'All', color: 'var(--brand)' }, ...tiers].map((item) => (
             <button
               key={item.name}
               type="button"
@@ -82,7 +82,7 @@ export function SkinGallery({ skins }: { skins: Skin[] }) {
           </button>
         </div>
       )}
-      {!visible.length && <p className="py-12 text-center text-[#8a93a1]">No skins match “{query}”.</p>}
+      {!visible.length && <p className="py-12 text-center text-ink-3">No skins match “{query}”.</p>}
     </div>
   );
 }

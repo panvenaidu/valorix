@@ -18,7 +18,7 @@ export function MapsBrowser({ maps }: { maps: GameMap[] }) {
       {groups.map((group) => (
       <section key={group.id} aria-labelledby={`maps-${group.id}`}>
       <span className="eyebrow">{group.eyebrow}</span>
-      <h2 id={`maps-${group.id}`} className="display mt-3 mb-6 text-5xl text-[#f3f1ec]">{group.title}</h2>
+      <h2 id={`maps-${group.id}`} className="display mt-3 mb-6 text-5xl text-ink">{group.title}</h2>
       <ul className={`${styles.grid} stagger`}>
         {group.list.map((map, index) => {
           const sites = mapSites(map);
@@ -55,7 +55,7 @@ export function MapsBrowser({ maps }: { maps: GameMap[] }) {
       {other.length > 0 && (
         <section aria-labelledby="modes-title">
           <span className="eyebrow">Other modes</span>
-          <h2 id="modes-title" className="display mt-3 text-5xl text-[#f3f1ec]">
+          <h2 id="modes-title" className="display mt-3 text-5xl text-ink">
             Practice and modes
           </h2>
           <ul className={styles.modes}>

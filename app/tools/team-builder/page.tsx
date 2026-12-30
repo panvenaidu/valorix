@@ -38,7 +38,7 @@ export default async function Page() {
       {agents.length ? (
         <TeamBuilder agents={agents} />
       ) : (
-        <p className="panel p-8 text-center text-[#8f98a5]">Agent data is not available right now. Try again in a moment.</p>
+        <p className="panel p-8 text-center text-ink-2">Agent data is not available right now. Try again in a moment.</p>
       )}
     </CatalogFrame>
   );

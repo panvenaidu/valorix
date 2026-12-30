@@ -20,7 +20,7 @@ export function WeaponsBrowser({ weapons }: { weapons: Weapon[] }) {
             <span className="font-mono-hud opacity-60">{group.items.length}</span>
           </a>
         ))}
-        <Link href="/catalog/weapons?endpoint=weapon-skins" className="chip" style={{ ['--chip' as string]: '#f6b545' }}>
+        <Link href="/catalog/weapons?endpoint=weapon-skins" className="chip" style={{ ['--chip' as string]: 'var(--warn)' }}>
           All skins →
         </Link>
       </nav>

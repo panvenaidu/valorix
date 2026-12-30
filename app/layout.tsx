@@ -6,7 +6,9 @@ import { ConsentBanner } from '@/components/layout/Consent';
 import { Backdrop } from '@/components/layout/Backdrop';
 import { Glass } from '@/components/layout/Glass';
 import { Motion } from '@/components/layout/Motion';
+import { THEME_SCRIPT } from '@/lib/theme';
 import './globals.css';
+import './theme.css';
 import './motion.css';
 import './glass.css';
 
@@ -54,7 +56,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: SITE_NAME,
-    statusBarStyle: 'black',
+    statusBarStyle: 'default',
   },
   formatDetection: { telephone: false },
   verification: {
@@ -64,7 +66,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0c1016',
+  themeColor: 'var(--card)',
   width: 'device-width',
   initialScale: 1,
 };
@@ -76,8 +78,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} dark`} suppressHydrationWarning>
-      <body className="bg-bg-primary text-text-primary flex min-h-screen flex-col font-sans antialiased">
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
+      <body className="bg-bg-primary text-ink flex min-h-screen flex-col font-sans antialiased">
         <Backdrop />
         {children}
         <Motion />

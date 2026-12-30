@@ -11,7 +11,7 @@ function Text({ text }: { text: string }) {
       {text.split(/(<(?:whitebold|debuffred|teal)>[\s\S]*?<\/>)/g).map((part, index) => {
         const match = /^<(whitebold|debuffred|teal)>([\s\S]*)<\/>$/.exec(part);
         if (!match) return part.replace(/<[^>]+>/g, '');
-        const color = match[1] === 'debuffred' ? '#ff6b77' : match[1] === 'teal' ? '#5eead4' : '#fff';
+        const color = match[1] === 'debuffred' ? 'var(--brand-ink)' : match[1] === 'teal' ? 'var(--good)' : '#fff';
         return (
           <strong key={index} style={{ color }}>
             {match[2]}

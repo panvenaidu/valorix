@@ -29,7 +29,7 @@ export type Lineup = {
 
 type View = { type: 'all' } | { type: 'starred' } | { type: 'folder'; name: string };
 const UNSORTED = 'Unsorted';
-const label = 'block text-[10.5px] font-bold tracking-[0.16em] text-[#8b94a1] uppercase';
+const label = 'block text-[10.5px] font-bold tracking-[0.16em] text-ink-3 uppercase';
 
 function uid() {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -155,15 +155,15 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: strin
   if (!session) {
     return (
       <section className="panel relative overflow-hidden p-8 text-center sm:p-12">
-        <h2 className="display text-5xl text-[#f3f1ec]">Save your {agent.name} lineups</h2>
-        <p className="mx-auto mt-3 max-w-md leading-7 text-[#a3acb8]">
+        <h2 className="display text-5xl text-ink">Save your {agent.name} lineups</h2>
+        <p className="mx-auto mt-3 max-w-md leading-7 text-ink-2">
           Upload short clips or a few screenshots, sort them into folders, star your favorites and find any of them in seconds. Share the best ones to Global.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link href={`/login?next=/lineups/${agent.uuid}`} className="btn btn-primary">Sign in</Link>
           <Link href={`/signup?next=/lineups/${agent.uuid}`} className="btn btn-ghost">Create free account</Link>
         </div>
-        <Link href={`/lineups/global?agent=${agent.uuid}`} className="mt-5 inline-block text-sm font-semibold text-[#ff6b77] hover:underline">Browse public {agent.name} lineups</Link>
+        <Link href={`/lineups/global?agent=${agent.uuid}`} className="mt-5 inline-block text-sm font-semibold text-brand-ink hover:underline">Browse public {agent.name} lineups</Link>
       </section>
     );
   }
@@ -175,7 +175,7 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: strin
       <div className="flex flex-wrap items-center gap-3">
         <label className="relative min-w-0 flex-1 basis-64">
           <span className="sr-only">Search lineups</span>
-          <svg className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#8b94a1]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <svg className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-3" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <circle cx="10.5" cy="10.5" r="6.5" />
             <path d="m15.5 15.5 5 5" />
           </svg>
@@ -220,7 +220,7 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: strin
       </div>
 
       {error && (
-        <p role="alert" className="border border-[#f6b545]/40 bg-[#f6b545]/10 px-4 py-3 text-sm text-[#f6d28a]">
+        <p role="alert" className="border border-warn/40 bg-warn/10 px-4 py-3 text-sm text-warn">
           {error}
         </p>
       )}
@@ -231,19 +231,19 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: strin
         </div>
       ) : rows.length === 0 ? (
         <div className="panel px-6 py-14 text-center">
-          <h2 className="display text-4xl text-[#f3f1ec]">No lineups yet</h2>
-          <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#8f98a5]">Add a clip of up to {VIDEO_MAX_SECONDS} seconds, or up to {PHOTO_MAX} screenshots that show where to stand and aim.</p>
+          <h2 className="display text-4xl text-ink">No lineups yet</h2>
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-ink-2">Add a clip of up to {VIDEO_MAX_SECONDS} seconds, or up to {PHOTO_MAX} screenshots that show where to stand and aim.</p>
           {!adding && <button type="button" onClick={() => setAdding(true)} className="btn btn-primary mt-6 cursor-pointer">+ Add your first lineup</button>}
         </div>
       ) : filtered.length === 0 ? (
-        <p className="panel px-6 py-10 text-center text-[#8f98a5]">Nothing matches that. Try another word or folder.</p>
+        <p className="panel px-6 py-10 text-center text-ink-2">Nothing matches that. Try another word or folder.</p>
       ) : (
         sections.map((section) => (
           <section key={section.name || 'list'} aria-label={section.name || 'Lineups'}>
             {section.name && (
               <h2 className="mb-3 flex items-baseline gap-3">
-                <span className="display text-3xl text-[#f3f1ec]">{section.name}</span>
-                <span className="text-xs text-[#8b94a1]">{section.items.length}</span>
+                <span className="display text-3xl text-ink">{section.name}</span>
+                <span className="text-xs text-ink-3">{section.items.length}</span>
               </h2>
             )}
             <Sortable
@@ -269,7 +269,7 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: strin
         ))
       )}
 
-      <p className="text-xs leading-5 text-[#8b94a1]">
+      <p className="text-xs leading-5 text-ink-3">
         Only you can see your lineups unless you share one to Global. Drag the dots on a card to change the order.
       </p>
 
@@ -390,11 +390,11 @@ function LineupCard({
   const [editing, setEditing] = useState(false);
   const listId = `folders-${row.id}`;
   return (
-    <article className={`panel overflow-hidden transition-[border-color,opacity] ${dragging ? 'border-[#ff4655] opacity-80' : ''}`}>
+    <article className={`panel overflow-hidden transition-[border-color,opacity] ${dragging ? 'border-brand opacity-80' : ''}`}>
       <div className="relative">
         <LineupMedia kind={row.kind} media={row.media} poster={row.poster} urls={urls} onOpen={onOpen} />
         {row.is_public && (
-          <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-[#3fd8b5] px-2.5 py-0.5 text-[10px] font-bold tracking-[0.14em] text-[#06130f] uppercase">Public</span>
+          <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-good px-2.5 py-0.5 text-[10px] font-bold tracking-[0.14em] text-[#06130f] uppercase">Public</span>
         )}
       </div>
       {editing ? (
@@ -433,23 +433,23 @@ function LineupCard({
             type="button"
             {...grip}
             aria-label={`Drag to reorder ${row.title}`}
-            className="mt-0.5 grid size-9 shrink-0 cursor-grab touch-none place-items-center text-[#8b94a1] select-none hover:text-white active:cursor-grabbing"
+            className="mt-0.5 grid size-9 shrink-0 cursor-grab touch-none place-items-center text-ink-3 select-none hover:text-ink active:cursor-grabbing"
           >
             <Grip />
           </button>
           <div className="min-w-0 flex-1">
-            <h3 className="truncate font-semibold text-[#eef0f3]">{row.title}</h3>
-            <p className="mt-0.5 truncate text-xs text-[#7c8592]">
+            <h3 className="truncate font-semibold text-ink">{row.title}</h3>
+            <p className="mt-0.5 truncate text-xs text-ink-3">
               {row.map}
               {row.folder && row.folder !== row.map ? ` · ${row.folder}` : ''} · {row.kind === 'video' ? 'Clip' : `${row.media.length} ${row.media.length === 1 ? 'photo' : 'photos'}`}
             </p>
-            {row.note && <p className="mt-1.5 line-clamp-2 text-sm text-[#a3acb8]">{row.note}</p>}
+            {row.note && <p className="mt-1.5 line-clamp-2 text-sm text-ink-2">{row.note}</p>}
           </div>
-          <button type="button" onClick={onStar} aria-pressed={row.starred} aria-label={row.starred ? 'Remove star' : 'Star this lineup'} className={`grid size-9 shrink-0 cursor-pointer place-items-center ${row.starred ? 'text-[#fad663]' : 'text-[#8b94a1] hover:text-white'}`}>
+          <button type="button" onClick={onStar} aria-pressed={row.starred} aria-label={row.starred ? 'Remove star' : 'Star this lineup'} className={`grid size-9 shrink-0 cursor-pointer place-items-center ${row.starred ? 'text-[#fad663]' : 'text-ink-3 hover:text-ink'}`}>
             <span key={String(row.starred)} className={row.starred ? 'pop' : undefined}><Star on={row.starred} /></span>
           </button>
           <details className="relative shrink-0">
-            <summary className="grid size-9 cursor-pointer list-none place-items-center text-xl leading-none text-[#8f98a5] hover:text-white" aria-label="More options">⋯</summary>
+            <summary className="grid size-9 cursor-pointer list-none place-items-center text-xl leading-none text-ink-2 hover:text-ink" aria-label="More options">⋯</summary>
             <div className="glass glass-thick pop-menu absolute right-0 bottom-10 z-10 w-48 origin-bottom-right overflow-hidden p-1.5 text-sm">
               {([
                 ['Edit', () => setEditing(true)],
@@ -464,12 +464,12 @@ function LineupCard({
                     (event.currentTarget.closest('details') as HTMLDetailsElement).open = false;
                     action();
                   }}
-                  className="block w-full cursor-pointer rounded-2xl px-3 py-2 text-left text-[#d5dae0] hover:bg-white/5"
+                  className="block w-full cursor-pointer rounded-2xl px-3 py-2 text-left text-ink-2 hover:bg-fill"
                 >
                   {text}
                 </button>
               ))}
-              <button type="button" onClick={onDelete} className="block w-full cursor-pointer rounded-2xl px-3 py-2 text-left text-[#ff6b77] hover:bg-white/5">Delete</button>
+              <button type="button" onClick={onDelete} className="block w-full cursor-pointer rounded-2xl px-3 py-2 text-left text-brand-ink hover:bg-fill">Delete</button>
             </div>
           </details>
         </div>
@@ -480,11 +480,11 @@ function LineupCard({
 
 function ShareToggle({ defaultChecked = false }: { defaultChecked?: boolean }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 border border-white/10 bg-white/[0.02] p-3">
+    <label className="flex cursor-pointer items-start gap-3 border border-line bg-fill p-3">
       <input type="checkbox" name="public" defaultChecked={defaultChecked} className="switch mt-0.5" />
       <span>
-        <span className="block text-sm font-semibold text-[#eef0f3]">Share to Global</span>
-        <span className="block text-xs leading-5 text-[#7c8592]">Anyone can find it in Global, with your display name. You can make it private again any time.</span>
+        <span className="block text-sm font-semibold text-ink">Share to Global</span>
+        <span className="block text-xs leading-5 text-ink-3">Anyone can find it in Global, with your display name. You can make it private again any time.</span>
       </span>
     </label>
   );
@@ -631,7 +631,7 @@ function AddLineup({
           key={kind}
           type="file"
           disabled={busy}
-          className="field mt-2 cursor-pointer file:mr-3 file:cursor-pointer file:border-0 file:bg-white/10 file:px-3 file:py-1.5 file:text-white"
+          className="field mt-2 cursor-pointer file:mr-3 file:cursor-pointer file:border-0 file:bg-fill file:px-3 file:py-1.5 file:text-white"
           accept={kind === 'video' ? 'video/mp4,video/quicktime,video/webm,video/*' : 'image/*'}
           multiple={kind === 'photos'}
           onChange={(event) => {
@@ -641,18 +641,18 @@ function AddLineup({
             setFiles(kind === 'photos' ? list.slice(0, PHOTO_MAX) : list.slice(0, 1));
           }}
         />
-        <span className="mt-2 block text-[12px] font-normal tracking-normal text-[#7c8592] normal-case">
+        <span className="mt-2 block text-[12px] font-normal tracking-normal text-ink-3 normal-case">
           {kind === 'video'
             ? `Up to ${VIDEO_MAX_SECONDS} seconds. Big clips are shrunk to 720p on your device first, without sound. Keep this screen open while it plays through once.`
             : 'Add them in order: where to stand, where to aim, where it lands.'}
         </span>
       </label>
-      <div ref={stage} className={preparing ? 'overflow-hidden border border-white/10' : 'hidden'} aria-hidden="true" />
+      <div ref={stage} className={preparing ? 'overflow-hidden border border-line' : 'hidden'} aria-hidden="true" />
       <label className={label}>Note (optional)
         <textarea name="note" className="field mt-2 min-h-20" maxLength={300} placeholder="e.g. Jump throw, aim at the top of the antenna" disabled={busy} />
       </label>
       <ShareToggle />
-      {error && <p role="alert" className="text-sm text-[#f6b545]">{error}</p>}
+      {error && <p role="alert" className="text-sm text-warn">{error}</p>}
       <button type="submit" disabled={busy} className="btn btn-primary w-full cursor-pointer disabled:cursor-wait disabled:opacity-60 sm:w-auto">
         {busy ? status || 'Working…' : 'Save lineup'}
       </button>

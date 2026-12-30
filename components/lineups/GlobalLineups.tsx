@@ -24,7 +24,7 @@ type PublicLineup = {
 };
 
 const PAGE = 24;
-const label = 'block text-[10.5px] font-bold tracking-[0.16em] text-[#8b94a1] uppercase';
+const label = 'block text-[10.5px] font-bold tracking-[0.16em] text-ink-3 uppercase';
 
 export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agents: GlobalAgent[]; maps: string[]; initialAgent: string; initialMap: string }) {
   const { session } = useSession();
@@ -109,7 +109,7 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
         <label className="relative block">
           <span className="sr-only">Search Global lineups</span>
-          <svg className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#8b94a1]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <svg className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-3" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <circle cx="10.5" cy="10.5" r="6.5" />
             <path d="m15.5 15.5 5 5" />
           </svg>
@@ -137,7 +137,7 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
         </div>
       </div>
 
-      {error && <p role="alert" className="border border-[#f6b545]/40 bg-[#f6b545]/10 px-4 py-3 text-sm text-[#f6d28a]">{error}</p>}
+      {error && <p role="alert" className="border border-warn/40 bg-warn/10 px-4 py-3 text-sm text-warn">{error}</p>}
 
       {loading && rows.length === 0 ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -145,8 +145,8 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
         </div>
       ) : rows.length === 0 ? (
         <div className="panel px-6 py-14 text-center">
-          <h2 className="display text-4xl text-[#f3f1ec]">Nothing here yet</h2>
-          <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#8f98a5]">
+          <h2 className="display text-4xl text-ink">Nothing here yet</h2>
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-ink-2">
             No public lineups{agentInfo ? ` for ${agentInfo.name}` : ''}{map ? ` on ${map}` : ''} yet. Save one and switch on Share to Global to be the first.
           </p>
           <Link href={agentInfo ? `/lineups/${agentInfo.uuid}` : '/lineups'} className="btn btn-primary mt-6">Add a lineup</Link>
@@ -163,17 +163,17 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
                     <div className="flex items-start gap-3 p-3">
                       {who && (
                         // eslint-disable-next-line @next/next/no-img-element -- remote agent icon
-                        <img src={who.icon} alt="" className="size-10 shrink-0 rounded-xl border border-white/10 object-cover" style={{ boxShadow: `inset 0 -2px 0 ${who.color}` }} />
+                        <img src={who.icon} alt="" className="size-10 shrink-0 rounded-xl border border-line object-cover" style={{ boxShadow: `inset 0 -2px 0 ${who.color}` }} />
                       )}
                       <div className="min-w-0 flex-1">
-                        <h3 className="truncate font-semibold text-[#eef0f3]">{row.title}</h3>
-                        <p className="mt-0.5 truncate text-xs text-[#7c8592]">
+                        <h3 className="truncate font-semibold text-ink">{row.title}</h3>
+                        <p className="mt-0.5 truncate text-xs text-ink-3">
                           {who?.name ?? 'Agent'} · {row.map} · by {row.author || 'Player'}
                         </p>
-                        {row.note && <p className="mt-1.5 line-clamp-3 text-sm text-[#a3acb8]">{row.note}</p>}
+                        {row.note && <p className="mt-1.5 line-clamp-3 text-sm text-ink-2">{row.note}</p>}
                       </div>
                       {session && session.user.id !== row.user_id && (
-                        <button type="button" onClick={() => report(row)} className="shrink-0 cursor-pointer px-1 py-1 text-xs text-[#8b94a1] hover:text-[#ff6b77]">
+                        <button type="button" onClick={() => report(row)} className="shrink-0 cursor-pointer px-1 py-1 text-xs text-ink-3 hover:text-brand-ink">
                           Report
                         </button>
                       )}
@@ -192,7 +192,7 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
           )}
         </>
       )}
-      <p className="text-xs leading-5 text-[#8b94a1]">Lineups here were shared by players. Report anything that&apos;s wrong or not OK, and it&apos;s hidden after a few reports.</p>
+      <p className="text-xs leading-5 text-ink-3">Lineups here were shared by players. Report anything that&apos;s wrong or not OK, and it&apos;s hidden after a few reports.</p>
       <Lightbox src={lightbox} onClose={() => setLightbox(null)} />
     </div>
   );

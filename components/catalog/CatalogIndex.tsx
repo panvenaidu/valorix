@@ -76,8 +76,8 @@ export function CatalogIndex({ query }: { query: string }) {
       <header className="rise mb-10 flex flex-wrap items-end justify-between gap-6">
         <div>
           <span className="eyebrow">{query ? 'Search' : 'Everything in the game'}</span>
-          <h1 className="display mt-3.5 text-[clamp(60px,8vw,128px)] text-[#f3f1ec]">{query ? 'Results' : 'Catalog'}</h1>
-          <p className="mt-3.5 max-w-xl leading-relaxed text-[#8f98a5]">
+          <h1 className="display mt-3.5 text-[clamp(60px,8vw,128px)] text-ink">{query ? 'Results' : 'Catalog'}</h1>
+          <p className="mt-3.5 max-w-xl leading-relaxed text-ink-2">
             {query
               ? `${visible.length} matching categories for “${query}”.`
               : 'Agents, maps and weapons, plus every cosmetic, rank, contract and season in one place.'}
@@ -99,7 +99,7 @@ export function CatalogIndex({ query }: { query: string }) {
               key={slug}
               href={`/catalog/${slug}`}
               data-fx=""
-              className="group relative isolate flex h-64 items-end overflow-hidden border border-white/[0.14] bg-[radial-gradient(80%_70%_at_50%_40%,rgba(255,70,85,0.18),#0f151c)] p-6 hover:border-[#ff4655]/50"
+              className="group relative isolate flex h-64 items-end overflow-hidden border border-line bg-[radial-gradient(80%_70%_at_50%_40%,color-mix(in_srgb,var(--brand)_18%,transparent),#0f151c)] p-6 hover:border-brand/50"
             >
               <Image
                 fill
@@ -108,10 +108,10 @@ export function CatalogIndex({ query }: { query: string }) {
                 alt=""
                 className={`-z-10 transition-transform duration-700 group-hover:scale-105 ${slug === 'weapons' ? 'object-contain p-10' : 'object-cover object-[50%_25%]'}`}
               />
-              <span className="absolute inset-0 -z-10 bg-gradient-to-t from-[#090d12] via-[#090d12]/30 to-transparent" />
+              <span className="absolute inset-0 -z-10 bg-gradient-to-t from-canvas via-canvas/30 to-transparent" />
               <span>
-                <span className="block text-[10.5px] font-bold tracking-[0.2em] text-[#ff6b77] uppercase">Featured</span>
-                <span className="display mt-2 block text-6xl text-[#f3f1ec]">{slug}</span>
+                <span className="block text-[10.5px] font-bold tracking-[0.2em] text-brand-ink uppercase">Featured</span>
+                <span className="display mt-2 block text-6xl text-ink">{slug}</span>
               </span>
             </Link>
           ))}
@@ -119,21 +119,21 @@ export function CatalogIndex({ query }: { query: string }) {
       )}
       <section aria-label="Collections">
         {!query && (
-          <div className="mb-5 flex items-baseline gap-4 border-b border-white/[0.07] pb-4">
-            <h2 className="display text-5xl text-[#f3f1ec]">All collections</h2>
-            <span className="font-mono-hud text-xs text-[#ff6b77]">{visible.length}</span>
+          <div className="mb-5 flex items-baseline gap-4 border-b border-line pb-4">
+            <h2 className="display text-5xl text-ink">All collections</h2>
+            <span className="font-mono-hud text-xs text-brand-ink">{visible.length}</span>
           </div>
         )}
-        {!visible.length && <p className="py-12 text-center text-[#8a93a1]">Try another name, such as maps or weapon skins.</p>}
+        {!visible.length && <p className="py-12 text-center text-ink-3">Try another name, such as maps or weapon skins.</p>}
         <div className="stagger grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {visible.map((group) => (
-            <article key={group.slug} className="panel group relative flex flex-col p-6 transition-colors hover:border-white/20">
+            <article key={group.slug} className="panel group relative flex flex-col p-6 transition-colors hover:border-line">
               <h3>
-                <Link className="display text-3xl text-[#f3f1ec] after:absolute after:inset-0 group-hover:text-white" href={`/catalog/${group.slug}`}>
+                <Link className="display text-3xl text-ink after:absolute after:inset-0 group-hover:text-ink" href={`/catalog/${group.slug}`}>
                   {group.title}
                 </Link>
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#8a93a1]">{group.description}</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink-3">{group.description}</p>
               {group.collections.some((item) => item.id !== group.slug) && (
                 <div className="relative z-10 mt-4 flex flex-wrap gap-2">
                   {group.collections
@@ -145,7 +145,7 @@ export function CatalogIndex({ query }: { query: string }) {
                     ))}
                 </div>
               )}
-              <span aria-hidden="true" className="absolute top-5 right-5 text-[#8b94a1] transition-colors group-hover:text-[#ff4655]">
+              <span aria-hidden="true" className="absolute top-5 right-5 text-ink-3 transition-colors group-hover:text-brand">
                 ↗
               </span>
             </article>

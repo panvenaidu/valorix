@@ -1,6 +1,8 @@
 /* Living backgrounds: one canvas behind the page, a different scene for each section. Scenes answer to
    scrolling, the pointer and taps. This file is loaded after the page is ready, so it never delays it. */
 
+import { THEME_EVENT } from './theme';
+
 type Ctx = CanvasRenderingContext2D;
 type Rgb = string; // "255,70,85"
 type Frame = {
@@ -19,15 +21,27 @@ type Frame = {
   py: number;
   near: number;
 };
-type Scene = { glow: [Rgb, Rgb]; word?: string; draw: (f: Frame) => void };
+type Scene = { glow: [Rgb, Rgb]; draw: (f: Frame) => void };
 
-const RED = '255,70,85';
-const CREAM = '236,232,225';
-const TEAL = '86,214,196';
-const AMBER = '246,181,69';
-const VIOLET = '150,132,255';
-const BLUE = '104,168,255';
-const BASE = '#090d12';
+// The two lights, the line colour and the ground of the theme in use, read from app/theme.css.
+let RED = '0,113,227';
+let DEEP = '116,170,240';
+let CREAM = '62,84,120';
+let TEAL = DEEP;
+let AMBER = CREAM;
+let VIOLET = RED;
+let BLUE = DEEP;
+let BASE = '#ffffff';
+let dark = false;
+function readTheme() {
+  const style = getComputedStyle(document.documentElement);
+  const read = (name: string, fallback: string) => style.getPropertyValue(name).replace(/\s/g, '') || fallback;
+  dark = document.documentElement.dataset.theme === 'dark';
+  RED = VIOLET = read('--bg-one', RED);
+  DEEP = TEAL = BLUE = read('--bg-two', DEEP);
+  CREAM = AMBER = read('--bg-ink', CREAM);
+  BASE = read('--bg-ground', BASE);
+}
 const TAU = Math.PI * 2;
 
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
@@ -61,56 +75,16 @@ function diamond(c: Ctx, x: number, y: number, r: number) {
   c.closePath();
 }
 
-/** Home: flying through gates and shards. Scrolling hits the throttle, scrolling up reverses. */
-function rush(): Scene {
-  const shards = list(110, () => ({ a: rnd(0, TAU), d: rnd(0.12, 1.15), z: Math.random(), r: rnd(1.5, 5), color: Math.random() < 0.4 ? RED : CREAM }));
-  let gate = 0;
-  return {
-    glow: [RED, '143,28,42'],
-    draw({ c, w, h, dt, v, px, py, near }) {
-      const x = w * 0.5 + (px - w * 0.5) * 0.16 * near;
-      const y = h * 0.44 + (py - h * 0.5) * 0.16 * near;
-      const span = Math.hypot(w, h) * 0.32;
-      const speed = 0.045 + v * 1.1;
-      gate = mod(gate + dt * speed * 0.9, 1);
-      for (let i = 0; i < 6; i++) {
-        const k = mod(i / 6 + gate, 1);
-        const size = span * 0.12 * 26 ** k;
-        c.strokeStyle = `rgba(${i % 3 ? CREAM : RED},${(i % 3 ? 0.13 : 0.34) * Math.sin(k * Math.PI)})`;
-        c.lineWidth = 1 + k * 2.2;
-        diamond(c, x, y, size);
-        c.stroke();
-      }
-      for (const s of shards) {
-        s.z = mod(s.z + dt * speed * (0.7 + s.d * 0.5), 1);
-        const near2 = 0.06 + (1 - s.z) * 1.1;
-        const far = near2 + 0.018 + Math.abs(v) * 0.34;
-        const dx = Math.cos(s.a) * s.d * span;
-        const dy = Math.sin(s.a) * s.d * span;
-        const alpha = Math.min(1, s.z * 1.7) * 0.6;
-        const sx = x + dx / near2;
-        const sy = y + dy / near2;
-        if (sx < -60 || sx > w + 60 || sy < -60 || sy > h + 60) continue;
-        line(c, sx, sy, x + dx / far, y + dy / far, s.color, alpha * 0.6, Math.min(3, s.r * 0.28 / near2));
-        c.fillStyle = `rgba(${s.color},${alpha})`;
-        diamond(c, sx, sy, Math.min(7, (s.r * 0.42) / near2));
-        c.fill();
-      }
-    },
-  };
-}
-
-/** Agents: silk ribbons of energy in the role colours, or the agent's own colours on a profile. */
-function ribbons(colors: Rgb[], word?: string): Scene {
+/** Home and agents: slow silk ribbons that twist as you scroll, in an agent's own colours on their page. */
+function ribbons(colors: Rgb[]): Scene {
   let swell = 0;
   return {
     glow: [colors[0]!, colors[1] ?? RED],
-    word,
     draw({ c, w, h, t, y, v, px, py, near }) {
       swell += (Math.abs(v) - swell) * 0.08;
       const step = Math.max(26, w / 44);
       const threads = w < 700 ? 9 : 13;
-      c.globalCompositeOperation = 'lighter';
+      c.globalCompositeOperation = dark ? 'lighter' : 'source-over';
       colors.forEach((color, k) => {
         const base = h * (0.2 + (k / Math.max(1, colors.length - 1)) * 0.66);
         const phase = k * 1.9 + y * 0.0022 * (k % 2 ? -1 : 1);
@@ -136,10 +110,9 @@ function ribbons(colors: Rgb[], word?: string): Scene {
 }
 
 /** Maps: a landscape that rolls forward as you scroll, with a recon pulse sweeping over it. */
-function terrain(word?: string): Scene {
+function terrain(): Scene {
   return {
-    glow: [TEAL, '40,86,110'],
-    word,
+    glow: [DEEP, RED],
     draw({ c, w, h, t, y, px, near }) {
       const rows = 24;
       const cols = w < 700 ? 22 : 38;
@@ -185,7 +158,7 @@ function terrain(word?: string): Scene {
 }
 
 /** Weapons: tracer fire, and a crosshair that spreads while you scroll, like firing on the move. */
-function tracers(word?: string): Scene {
+function tracers(): Scene {
   type Shot = { x: number; y: number; s: number; size: number; color: Rgb };
   let shots: Shot[] = [];
   let sparks: { x: number; y: number; vx: number; vy: number; life: number }[] = [];
@@ -194,8 +167,7 @@ function tracers(word?: string): Scene {
   let aimX = -1;
   let aimY = -1;
   return {
-    glow: ['255,120,70', RED],
-    word,
+    glow: [RED, DEEP],
     draw({ c, w, h, t, dt, y, v, px, py, near }) {
       const slope = -0.16;
       due += dt * (3.2 + Math.abs(v) * 46);
@@ -203,7 +175,7 @@ function tracers(word?: string): Scene {
         due -= 1;
         if (shots.length > 40) continue;
         const flip = v < -0.05 ? -1 : 1;
-        shots.push({ x: flip > 0 ? -160 : w + 160, y: rnd(-0.05, 1.25) * h, s: flip * rnd(1100, 2300), size: rnd(1, 2.6), color: Math.random() < 0.55 ? '255,170,96' : RED });
+        shots.push({ x: flip > 0 ? -160 : w + 160, y: rnd(-0.05, 1.25) * h, s: flip * rnd(1100, 2300), size: rnd(1, 2.6), color: Math.random() < 0.55 ? DEEP : RED });
         bloom = Math.min(1, bloom + 0.05);
       }
       shots = shots.filter((shot) => {
@@ -256,7 +228,7 @@ function tracers(word?: string): Scene {
 }
 
 /** Lineups: throws arcing to their marks. Scrolling carries each throw along its path. */
-function throws(word?: string): Scene {
+function throws(): Scene {
   const plan = [
     { x0: 0.04, x1: 0.74, y1: 0.34, top: 0.02, color: RED },
     { x0: 0.96, x1: 0.2, y1: 0.55, top: 0.12, color: TEAL },
@@ -266,7 +238,6 @@ function throws(word?: string): Scene {
   ];
   return {
     glow: [RED, TEAL],
-    word,
     draw({ c, w, h, t, y, px, py, near }) {
       const sway = (px / w - 0.5) * near * 40;
       const rise = (py / h - 0.5) * near * 24;
@@ -323,12 +294,11 @@ function throws(word?: string): Scene {
 }
 
 /** Team builder: five hubs in role colours, linked to each other and to whatever is near your pointer. */
-function squad(word?: string): Scene {
+function squad(): Scene {
   const colors = [RED, AMBER, VIOLET, TEAL, CREAM];
   const nodes = list(58, (i) => ({ x: Math.random(), y: Math.random(), z: rnd(0.25, 1), vx: rnd(-1, 1), vy: rnd(-1, 1), color: colors[i % 5]! }));
   return {
     glow: [VIOLET, TEAL],
-    word,
     draw({ c, w, h, t, dt, y, v, px, py, near }) {
       const reach = clamp(w * 0.11, 92, 158);
       const used = nodes.slice(0, w < 700 ? 34 : 58);
@@ -375,11 +345,10 @@ function squad(word?: string): Scene {
 }
 
 /** Match log: a level meter along the bottom that jumps when you scroll, under two rolling score lines. */
-function meter(word?: string): Scene {
+function meter(): Scene {
   let push = 0;
   return {
     glow: [RED, BLUE],
-    word,
     draw({ c, w, h, t, y, v, px, near }) {
       push += (Math.abs(v) - push) * 0.14;
       for (let i = 1; i < 7; i++) line(c, 0, (h * i) / 7, w, (h * i) / 7, CREAM, 0.045);
@@ -417,11 +386,10 @@ function meter(word?: string): Scene {
 }
 
 /** Upcoming: a radar waiting for a signal. Scrolling turns the dish. */
-function radar(word?: string): Scene {
+function radar(): Scene {
   const blips = list(16, () => ({ a: rnd(0, TAU), d: rnd(0.12, 0.95) }));
   return {
     glow: [AMBER, RED],
-    word,
     draw({ c, w, h, t, y, px, py, near }) {
       const x = w * (w < 700 ? 0.5 : 0.7) + (px - w / 2) * 0.05 * near;
       const cy = h * 0.58 + (py - h / 2) * 0.05 * near;
@@ -462,12 +430,11 @@ function radar(word?: string): Scene {
 }
 
 /** Catalog, bundles, ranks and cards: cut crystals drifting at different depths and turning as you scroll. */
-function crystals(word?: string): Scene {
+function crystals(): Scene {
   const stones = list(17, (i) => ({ x: (i + rnd(0.1, 0.9)) / 17, y: Math.random(), z: rnd(0.25, 1), spin: rnd(-1, 1), tilt: rnd(-0.5, 0.5), color: [VIOLET, RED, TEAL, AMBER, CREAM][i % 5]! })).sort((a, b) => a.z - b.z);
   const edges = [[0, 1], [1, 2], [2, 3], [3, 0]] as const;
   return {
     glow: [VIOLET, RED],
-    word,
     draw({ c, w, h, t, y, v, px, py, near }) {
       for (const stone of w < 700 ? stones.filter((_, i) => i % 2 === 0) : stones) {
         const size = (24 + stone.z * 78) * (w < 700 ? 0.8 : 1);
@@ -510,10 +477,9 @@ function crystals(word?: string): Scene {
 }
 
 /** Account, sign-in and legal pages: a shield of hexagons that lights up around you and as you scroll. */
-function shield(word?: string): Scene {
+function shield(): Scene {
   return {
     glow: [RED, BLUE],
-    word,
     draw({ c, w, h, t, y, v, px, py, near }) {
       const r = w < 700 ? 27 : 38;
       const stepX = r * 1.732;
@@ -563,16 +529,16 @@ function agentColors(): Rgb[] {
 
 function sceneFor(path: string): Scene {
   const [first = '', second = '', third] = path.split('/').filter(Boolean);
-  if (!first) return rush();
-  if (first === 'lineups') return throws(second && second !== 'global' ? undefined : second ? 'Global' : 'Lineups');
-  if (first === 'tools') return squad('Team five');
-  if (first === 'performance') return meter('Stats');
-  if (first === 'upcoming') return radar('Soon');
+  if (!first) return ribbons([RED, DEEP, CREAM]);
+  if (first === 'lineups') return throws();
+  if (first === 'tools') return squad();
+  if (first === 'performance') return meter();
+  if (first === 'upcoming') return radar();
   if (first === 'catalog') {
-    if (second === 'agents') return third ? ribbons([...agentColors(), RED].slice(0, 3)) : ribbons([RED, AMBER, VIOLET, TEAL], 'Agents');
-    if (second === 'maps') return terrain(third ? undefined : 'Maps');
-    if (second === 'weapons') return tracers(third ? undefined : 'Arsenal');
-    return crystals(third ? undefined : 'Collect');
+    if (second === 'agents') return third ? ribbons([...agentColors(), RED].slice(0, 3)) : ribbons([DEEP, RED, CREAM]);
+    if (second === 'maps') return terrain();
+    if (second === 'weapons') return tracers();
+    return crystals();
   }
   return shield();
 }
@@ -591,13 +557,12 @@ export type Backdrop = { show: (path: string) => void; stop: () => void };
 export function startBackdrop(canvas: HTMLCanvasElement, still: boolean): Backdrop {
   const c = canvas.getContext('2d')!;
   const f: Frame = { c, w: 1, h: 1, t: 0, dt: 0, y: window.scrollY, v: 0, px: 0, py: 0, near: 0 };
+  readTheme();
   let scene = shield();
   let move = parallax();
   let ratio = 1;
   let best = Math.min(window.devicePixelRatio || 1, 1.5);
-  let bursts: { x: number; y: number; at: number; spin: number }[] = [];
-  let wordArt: HTMLCanvasElement | null = null;
-  let wordFor = '';
+  let bursts: { x: number; y: number; at: number }[] = [];
   let targetX = 0;
   let targetY = 0;
   let presence = 0;
@@ -611,7 +576,7 @@ export function startBackdrop(canvas: HTMLCanvasElement, still: boolean): Backdr
   let shown = 0;
 
   const glows = new Map<Rgb, HTMLCanvasElement>();
-  const glow = (color: Rgb, strength = 0.3) => {
+  const glow = (color: Rgb, strength = dark ? 0.26 : 0.17) => {
     let art = glows.get(color);
     if (!art) {
       art = document.createElement('canvas');
@@ -638,38 +603,6 @@ export function startBackdrop(canvas: HTMLCanvasElement, still: boolean): Backdr
     canvas.width = Math.round(w * ratio);
     canvas.height = Math.round(h * ratio);
     c.setTransform(ratio, 0, 0, ratio, 0, 0);
-    wordFor = '';
-  };
-
-  /** The section's name, huge and in outline, sliding sideways as you scroll. */
-  const drawWord = () => {
-    if (!scene.word) return;
-    const tall = Math.round(clamp(f.w * 0.3, 150, 440));
-    const key = `${scene.word}${tall}`;
-    if (wordFor !== key) {
-      wordFor = key;
-      wordArt = null;
-      const word = scene.word.toUpperCase();
-      void document.fonts.load('700 100px "Barlow Condensed"').then(() => {
-        if (wordFor !== key) return;
-        const art = document.createElement('canvas');
-        const g = art.getContext('2d')!;
-        const font = `700 ${tall}px "Barlow Condensed", sans-serif`;
-        g.font = font;
-        art.width = Math.ceil(g.measureText(word).width + tall * 0.55);
-        art.height = Math.ceil(tall * 1.05);
-        g.font = font;
-        g.textBaseline = 'middle';
-        g.lineWidth = 1.6;
-        g.strokeStyle = `rgba(${CREAM},0.13)`;
-        g.strokeText(word, 4, art.height / 2);
-        wordArt = art;
-        if (still) paint();
-      });
-    }
-    if (!wordArt) return;
-    const wide = wordArt.width;
-    for (let x = -mod(f.y * 0.55 + f.t * 9, wide); x < f.w; x += wide) c.drawImage(wordArt, x, f.h * 0.66 - wordArt.height / 2);
   };
 
   const paint = () => {
@@ -680,27 +613,20 @@ export function startBackdrop(canvas: HTMLCanvasElement, still: boolean): Backdr
     const [one, two] = scene.glow;
     c.drawImage(glow(one), f.w * (0.12 + lean * 0.14) - spread / 2, f.h * 0.16 - spread / 2 + Math.cos(f.y * 0.0009) * f.h * 0.12, spread, spread);
     c.drawImage(glow(two), f.w * (0.92 - lean * 0.2) - spread / 2, f.h * 0.86 - spread / 2 - Math.sin(f.y * 0.0013) * f.h * 0.14, spread, spread);
-    drawWord();
     scene.draw(f);
-    // A soft shadow under the page title keeps the intro text easy to read.
-    const calm = clamp(1 - f.y / (f.h * 0.5), 0, 1);
-    if (calm && scene.word) {
-      c.globalAlpha = calm;
-      c.drawImage(glow('9,13,18', 0.95), f.w * -0.32, f.h * -0.3, f.w * (f.w < 700 ? 1.7 : 1.05), f.h * 1.02);
-      c.globalAlpha = 1;
-    }
+    // The ground colour washes back over the scene, so it stays quieter than anything in front of it,
+    // and more so at the top, where the page title is.
+    const calm = clamp(1 - f.y / (f.h * 0.6), 0, 1);
+    c.globalAlpha = (dark ? 0.42 : 0.5) + calm * 0.12;
+    c.fillStyle = BASE;
+    c.fillRect(0, 0, f.w, f.h);
+    c.globalAlpha = 1;
     bursts = bursts.filter((burst) => {
-      const k = (f.t - burst.at) / 0.8;
+      const k = (f.t - burst.at) / 1.1;
       if (k > 1 || k < 0) return false;
       const out = 1 - (1 - k) ** 3;
-      ring(c, burst.x, burst.y, out * 150, one, (1 - k) * 0.7, 2.4 * (1 - k) + 0.4);
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * TAU + burst.spin;
-        const far = out * (i % 2 ? 170 : 110);
-        c.fillStyle = `rgba(${i % 3 ? one : CREAM},${1 - k})`;
-        diamond(c, burst.x + Math.cos(a) * far, burst.y + Math.sin(a) * far, 6 * (1 - k));
-        c.fill();
-      }
+      ring(c, burst.x, burst.y, out * 170, one, (1 - k) * 0.3, 1.5);
+      ring(c, burst.x, burst.y, out * 110, one, (1 - k) * 0.2, 1);
       return true;
     });
   };
@@ -762,7 +688,7 @@ export function startBackdrop(canvas: HTMLCanvasElement, still: boolean): Backdr
   const onTouch = (event: TouchEvent) => event.touches[0] && point(event.touches[0].clientX, event.touches[0].clientY);
   const onLeave = () => (presence = 0);
   const onTap = (event: MouseEvent) => {
-    if (bursts.length < 6) bursts.push({ x: event.clientX, y: event.clientY, at: f.t, spin: Math.random() });
+    if (bursts.length < 6) bursts.push({ x: event.clientX, y: event.clientY, at: f.t});
     lastInput = performance.now();
   };
   const onResize = () => {
@@ -785,9 +711,20 @@ export function startBackdrop(canvas: HTMLCanvasElement, still: boolean): Backdr
     document.addEventListener('visibilitychange', onHide);
   }
   size(true);
+  let shownPath = '/';
+  const onTheme = () => {
+    readTheme();
+    glows.clear();
+    scene = sceneFor(shownPath);
+    f.t = 12;
+    paint();
+    run();
+  };
+  window.addEventListener(THEME_EVENT, onTheme);
 
   return {
     show(path) {
+      shownPath = path;
       scene = sceneFor(path);
       move = parallax();
       f.t = 12;
@@ -800,6 +737,7 @@ export function startBackdrop(canvas: HTMLCanvasElement, still: boolean): Backdr
       cancelAnimationFrame(raf);
       window.clearTimeout(wait);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener(THEME_EVENT, onTheme);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('touchstart', onTouch);
       window.removeEventListener('touchmove', onTouch);

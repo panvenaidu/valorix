@@ -139,8 +139,8 @@ export async function renderFeatured(category: string, role?: string) {
 function Stat({ value, label }: { value: number; label: string }) {
   return (
     <div className="panel min-w-36 px-6 py-5">
-      <b className="display block text-6xl text-[#f3f1ec]">{value.toLocaleString()}</b>
-      <span className="mt-2 block text-[11px] font-bold tracking-[0.18em] text-[#8b94a1] uppercase">{label}</span>
+      <b className="display block text-6xl text-ink">{value.toLocaleString()}</b>
+      <span className="mt-2 block text-[11px] font-bold tracking-[0.18em] text-ink-3 uppercase">{label}</span>
     </div>
   );
 }

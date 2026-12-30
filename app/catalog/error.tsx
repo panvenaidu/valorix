@@ -19,10 +19,10 @@ export default function CatalogError({
         Catalog unavailable
       </p>
       <h1 className="mt-3 text-3xl font-bold">Something went wrong</h1>
-      <p className="text-text-secondary mt-3 text-sm">The catalog could not be loaded right now.</p>
+      <p className="text-ink-2 mt-3 text-sm">The catalog could not be loaded right now.</p>
       <div className="mt-6 flex gap-3">
         <button
-          className="bg-brand-dark hover:bg-[#c02232] rounded-lg px-4 py-2 text-sm font-semibold text-white"
+          className="bg-brand hover:bg-brand-hover rounded-lg px-4 py-2 text-sm font-semibold text-white"
           onClick={() => reset()}
         >
           Try again

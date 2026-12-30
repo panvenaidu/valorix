@@ -36,8 +36,8 @@ export function SegmentedBar({ segments, className }: SegmentedBarProps) {
               style={{ backgroundColor: ACCENT_COLOR[segment.accent] }}
               aria-hidden="true"
             />
-            <span className="text-text-tertiary text-[11px]">{segment.label}</span>
-            <span className="text-text-secondary text-[11px] font-medium tabular-nums">
+            <span className="text-ink-3 text-[11px]">{segment.label}</span>
+            <span className="text-ink-2 text-[11px] font-medium tabular-nums">
               {segment.percent}%
             </span>
           </li>

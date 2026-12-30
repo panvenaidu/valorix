@@ -43,7 +43,7 @@ export function InstallApp({ className = '' }: { className?: string }) {
     <div className={className}>
       <button
         type="button"
-        className="btn btn-ghost cursor-pointer"
+        className="btn btn-sm btn-ghost"
         onClick={async () => {
           if (promptEvent) {
             await promptEvent.prompt();
@@ -55,8 +55,8 @@ export function InstallApp({ className = '' }: { className?: string }) {
         Get the app
       </button>
       {tip && (
-        <p className="mt-3 max-w-xs text-sm leading-6 text-[#a3acb8]">
-          In Safari, tap the Share button, then <strong className="text-white">Add to Home Screen</strong>. Valorix then opens full screen like any other app.
+        <p className="t-small mt-3 max-w-xs">
+          In Safari, tap the Share button, then <strong className="text-ink">Add to Home Screen</strong>. Valorix then opens full screen like any other app.
         </p>
       )}
     </div>

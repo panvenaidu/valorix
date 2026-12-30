@@ -88,12 +88,12 @@ export default async function CatalogDetailPage({ params, searchParams }: PagePr
           <h1 className="mt-3 text-2xl font-bold">
             Could not load this {collection.label.toLowerCase()} record
           </h1>
-          <p className="text-text-secondary mt-3 text-sm leading-6">
+          <p className="text-ink-2 mt-3 text-sm leading-6">
             The record may have been removed or the upstream catalog is temporarily unavailable.
           </p>
           <Link
             href={collectionHref}
-            className="bg-brand-dark hover:bg-[#c02232] mt-6 inline-flex rounded-lg px-4 py-2 text-sm font-semibold text-white"
+            className="bg-brand hover:bg-brand-hover mt-6 inline-flex rounded-lg px-4 py-2 text-sm font-semibold text-white"
           >
             Back to {collection.label}
           </Link>

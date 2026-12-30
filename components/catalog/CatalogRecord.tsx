@@ -88,21 +88,21 @@ export function CatalogRecord({ record, title, locale, backHref, collectionHref 
   const callouts = recordObject && Array.isArray(recordObject.callouts) ? recordObject.callouts : [];
   return (
     <article className="mx-auto w-full max-w-6xl">
-      <nav aria-label="Breadcrumb" className="mb-7 flex items-center gap-2 text-sm text-text-tertiary">
+      <nav aria-label="Breadcrumb" className="mb-7 flex items-center gap-2 text-sm text-ink-3">
         {collectionLink ? (
           <>
-            <a className="transition-colors hover:text-text-primary" href={collectionLink}>
+            <a className="transition-colors hover:text-ink" href={collectionLink}>
               Catalog
             </a>
             <span aria-hidden="true">/</span>
           </>
         ) : null}
-        <span aria-current="page" className="truncate text-text-secondary">
+        <span aria-current="page" className="truncate text-ink-2">
           {title || inferTitle(record) || 'Record'}
         </span>
       </nav>
 
-      <section aria-label="Record overview" className="mb-6 overflow-hidden rounded-xl border border-white/10 bg-white/[0.025]">
+      <section aria-label="Record overview" className="mb-6 overflow-hidden rounded-xl border border-line bg-fill">
         {mapBanner ? (
           <a href={heroImage} target="_blank" rel="noreferrer" className="relative isolate flex min-h-48 flex-col justify-end overflow-hidden p-6 sm:min-h-64 sm:p-9">
             {/* eslint-disable-next-line @next/next/no-img-element -- small copy from /art */}
@@ -113,20 +113,20 @@ export function CatalogRecord({ record, title, locale, backHref, collectionHref 
           </a>
         ) : <div className={`grid min-w-0 ${heroImage ? 'lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]' : ''}`}>
           {heroImage ? (
-            <a href={heroImage} target="_blank" rel="noreferrer" className="group flex min-h-64 items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,rgba(255,70,85,0.15),rgba(20,20,28,0.88)_72%)] p-6 sm:min-h-80">
+            <a href={heroImage} target="_blank" rel="noreferrer" className="group flex min-h-64 items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--brand)_15%,transparent),color-mix(in_srgb,var(--canvas)_88%,transparent)_72%)] p-6 sm:min-h-80">
               {/* eslint-disable-next-line @next/next/no-img-element -- Arbitrary API hosts cannot be enumerated in next.config. */}
               <img {...artSet(heroImage, [480, 960, 1280], '(max-width:1024px) 90vw, 520px')} alt={title || inferTitle(record) || 'Record artwork'} loading="eager" className="max-h-[32rem] max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]" />
             </a>
           ) : null}
           <div className="min-w-0 p-6 sm:p-8">
             {role ? <p className="mb-3 text-xs font-semibold tracking-[0.18em] text-brand uppercase">{role}</p> : null}
-            <h1 className="font-display break-words text-5xl font-bold uppercase text-text-primary sm:text-6xl">{title || inferTitle(record) || 'Untitled record'}</h1>
-            {description ? <p className="mt-4 max-w-2xl whitespace-pre-wrap text-sm leading-7 text-text-secondary sm:text-base">{description}</p> : null}
+            <h1 className="font-display break-words text-5xl font-bold uppercase text-ink sm:text-6xl">{title || inferTitle(record) || 'Untitled record'}</h1>
+            {description ? <p className="mt-4 max-w-2xl whitespace-pre-wrap text-sm leading-7 text-ink-2 sm:text-base">{description}</p> : null}
             {weaponStats ? <WeaponStats value={weaponStats} /> : null}
             {abilities.length ? <AbilityList abilities={abilities} locale={locale} /> : null}
             {!description && !role && !weaponStats && !abilities.length && !callouts.length && highlights.length ? (
               <dl className="mt-6 space-y-4">
-                {highlights.map(([key, value]) => <div key={key}><dt className="mb-1 text-[10px] font-semibold tracking-[0.15em] text-text-tertiary uppercase">{displayLabel(key)}</dt><dd className="text-sm leading-relaxed text-text-primary"><RecordValue value={value} locale={locale} depth={1} root /></dd></div>)}
+                {highlights.map(([key, value]) => <div key={key}><dt className="mb-1 text-[10px] font-semibold tracking-[0.15em] text-ink-3 uppercase">{displayLabel(key)}</dt><dd className="text-sm leading-relaxed text-ink"><RecordValue value={value} locale={locale} depth={1} root /></dd></div>)}
               </dl>
             ) : null}
           </div>
@@ -174,7 +174,7 @@ function abilityText(text: string) {
   return text.split(/(<(?:whitebold|debuffred|teal)>[\s\S]*?<\/>)/g).map((part, index) => {
     const match = /^<(whitebold|debuffred|teal)>([\s\S]*)<\/>$/.exec(part);
     if (!match) return part;
-    const color = match[1] === 'debuffred' ? 'text-brand-light' : match[1] === 'teal' ? 'text-teal-300' : 'text-text-primary';
+    const color = match[1] === 'debuffred' ? 'text-brand-light' : match[1] === 'teal' ? 'text-teal-300' : 'text-ink';
     return <strong className={color} key={index}>{match[2]}</strong>;
   });
 }
@@ -196,7 +196,7 @@ function AbilityList({ abilities, locale }: { abilities: Record<string, unknown>
                 {name}
                 <span aria-hidden="true" className="ml-auto text-xl text-brand-light group-open:rotate-45">+</span>
               </summary>
-              <p className="whitespace-pre-wrap pb-4 text-sm leading-6 text-text-secondary">{detail ? abilityText(detail) : 'No description available.'}</p>
+              <p className="whitespace-pre-wrap pb-4 text-sm leading-6 text-ink-2">{detail ? abilityText(detail) : 'No description available.'}</p>
             </details>
           );
         })}
@@ -210,7 +210,7 @@ function WeaponStats({ value }: { value: Record<string, unknown> }) {
   const stats = keys.filter((key) => value[key] !== undefined && value[key] !== null);
   const damage = Array.isArray(value.damageRanges) ? value.damageRanges.filter(isObject) : [];
   if (!stats.length && !damage.length) return null;
-  return <div className="mt-7"><h2 className="mb-3 text-[10px] font-semibold tracking-[0.16em] text-text-tertiary uppercase">Weapon stats</h2>{stats.length ? <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">{stats.map((key) => <div key={key} className="rounded-xl border border-white/[0.08] bg-black/15 px-3 py-2"><dt className="text-[10px] text-text-tertiary">{displayLabel(key)}</dt><dd className="mt-1 font-mono text-sm tabular-nums text-text-primary">{String(value[key])}</dd></div>)}</dl> : null}{damage.length ? <div className="mt-3 overflow-x-auto rounded-xl border border-white/[0.08]"><table className="w-full min-w-[26rem] text-left text-xs"><thead className="bg-white/[0.04] text-text-tertiary"><tr><th className="px-3 py-2">Range</th><th className="px-3 py-2">Head</th><th className="px-3 py-2">Body</th><th className="px-3 py-2">Leg</th></tr></thead><tbody>{damage.map((range, index) => <tr key={index} className="border-t border-white/[0.07] text-text-primary"><td className="px-3 py-2">{String(range.rangeStartMeters ?? '—')}–{String(range.rangeEndMeters ?? '—')} m</td>{['headDamage', 'bodyDamage', 'legDamage'].map((key) => <td key={key} className="px-3 py-2 font-mono tabular-nums">{String(range[key] ?? '—')}</td>)}</tr>)}</tbody></table></div> : null}</div>;
+  return <div className="mt-7"><h2 className="mb-3 text-[10px] font-semibold tracking-[0.16em] text-ink-3 uppercase">Weapon stats</h2>{stats.length ? <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">{stats.map((key) => <div key={key} className="rounded-xl border border-line bg-black/15 px-3 py-2"><dt className="text-[10px] text-ink-3">{displayLabel(key)}</dt><dd className="mt-1 font-mono text-sm tabular-nums text-ink">{String(value[key])}</dd></div>)}</dl> : null}{damage.length ? <div className="mt-3 overflow-x-auto rounded-xl border border-line"><table className="w-full min-w-[26rem] text-left text-xs"><thead className="bg-fill text-ink-3"><tr><th className="px-3 py-2">Range</th><th className="px-3 py-2">Head</th><th className="px-3 py-2">Body</th><th className="px-3 py-2">Leg</th></tr></thead><tbody>{damage.map((range, index) => <tr key={index} className="border-t border-line text-ink"><td className="px-3 py-2">{String(range.rangeStartMeters ?? '—')}–{String(range.rangeEndMeters ?? '—')} m</td>{['headDamage', 'bodyDamage', 'legDamage'].map((key) => <td key={key} className="px-3 py-2 font-mono tabular-nums">{String(range[key] ?? '—')}</td>)}</tr>)}</tbody></table></div> : null}</div>;
 }
 
 function mapPoint(map: Record<string, unknown>, location: unknown) {
@@ -247,13 +247,13 @@ function CalloutList({ map, callouts, locale }: { map: Record<string, unknown>; 
         </div>}
         <div>
           {icon && <>
-            <label className="block text-sm text-text-secondary md:hidden">Show on map
-              <select value={selected} onChange={event => setSelected(Number(event.target.value))} className="mt-2 block w-full rounded-md border bg-bg-secondary p-3 text-base text-text-primary">
+            <label className="block text-sm text-ink-2 md:hidden">Show on map
+              <select value={selected} onChange={event => setSelected(Number(event.target.value))} className="mt-2 block w-full rounded-md border bg-bg-secondary p-3 text-base text-ink">
                 {places.map(({name}, index) => <option key={index} value={index}>{name}</option>)}
               </select>
             </label>
             <p aria-live="polite" className="mb-4 hidden text-xl font-semibold md:block">{current.name}</p>
-            {!current.point && <p className="my-2 text-sm text-text-secondary">No coordinates available for this callout.</p>}
+            {!current.point && <p className="my-2 text-sm text-ink-2">No coordinates available for this callout.</p>}
           </>}
           <div className={icon ? 'hidden flex-wrap gap-2 md:flex' : 'flex flex-wrap gap-2'}>
             {places.map(({name}, index) => icon ?
@@ -298,18 +298,18 @@ function RecordValue({
   depth: number;
   root?: boolean;
 }) {
-  if (value === null) return <span className="italic text-text-tertiary">null</span>;
+  if (value === null) return <span className="italic text-ink-3">null</span>;
   if (typeof value === 'boolean') {
-    return <span className="rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-xs text-info">{String(value)}</span>;
+    return <span className="rounded-md bg-fill px-2 py-0.5 font-mono text-xs text-info">{String(value)}</span>;
   }
   if (typeof value === 'number') return <span className="font-mono text-sm tabular-nums text-emerald-300">{String(value)}</span>;
   if (typeof value === 'string') return <StringValue value={value} />;
 
   if (depth >= MAX_DEPTH) {
     return (
-      <details className="rounded-lg border border-white/10 bg-black/20 p-3">
-        <summary className="cursor-pointer text-xs text-text-secondary">Deep value · show raw JSON</summary>
-        <pre className="mt-3 max-h-[32rem] overflow-auto whitespace-pre-wrap break-words text-xs text-text-tertiary">
+      <details className="rounded-lg border border-line bg-black/20 p-3">
+        <summary className="cursor-pointer text-xs text-ink-2">Deep value · show raw JSON</summary>
+        <pre className="mt-3 max-h-[32rem] overflow-auto whitespace-pre-wrap break-words text-xs text-ink-3">
           {safeStringify(value)}
         </pre>
       </details>
@@ -328,23 +328,23 @@ function RecordValue({
     const content = <ObjectValue value={value} locale={locale} depth={depth} root={root} />;
     return root ? content : <ExpandableValue summary={`Object · ${summarize(value)}`} content={content} />;
   }
-  return <span className="text-text-tertiary">{String(value)}</span>;
+  return <span className="text-ink-3">{String(value)}</span>;
 }
 
 function ExpandableValue({ summary, content }: { summary: string; content: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="rounded-xl border border-white/[0.08] bg-white/[0.025]">
+    <div className="rounded-xl border border-line bg-fill">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-text-secondary hover:text-text-primary"
+        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-ink-2 hover:text-ink"
       >
         <span aria-hidden="true" className="w-3 text-brand">{open ? '−' : '+'}</span>
         {summary}
       </button>
-      {open ? <div className="border-t border-white/[0.07] p-3">{content}</div> : null}
+      {open ? <div className="border-t border-line p-3">{content}</div> : null}
     </div>
   );
 }
@@ -364,19 +364,19 @@ function ObjectValue({
   const [shown, setShown] = useState(PAGE_SIZE);
   const visibleEntries = entries.slice(0, shown);
 
-  if (!entries.length) return <span className="italic text-text-tertiary">Empty object</span>;
+  if (!entries.length) return <span className="italic text-ink-3">Empty object</span>;
 
   return (
-    <div className={root ? 'overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025]' : 'space-y-2'}>
+    <div className={root ? 'overflow-hidden rounded-2xl border border-line bg-fill' : 'space-y-2'}>
       {root ? null : <span className="sr-only">Object with {entries.length} fields</span>}
       <dl className={root ? 'divide-y divide-white/[0.07]' : 'space-y-2'}>
         {visibleEntries.map(([key, child]) => (
           <div
             key={key}
-            className={root ? 'grid gap-2 px-4 py-4 sm:grid-cols-[minmax(10rem,0.32fr)_minmax(0,1fr)] sm:gap-6 sm:px-6' : 'rounded-xl border border-white/[0.07] bg-white/[0.025] p-3'}
+            className={root ? 'grid gap-2 px-4 py-4 sm:grid-cols-[minmax(10rem,0.32fr)_minmax(0,1fr)] sm:gap-6 sm:px-6' : 'rounded-xl border border-line bg-fill p-3'}
           >
-            <dt className="break-words text-sm font-medium text-text-secondary">{displayLabel(key)}</dt>
-            <dd className="min-w-0 break-words text-sm text-text-primary">
+            <dt className="break-words text-sm font-medium text-ink-2">{displayLabel(key)}</dt>
+            <dd className="min-w-0 break-words text-sm text-ink">
               <RecordValue value={child} locale={locale} depth={depth + 1} />
             </dd>
           </div>
@@ -391,12 +391,12 @@ function ObjectValue({
 
 function ArrayValue({ value, locale, depth, root }: { value: unknown[]; locale?: string; depth: number; root: boolean }) {
   const [shown, setShown] = useState(PAGE_SIZE);
-  if (value.length === 0) return <span className="italic text-text-tertiary">Empty list</span>;
+  if (value.length === 0) return <span className="italic text-ink-3">Empty list</span>;
   return (
     <div className={root ? 'space-y-3' : 'space-y-2'}>
       {value.slice(0, shown).map((item, index) => (
-        <div key={index} className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3 sm:p-4">
-          <p className="mb-2 font-mono text-[11px] text-text-tertiary">[{index}]</p>
+        <div key={index} className="rounded-xl border border-line bg-fill p-3 sm:p-4">
+          <p className="mb-2 font-mono text-[11px] text-ink-3">[{index}]</p>
           <RecordValue value={item} locale={locale} depth={depth + 1} />
         </div>
       ))}
@@ -414,14 +414,14 @@ function LocalizedValue({ value, locale, depth }: { value: Record<string, unknow
     || '';
   const [selected, setSelected] = useState(initial);
   return (
-    <div className="rounded-xl border border-white/10 bg-black/15 p-3 sm:p-4">
+    <div className="rounded-xl border border-line bg-black/15 p-3 sm:p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <span className="text-xs font-medium uppercase tracking-wider text-text-tertiary">Localized value</span>
-        <label className="flex items-center gap-2 text-xs text-text-secondary">
+        <span className="text-xs font-medium uppercase tracking-wider text-ink-3">Localized value</span>
+        <label className="flex items-center gap-2 text-xs text-ink-2">
           Language
           <select
             aria-label="Language"
-            className="max-w-48 rounded-lg border border-white/10 bg-[#171720] px-2.5 py-1.5 text-text-primary"
+            className="max-w-48 rounded-lg border border-line bg-[#171720] px-2.5 py-1.5 text-ink"
             value={selected}
             onChange={(event) => setSelected(event.target.value)}
           >
@@ -431,8 +431,8 @@ function LocalizedValue({ value, locale, depth }: { value: Record<string, unknow
       </div>
       <RecordValue value={value[selected]} locale={locale} depth={depth + 1} />
       {locales.length > 1 ? (
-        <details className="mt-4 border-t border-white/[0.08] pt-3">
-          <summary className="cursor-pointer text-xs text-text-tertiary">View all {locales.length} languages</summary>
+        <details className="mt-4 border-t border-line pt-3">
+          <summary className="cursor-pointer text-xs text-ink-3">View all {locales.length} languages</summary>
           <div className="mt-3 space-y-3">
             {locales.filter((key) => key !== selected).map((key) => (
               <div key={key} className="border-l border-brand/40 pl-3">
@@ -455,7 +455,7 @@ function StringValue({ value }: { value: string }) {
         <a href={value} target="_blank" rel="noreferrer" className="inline-block max-w-full">
           {/* Native image keeps arbitrary catalog hosts usable without remote image configuration. */}
           {/* eslint-disable-next-line @next/next/no-img-element -- Catalog image URLs use arbitrary API hosts. */}
-          <img src={value} alt="Catalog image" loading="lazy" className="max-h-[32rem] max-w-full rounded-lg border border-white/10 object-contain" />
+          <img src={value} alt="Catalog image" loading="lazy" className="max-h-[32rem] max-w-full rounded-lg border border-line object-contain" />
         </a>
         <MediaLink href={value} label="Open image" />
       </figure>
@@ -472,7 +472,7 @@ function StringValue({ value }: { value: string }) {
     return <a href={value} target={value.startsWith('/') || /^(mailto:|tel:)/i.test(value) ? undefined : '_blank'} rel="noreferrer" className="break-all text-info underline decoration-info/40 underline-offset-4 hover:decoration-info">{value}</a>;
   }
   if (value.length > LONG_TEXT_LIMIT) return <LongText value={value} />;
-  return <span className="whitespace-pre-wrap">{value === '' ? <span className="italic text-text-tertiary">Empty string</span> : value}</span>;
+  return <span className="whitespace-pre-wrap">{value === '' ? <span className="italic text-ink-3">Empty string</span> : value}</span>;
 }
 
 function LongText({ value }: { value: string }) {
@@ -493,9 +493,9 @@ function MediaLink({ href, label }: { href: string; label: string }) {
 
 function ShowMore({ count, onClick }: { count: number; onClick: () => void }) {
   return (
-    <div className="border-t border-white/[0.07] px-4 py-3">
+    <div className="border-t border-line px-4 py-3">
       <button type="button" onClick={onClick} className="text-xs font-medium text-info hover:underline">
-        Show next {Math.min(count, PAGE_SIZE)} fields <span className="text-text-tertiary">({count.toLocaleString()} remaining)</span>
+        Show next {Math.min(count, PAGE_SIZE)} fields <span className="text-ink-3">({count.toLocaleString()} remaining)</span>
       </button>
     </div>
   );

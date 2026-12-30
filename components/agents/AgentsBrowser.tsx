@@ -52,7 +52,7 @@ export function AgentsBrowser({ agents, initialRole }: { agents: AgentCard[]; in
               className="chip"
               aria-pressed={role === name}
               onClick={() => setRole(name)}
-              style={{ ['--chip' as string]: name === 'All' ? '#ff4655' : roleColor(name) }}
+              style={{ ['--chip' as string]: name === 'All' ? 'var(--brand)' : roleColor(name) }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- remote role icon */}
               {name !== 'All' && icons[name] && <img src={icons[name]} alt="" width={14} height={14} />}
@@ -127,7 +127,7 @@ export function AgentsBrowser({ agents, initialRole }: { agents: AgentCard[]; in
       ) : (
         <div className={styles.empty}>
           <p className="display text-4xl">No agents found</p>
-          <p className="mt-2 text-sm text-[#8a93a1]">Try another name or role.</p>
+          <p className="mt-2 text-sm text-ink-3">Try another name or role.</p>
           <button
             type="button"
             className="btn btn-ghost mt-6"

@@ -177,15 +177,15 @@ export function RecordCard({
   const agent = endpoint.category === 'agents';
   const map = endpoint.category === 'maps' || endpoint.category === 'bundles';
   const card = (
-    <article data-fx="" className="group relative h-full overflow-hidden border border-white/[0.14] bg-[#0f151c] hover:border-[#ff4655]/50 hover:bg-[#121a23]">
+    <article data-fx="" className="group relative h-full overflow-hidden border border-line bg-card hover:border-brand/50 hover:bg-card">
       {typeof image === 'string' && image.startsWith('https://') ? (
         <div
           className={
             agent
               ? 'aspect-[6/5] overflow-hidden bg-[radial-gradient(ellipse_at_bottom,#58313e,#15202d)]'
               : map
-                ? 'aspect-video overflow-hidden bg-[#121a24]'
-                : 'grid h-44 place-items-center overflow-hidden bg-[radial-gradient(70%_60%_at_50%_50%,rgba(255,255,255,0.05),transparent_70%)]'
+                ? 'aspect-video overflow-hidden bg-card'
+                : 'grid h-44 place-items-center overflow-hidden bg-[radial-gradient(70%_60%_at_50%_50%,color-mix(in_srgb,var(--ink)_5%,transparent),transparent_70%)]'
           }
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- Catalog imagery is served by arbitrary upstream hosts. */}
@@ -198,30 +198,30 @@ export function RecordCard({
           />
         </div>
       ) : (
-        <div className="grid h-20 place-items-center border-b border-white/[0.05] bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.02)_0_8px,transparent_8px_16px)]">
-          <span className="font-mono-hud text-[10px] tracking-[0.2em] text-[#8b94a1] uppercase">{endpoint.label}</span>
+        <div className="grid h-20 place-items-center border-b border-line bg-[repeating-linear-gradient(135deg,color-mix(in_srgb,var(--ink)_2%,transparent)_0_8px,transparent_8px_16px)]">
+          <span className="font-mono-hud text-[10px] tracking-[0.2em] text-ink-3 uppercase">{endpoint.label}</span>
         </div>
       )}
       <div className="p-4">
         <h2
           className={
             agent || map
-              ? 'display text-3xl break-words text-[#f3f1ec]'
-              : 'text-[15px] font-semibold break-words text-[#e5e8ec] group-hover:text-white'
+              ? 'display text-3xl break-words text-ink'
+              : 'text-[15px] font-semibold break-words text-ink group-hover:text-ink'
           }
         >
           {label}
         </h2>
         {agent && (
-          <p className="mt-1.5 text-[10.5px] font-bold tracking-[0.16em] text-[#ff6b77] uppercase">
+          <p className="mt-1.5 text-[10.5px] font-bold tracking-[0.16em] text-brand-ink uppercase">
             {roleName || 'Non-playable'}
           </p>
         )}
         {!agent && description && description.trim().toLowerCase() !== label.trim().toLowerCase() ? (
-          <p className="mt-2 line-clamp-2 text-[13px] leading-5 text-[#8a93a1]">{description}</p>
+          <p className="mt-2 line-clamp-2 text-[13px] leading-5 text-ink-3">{description}</p>
         ) : null}
       </div>
-      <span aria-hidden="true" className="absolute top-3 right-3 size-3 border-t-2 border-r-2 border-white/25 transition-all group-hover:size-4 group-hover:border-white/70" />
+      <span aria-hidden="true" className="absolute top-3 right-3 size-3 border-t-2 border-r-2 border-line transition-all group-hover:size-4 group-hover:border-line" />
     </article>
   );
   return href ? (
@@ -253,8 +253,8 @@ export function Pagination({
     return `${href}?${search.toString()}`;
   };
   return (
-    <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-6">
-      <p className="font-mono-hud text-xs tracking-[0.12em] text-[#8b94a1] uppercase">
+    <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
+      <p className="font-mono-hud text-xs tracking-[0.12em] text-ink-3 uppercase">
         Page {String(page).padStart(2, '0')} / {String(Math.max(pageCount, 1)).padStart(2, '0')}
       </p>
       <div className="flex gap-2">

@@ -6,9 +6,9 @@ type Loose = Record<string, unknown>;
 const text = (value: unknown) => (typeof value === 'string' && value ? value : null);
 
 const CEREMONY: Record<string, { what: string; example: string; color: string }> = {
-  ace: { what: 'You kill all five enemies in one round by yourself.', example: 'You hold B site alone and win a 1v5 with five kills.', color: '#ff4655' },
-  'team ace': { what: 'Every player on your team gets at least one kill in the same round.', example: 'Your five players each take one enemy down on the retake.', color: '#3fd8b5' },
-  clutch: { what: 'You win the round as the last player alive on your team.', example: 'You are the last one left in a 1v3 and defuse the spike.', color: '#f6b545' },
+  ace: { what: 'You kill all five enemies in one round by yourself.', example: 'You hold B site alone and win a 1v5 with five kills.', color: 'var(--brand)' },
+  'team ace': { what: 'Every player on your team gets at least one kill in the same round.', example: 'Your five players each take one enemy down on the retake.', color: 'var(--good)' },
+  clutch: { what: 'You win the round as the last player alive on your team.', example: 'You are the last one left in a 1v3 and defuse the spike.', color: 'var(--warn)' },
   flawless: { what: 'Your team wins the round without losing a single player.', example: 'You take A site 5v0 and nobody on your side dies.', color: '#a48bff' },
   thrifty: { what: 'You win a round while spending much less than the enemy team.', example: 'Your team wins a pistol-only eco against full rifles.', color: '#5a9fe2' },
   closer: { what: 'You get the final kill that wins the match.', example: 'On match point you take the last duel and the game ends.', color: '#fad663' },
@@ -23,9 +23,9 @@ export function CeremoniesView({ items }: { items: Loose[] }) {
     <ul className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {list.map((item) => {
         const info = CEREMONY[item.name.toLowerCase()];
-        const color = info?.color ?? '#8a93a1';
+        const color = info?.color ?? 'var(--ink-3)';
         return (
-          <li key={item.uuid} className="relative isolate overflow-hidden rounded-[22px] border border-white/[0.08] bg-[#0f151c] p-6">
+          <li key={item.uuid} className="relative isolate overflow-hidden rounded-[22px] border border-line bg-card p-6">
             <span
               aria-hidden="true"
               className="display pointer-events-none absolute -right-4 -bottom-6 -z-10 text-[120px] leading-none opacity-[0.12]"
@@ -35,10 +35,10 @@ export function CeremoniesView({ items }: { items: Loose[] }) {
             </span>
             <span className="block h-1 w-12" style={{ background: color }} />
             <h2 className="display mt-4 text-5xl" style={{ color }}>{item.name}</h2>
-            <p className="mt-3 text-[15px] leading-6 text-[#d8dde3]">{info?.what ?? 'An end-of-round banner the game shows for a big play.'}</p>
+            <p className="mt-3 text-[15px] leading-6 text-ink">{info?.what ?? 'An end-of-round banner the game shows for a big play.'}</p>
             {info && (
-              <p className="mt-3 border-l-2 pl-3 text-sm leading-6 text-[#8f98a5]" style={{ borderColor: color }}>
-                <b className="text-[#c3cad3]">Example: </b>
+              <p className="mt-3 border-l-2 pl-3 text-sm leading-6 text-ink-2" style={{ borderColor: color }}>
+                <b className="text-ink-2">Example: </b>
                 {info.example}
               </p>
             )}
@@ -71,11 +71,11 @@ export function ContractsView({ contracts, agents }: { contracts: Loose[]; agent
                 const href = contract ? `/catalog/contracts/${contract.uuid}` : `/catalog/agents/${agent.uuid}`;
                 return (
                   <li key={agent.uuid}>
-                    <Link href={href} className="group block overflow-hidden rounded-[18px] border border-white/[0.07] bg-[#0f151c] transition-colors hover:border-white/25">
+                    <Link href={href} className="group block overflow-hidden rounded-[18px] border border-line bg-card transition-colors hover:border-line">
                       {/* eslint-disable-next-line @next/next/no-img-element -- remote agent icon */}
                       <img {...artSet(agent.displayIcon, ICON_WIDTHS, '(max-width:640px) 46vw, (max-width:1024px) 31vw, 250px')} alt="" loading={role === ROLES[0] && index < 2 ? 'eager' : 'lazy'} fetchPriority={role === ROLES[0] && index < 2 ? 'high' : 'auto'} className="aspect-square w-full object-cover" />
-                      <span className="block px-3 pt-2 text-sm font-semibold text-[#e5e8ec]">{agent.displayName} Gear</span>
-                      <span className="block px-3 pb-3 text-[10.5px] font-bold tracking-[0.14em] uppercase" style={{ color: contract ? roleColor(role) : '#8b94a1' }}>
+                      <span className="block px-3 pt-2 text-sm font-semibold text-ink">{agent.displayName} Gear</span>
+                      <span className="block px-3 pb-3 text-[10.5px] font-bold tracking-[0.14em] uppercase" style={{ color: contract ? roleColor(role) : 'var(--ink-3)' }}>
                         {contract ? chapterCount(((contract.content as Loose)?.chapters as unknown[] | undefined)?.length ?? 0) : 'Details coming soon'}
                       </span>
                     </Link>
@@ -88,16 +88,16 @@ export function ContractsView({ contracts, agents }: { contracts: Loose[]; agent
       })}
       {other.length > 0 && (
         <section aria-labelledby="role-other">
-          <h2 id="role-other" className="display text-4xl text-[#f3f1ec]">Battle passes and events</h2>
+          <h2 id="role-other" className="display text-4xl text-ink">Battle passes and events</h2>
           <ul className="stagger mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {other.map((contract) => (
               <li key={String(contract.uuid)}>
-                <Link href={`/catalog/contracts/${contract.uuid}`} className="flex items-center gap-4 rounded-[18px] border border-white/[0.07] bg-[#0f151c] p-4 hover:border-white/25">
+                <Link href={`/catalog/contracts/${contract.uuid}`} className="flex items-center gap-4 rounded-[18px] border border-line bg-card p-4 hover:border-line">
                   {text(contract.displayIcon) && (
                     // eslint-disable-next-line @next/next/no-img-element -- remote contract icon
                     <img src={art(text(contract.displayIcon)!, 160)} alt="" loading="lazy" className="h-12 w-12 object-contain" />
                   )}
-                  <span className="text-sm font-semibold text-[#e5e8ec]">{text(contract.displayName)}</span>
+                  <span className="text-sm font-semibold text-ink">{text(contract.displayName)}</span>
                 </Link>
               </li>
             ))}
@@ -139,19 +139,19 @@ export function GameModesView({ modes, splash }: { modes: Loose[]; splash: Recor
         const scene = text(mode.listViewIconTall) ?? splash[name.toLowerCase()] ?? null;
         return (
           <li key={String(mode.uuid)}>
-            <Link href={`/catalog/gamemodes/${mode.uuid}`} className="group relative isolate block h-56 overflow-hidden rounded-[22px] border border-white/[0.08] bg-[#0f151c]">
+            <Link href={`/catalog/gamemodes/${mode.uuid}`} className="group relative isolate block h-56 overflow-hidden rounded-[22px] border border-line bg-card">
               {scene && (
                 // eslint-disable-next-line @next/next/no-img-element -- remote mode art
                 <img {...artSet(scene, [480, 640, 960], '(max-width:640px) 450px, 460px')} alt="" loading={index < 2 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'} className="absolute inset-0 -z-20 h-full w-full object-cover opacity-70 transition duration-700 group-hover:scale-105" />
               )}
-              <span className="absolute inset-0 -z-10 bg-gradient-to-t from-[#07090d] via-[#07090d]/60 to-transparent" />
+              <span className="absolute inset-0 -z-10 bg-gradient-to-t from-canvas via-canvas/60 to-transparent" />
               <span className="absolute inset-x-5 bottom-5">
                 {text(mode.displayIcon) && (
                   // eslint-disable-next-line @next/next/no-img-element -- remote mode icon
                   <img src={text(mode.displayIcon)!} alt="" className="mb-3 h-9 w-9 object-contain" />
                 )}
                 <span className="display block text-4xl text-white">{name}</span>
-                <span className="mt-1 block text-sm leading-5 text-[#c3cad3]">{MODE[name.toLowerCase()] ?? text(mode.description) ?? ''}</span>
+                <span className="mt-1 block text-sm leading-5 text-ink-2">{MODE[name.toLowerCase()] ?? text(mode.description) ?? ''}</span>
               </span>
             </Link>
           </li>
