@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { loadArt, shrinkArt } from '../lib/art-make.mjs';
 import { ART_ORIGIN, ART_PATH } from '../lib/art-path.mjs';
 
-const CACHE = '.next/cache/valorix-art-v2';
+const CACHE = '.next/cache/valorix-art-v3';
 const MONTH = 30 * 86_400_000;
 const DEADLINE = Date.now() + 150_000;
 const ICON = [160, 240, 320, 480];
