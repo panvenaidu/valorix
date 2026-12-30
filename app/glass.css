@@ -46,8 +46,9 @@
     linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.015) 46%, rgba(255, 255, 255, 0.05)),
     rgba(var(--g-ink), var(--g-tint, 0.46));
   box-shadow: var(--g-rim), var(--g-drop);
-  -webkit-backdrop-filter: blur(var(--g-blur, 9px)) brightness(var(--g-dim, 0.7)) saturate(1.9);
-  backdrop-filter: var(--g-bend, blur(0)) blur(var(--g-blur, 9px)) brightness(var(--g-dim, 0.7)) saturate(1.9);
+  -webkit-backdrop-filter: blur(var(--g-blur, 7px)) brightness(var(--g-dim, 0.72)) saturate(1.9);
+  /* --g-bend is the filter that frosts the middle and bends the rim. */
+  backdrop-filter: var(--g-bend, blur(var(--g-blur, 7px))) brightness(var(--g-dim, 0.72)) saturate(1.9);
   transition: --glow 0.35s ease;
 }
 /* The bright line that travels round the edge as the page and the pointer move. */
@@ -93,7 +94,7 @@
 /* For lists and forms: thicker, so small text holds up over anything. */
 .glass-thick {
   --g-tint: 0.6;
-  --g-blur: 20px;
+  --g-blur: 18px;
   --g-dim: 0.5;
   --g-edge: 10px;
 }
@@ -113,8 +114,8 @@
   transition: --glow 0.3s ease, background-color 0.25s;
 }
 .btn-ghost::before {
-  -webkit-backdrop-filter: blur(6px) saturate(1.8) brightness(0.9);
-  backdrop-filter: var(--g-bend, blur(0)) blur(5px) saturate(1.8) brightness(0.9);
+  -webkit-backdrop-filter: blur(5px) saturate(1.8) brightness(0.9);
+  backdrop-filter: var(--g-bend, blur(5px)) saturate(1.8) brightness(0.9);
 }
 .btn-primary {
   --btn-fill: #d6293a;
@@ -353,7 +354,7 @@ html[data-glass='lite'] .glass-edge {
   display: none;
 }
 html[data-glass='lite'] :is(.glass, .btn-ghost) {
-  --g-bend: blur(0);
+  --g-bend: blur(8px) !important;
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass { --g-tint: 0.94; }

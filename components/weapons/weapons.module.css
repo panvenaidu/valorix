@@ -143,7 +143,7 @@
   width: var(--page-width);
   margin: 0 auto;
   min-height: clamp(520px, 70svh, 720px);
-  padding: 36px 0 48px;
+  padding: 108px 0 48px;
   display: flex;
   flex-direction: column;
 }

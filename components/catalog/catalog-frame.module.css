@@ -33,7 +33,7 @@
   position: absolute;
   inset: 0 0 -18px;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(9, 13, 18, 0.88), rgba(9, 13, 18, 0.5) 55%, transparent);
+  background: linear-gradient(180deg, rgba(9, 13, 18, 0.62), rgba(9, 13, 18, 0.34) 55%, transparent);
   pointer-events: none;
 }
 .bar,
@@ -109,7 +109,7 @@
   left: 50%;
   width: 16px;
   margin-left: -8px;
-  bottom: 4px;
+  bottom: 5px;
   height: 2px;
   border-radius: 2px;
   background: #ff4655;
@@ -350,6 +350,10 @@
 .content {
   padding: 40px 0 80px;
 }
+/* Full-width pages start behind the floating bar, so it has something to bend from the first moment. */
+.under {
+  margin-top: -72px;
+}
 .footer {
   position: relative;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
@@ -472,6 +476,9 @@
   }
 }
 @media (max-width: 940px) {
+  .under {
+    margin-top: -64px;
+  }
   .header {
     height: 64px;
     padding-top: 7px;
