@@ -4,8 +4,8 @@ import { SCENE_WIDTHS, art, artSet } from '@/lib/art';
 import { MAP_POOL_PATCH, inPool, isStandardMap, mapSites, type GameMap } from '@/lib/game';
 import styles from './maps.module.css';
 
-const FIRST = '(max-width:639px) 101vw, min(88vw, 1440px)';
-const HALF = '(max-width:639px) 101vw, min(49vw, 800px)';
+const FIRST = '(max-width:639px) 88vw, min(88vw, 1440px)';
+const HALF = '(max-width:639px) 88vw, min(49vw, 800px)';
 const THIRD = '(max-width:639px) 50vw, min(33vw, 540px)';
 
 export function MapsBrowser({ maps }: { maps: GameMap[] }) {
@@ -24,7 +24,7 @@ export function MapsBrowser({ maps }: { maps: GameMap[] }) {
           <ul className={`${styles.pool} stagger`}>
             {pool.map((map, index) => (
               <li key={map.uuid}>
-                <MapTile map={map} sizes={index ? HALF : FIRST} eager={index < 2} first={index === 0} />
+                <MapTile map={map} sizes={index ? HALF : FIRST} eager={index === 0} first={index === 0} />
               </li>
             ))}
           </ul>
