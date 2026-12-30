@@ -208,6 +208,8 @@
   display: none;
 }
 .dialog {
+  /* Without this the glass style pins it to the top of the page, and opening it scrolls there. */
+  position: fixed;
   width: min(640px, 94vw);
   margin: 11vh auto 0;
   padding: 0;
