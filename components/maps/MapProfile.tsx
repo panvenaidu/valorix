@@ -9,10 +9,11 @@ export function MapProfile({ map }: { map: GameMap }) {
   const sites = mapSites(map);
   const callouts = map.callouts?.length ?? 0;
   const regions = new Set((map.callouts ?? []).map((callout) => callout.superRegionName)).size;
-  const facts = Boolean(sites || callouts || regions || map.tacticalDescription);
+  const layout = map.tacticalDescription?.replace(/\s*sites?$/i, '').replaceAll('/', ' / ');
+  const facts = Boolean(sites || callouts || regions || layout);
   return (
     <article>
-      <section className={`tone-dark ${styles.hero}`} aria-label={`${map.displayName} overview`}>
+      <section className={`tone-dark ${styles.hero}`} data-band="" aria-label={`${map.displayName} overview`}>
         {/* eslint-disable-next-line @next/next/no-img-element -- small copies from /art */}
         {map.splash && <img className={styles.heroImg} data-depth="0.3" {...artSet(map.splash, SCENE_WIDTHS, '(max-width:760px) 640px, max(100vw, 153vh)')} alt="" fetchPriority="high" />}
         <header className={`rise ${styles.heroWords}`}>
@@ -28,17 +29,16 @@ export function MapProfile({ map }: { map: GameMap }) {
         <section className={`wrap ${styles.facts}`} aria-label={`${map.displayName} facts`}>
           <Facts
             items={[
-              sites ? { label: 'Spike sites', value: sites } : null,
+              layout ? { label: 'Spike sites', value: layout } : sites ? { label: 'Spike sites', value: sites } : null,
               callouts > 0 && { label: 'Callouts', value: callouts },
               regions > 0 && { label: 'Regions', value: regions },
-              map.tacticalDescription ? { label: 'Layout', value: map.tacticalDescription } : null,
             ]}
           />
           {map.coordinates && <p>Found at {map.coordinates}</p>}
         </section>
       )}
       {callouts > 0 && map.displayIcon ? (
-        <section className="tone-dark bg-canvas" aria-labelledby="callouts-title">
+        <section className="tone-dark bg-canvas" data-band="" aria-labelledby="callouts-title">
           <div className="wrap section">
             <SectionHead id="callouts-title" title="Callouts" text="Pick a name to find it on the map." />
             <CalloutExplorer map={map} />

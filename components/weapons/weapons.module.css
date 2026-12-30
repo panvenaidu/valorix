@@ -1,7 +1,7 @@
 /* ── All weapons ── */
 .jump {
   position: sticky;
-  top: 78px;
+  top: 72px;
   z-index: 10;
   margin-bottom: clamp(36px, 5vw, 64px);
 }
@@ -54,9 +54,13 @@
 
 /* ── One weapon or skin ── */
 .hero {
-  padding: calc(72px + clamp(20px, 3vw, 40px)) 0 clamp(40px, 6vw, 80px);
+  padding: calc(68px + clamp(20px, 3vw, 40px)) 0 clamp(40px, 6vw, 80px);
   overflow: hidden;
   background: var(--soft);
+}
+/* Most guns are black, so the dark theme puts a light behind them. */
+:global([data-theme='dark']) .hero {
+  background: radial-gradient(46% 58% at 50% 72%, color-mix(in srgb, var(--ink) 34%, transparent), transparent), var(--soft);
 }
 .heroCopy {
   text-align: center;
@@ -415,7 +419,7 @@
     top: 68px;
   }
   .hero {
-    padding-top: calc(64px + 20px);
+    padding-top: 84px;
   }
 }
 @media (max-width: 760px) {

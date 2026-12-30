@@ -4,8 +4,8 @@ import { PageHeader } from './PageHeader';
 import { CeremoniesView, ContractsView, GameModesView } from './Special';
 import { AgentsBrowser, type AgentCard } from '@/components/agents/AgentsBrowser';
 import { MapsBrowser } from '@/components/maps/MapsBrowser';
-import { WeaponsBrowser } from '@/components/weapons/WeaponsBrowser';
-import { agentArt, agentGradient, cleanAgents, isStandardMap, type Agent, type GameMap, type Weapon } from '@/lib/game';
+import { WeaponsBrowser, type WeaponCard } from '@/components/weapons/WeaponsBrowser';
+import { agentArt, agentGradient, cleanAgents, isStandardMap, type Agent, type GameMap } from '@/lib/game';
 import { getEndpointById } from '@/lib/valorant-catalog';
 import { listValorantCatalog } from '@/services/valorant';
 
@@ -107,8 +107,8 @@ export async function renderFeatured(category: string, role?: string) {
       );
     }
     if (category === 'weapons') {
-      const response = await listValorantCatalog<Weapon>('weapons');
-      const weapons: Weapon[] = response.data.map((weapon) => ({ ...weapon, skins: (weapon.skins ?? []).map((skin) => ({ uuid: skin.uuid, displayName: skin.displayName })) }));
+      const response = await listValorantCatalog<WeaponCard>('weapons');
+      const weapons: WeaponCard[] = response.data.map((weapon) => ({ ...weapon, skins: (weapon.skins ?? []).map((skin) => ({ uuid: skin.uuid, displayName: skin.displayName })) }));
       const skins = response.data.reduce((sum, weapon) => sum + (weapon.skins?.length ?? 0), 0);
       return (
         <CatalogFrame>

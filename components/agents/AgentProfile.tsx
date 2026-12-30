@@ -73,7 +73,7 @@ export function AgentProfile({ agent, prev, next }: { agent: Agent; prev?: Agent
         </header>
         <div className={styles.heroArt}>
           {/* eslint-disable-next-line @next/next/no-img-element -- small copy of the portrait from /art */}
-          <img {...artSet(agentArt(agent), PORTRAIT_WIDTHS, '(max-width:760px) 545px, 1000px')} fetchPriority="high" alt={`${agent.displayName} full portrait`} />
+          <img {...artSet(agentArt(agent), PORTRAIT_WIDTHS, '(max-width:760px) 650px, 1180px')} fetchPriority="high" alt={`${agent.displayName} full portrait`} />
         </div>
       </section>
 

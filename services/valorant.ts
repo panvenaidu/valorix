@@ -231,6 +231,14 @@ function skinIcon(skin: Loose): unknown {
   return skin.displayIcon ?? chromas[0]?.fullRender ?? chromas[0]?.displayIcon ?? levels[0]?.displayIcon ?? null;
 }
 
+/** The full picture of a gun's default skin. The shop icon is only a pale outline. */
+function standardRender(weapon: Loose): unknown {
+  const skins = weapon.skins as Loose[];
+  const standard = skins.find((skin) => /^standard /i.test(String(skin.displayName))) ?? skins.find((skin) => skin.uuid === weapon.defaultSkinUuid);
+  const chromas = Array.isArray(standard?.chromas) ? (standard.chromas as Loose[]) : [];
+  return chromas.find((chroma) => chroma.fullRender)?.fullRender ?? null;
+}
+
 /** Keeps what list pages show so huge collections fit in the Data Cache. */
 function slimRecord(item: unknown): unknown {
   if (!item || typeof item !== "object") return item;
@@ -238,6 +246,7 @@ function slimRecord(item: unknown): unknown {
   if (Array.isArray(record.skins)) {
     return {
       ...record,
+      render: standardRender(record),
       skins: (record.skins as Loose[]).map((skin) => ({ uuid: skin.uuid, displayName: skin.displayName })),
     };
   }
@@ -262,6 +271,6 @@ const getSlimCollection = unstable_cache(
     });
     return { ...response, data: Array.isArray(response.data) ? response.data.map(slimRecord) : response.data };
   },
-  ["valorant-slim-collection-v1"],
+  ["valorant-slim-collection-v2"],
   { revalidate: 21_600 },
 );

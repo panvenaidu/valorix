@@ -5,6 +5,9 @@ import { WEAPON_GROUPS, weaponGroup, type Weapon } from '@/lib/game';
 import { decimal, price } from './format';
 import styles from './weapons.module.css';
 
+/** The list answer carries one ready picture per gun, see slimRecord in services/valorant.ts. */
+export type WeaponCard = Weapon & { render?: string | null };
+
 const GROUP_TEXT: Record<string, string> = {
   Sidearm: 'Cheap picks for pistol rounds and saves.',
   SMG: 'Light, fast and best up close.',
@@ -15,7 +18,7 @@ const GROUP_TEXT: Record<string, string> = {
   Melee: 'Always with you, and always free.',
 };
 
-export function WeaponsBrowser({ weapons }: { weapons: Weapon[] }) {
+export function WeaponsBrowser({ weapons }: { weapons: WeaponCard[] }) {
   const groups = WEAPON_GROUPS.map((group) => ({
     ...group,
     items: weapons
@@ -52,7 +55,7 @@ export function WeaponsBrowser({ weapons }: { weapons: Weapon[] }) {
                       {/* One size only: the pictures share a scale, so a pistol looks smaller than a rifle. */}
                       <Stage
                         shape="wide"
-                        src={art(weapon.displayIcon, 640)}
+                        src={art(weapon.render || weapon.displayIcon, 640)}
                         loading={first ? 'eager' : 'lazy'}
                         fetchPriority={first ? 'high' : 'auto'}
                       />

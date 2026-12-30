@@ -43,6 +43,10 @@
   border-radius: var(--r-card);
   background: var(--soft);
 }
+/* Dark pictures need a light behind them in the dark theme. */
+:global([data-theme='dark']) .stage:not([data-fill]) {
+  background: radial-gradient(66% 66% at 50% 48%, color-mix(in srgb, var(--ink) 30%, transparent), transparent), var(--card);
+}
 .stage[data-shape='wide'] {
   aspect-ratio: 16 / 10;
 }

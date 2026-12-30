@@ -6,7 +6,7 @@
 /* ── List ── */
 .toolbar {
   position: sticky;
-  top: 72px;
+  top: 64px;
   z-index: 10;
   display: flex;
   flex-wrap: wrap;
@@ -89,8 +89,8 @@
   overflow: hidden;
   padding-top: 100px;
   background:
-    radial-gradient(56% 52% at 50% 78%, color-mix(in srgb, var(--g1) 60%, transparent), transparent 74%),
-    linear-gradient(180deg, transparent 34%, color-mix(in srgb, var(--g2) 48%, transparent)),
+    radial-gradient(48% 46% at 50% 74%, color-mix(in srgb, var(--g1) 58%, transparent), transparent),
+    linear-gradient(180deg, transparent 38%, color-mix(in srgb, var(--g1) 24%, transparent)),
     var(--canvas);
 }
 .copy {
@@ -151,7 +151,7 @@
   position: absolute;
   top: 0;
   left: 50%;
-  height: 128%;
+  height: 152%;
   max-width: none;
   translate: -50% 0;
   animation: lift 0.9s var(--m-out) both;
@@ -340,15 +340,23 @@
 }
 @media (max-width: 940px) {
   .toolbar {
-    top: 64px;
+    top: 60px;
   }
 }
 @media (max-width: 760px) {
+  /* Only the filter follows the scroll on a phone, so the art keeps the screen. */
   .toolbar {
-    margin-bottom: 12px;
+    display: contents;
+  }
+  .toolbar > :global(.rail) {
+    position: sticky;
+    top: 66px;
+    z-index: 10;
+    margin-bottom: 20px;
   }
   .search {
     width: 100%;
+    margin-bottom: 20px;
   }
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -362,7 +370,7 @@
     margin-top: 4px;
   }
   .heroArt img {
-    height: 115%;
+    height: 138%;
   }
   .panel {
     grid-template-columns: minmax(0, 1fr);
