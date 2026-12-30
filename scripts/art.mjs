@@ -38,7 +38,7 @@ const [agents, maps, modes, contracts, bundles, weapons, ranks] = await Promise.
 for (const agent of agents) {
   want(agent.fullPortraitV2 || agent.fullPortrait || agent.bustPortrait, PORTRAIT);
   want(agent.displayIcon, ICON);
-  want(agent.background, [320, 640]);
+  want(agent.background, [160, 320, 640]);
 }
 for (const map of maps) {
   if (map.tacticalDescription) {

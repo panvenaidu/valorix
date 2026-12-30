@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { whenSettled } from '@/lib/settled';
 import styles from './agent-scene.module.css';
 
 /**
@@ -21,7 +22,8 @@ export function AgentScene({ name, color, shade, className = '' }: { name: strin
         stop = null;
         return;
       }
-      import('@/lib/agent-scenes')
+      whenSettled()
+        .then(() => import('@/lib/agent-scenes'))
         .then(({ playScene }) => {
           if (seen && !stop) stop = playScene(element, { name, color, shade });
         })

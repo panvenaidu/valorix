@@ -162,6 +162,13 @@ export function agentArt(agent: Agent) {
   return agent.fullPortraitV2 || agent.fullPortrait || agent.bustPortrait || agent.displayIcon;
 }
 
+/** What a small agent picture needs: the face, the name art that moves behind it and the agent's colours. */
+export type AgentLook = { name: string; icon: string; names: string; gradient: string[] };
+
+export function agentLook(agent: Agent): AgentLook {
+  return { name: agent.displayName, icon: agent.displayIcon, names: agent.background ?? '', gradient: agentGradient(agent) };
+}
+
 /** Unique, playable agents only, alphabetical. */
 export function cleanAgents(list: Agent[]) {
   const seen = new Set<string>();

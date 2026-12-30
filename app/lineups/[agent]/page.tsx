@@ -5,10 +5,10 @@ import { CatalogFrame } from '@/components/catalog/CatalogFrame';
 import { profileIds } from '@/components/catalog/Profile';
 import { LineupLibrary } from '@/components/lineups/LineupLibrary';
 import { LineupTabs } from '@/components/lineups/LineupTabs';
+import { AgentFace } from '@/components/ui/AgentFace';
 import styles from '@/components/lineups/lineups.module.css';
-import { agentGradient, cleanAgents, roleColor, type Agent } from '@/lib/game';
+import { agentLook, cleanAgents, roleColor, type Agent } from '@/lib/game';
 import { lineupMaps } from '@/lib/lineup-maps';
-import { art } from '@/lib/art';
 import { listValorantCatalog } from '@/services/valorant';
 
 export const revalidate = 21600;
@@ -40,7 +40,6 @@ export default async function AgentLineupsPage({ params }: { params: Promise<{ a
   const agent = await findAgent((await params).agent);
   if (!agent) notFound();
   const color = roleColor(agent.role?.displayName);
-  const gradient = agentGradient(agent);
   return (
     <CatalogFrame>
       <header className={`rise ${styles.agentHead}`}>
@@ -48,10 +47,7 @@ export default async function AgentLineupsPage({ params }: { params: Promise<{ a
           <Link href="/lineups" className="hover:text-ink hover:underline">All agents</Link>
         </nav>
         <div className={styles.agentName}>
-          <span className={`tone-dark ${styles.agentFace}`} style={{ background: `linear-gradient(180deg, ${gradient[0]}, ${gradient[1]} 50%, ${gradient[2]})` }}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- game art */}
-            <img src={art(agent.displayIcon, 320)} alt="" fetchPriority="high" />
-          </span>
+          <AgentFace agent={agentLook(agent)} sizes="(max-width:759px) 84px, 128px" className={styles.agentFace} priority />
           <div className="min-w-0">
             <h1 className="t-title break-words">{agent.displayName}</h1>
             <Link href={`/catalog/agents/${agent.uuid}`} className="more mt-1">{agent.role?.displayName ?? 'Agent'} abilities</Link>
@@ -59,7 +55,7 @@ export default async function AgentLineupsPage({ params }: { params: Promise<{ a
         </div>
         <LineupTabs active="agents" agent={agent.uuid} />
       </header>
-      <LineupLibrary agent={{ uuid: agent.uuid, name: agent.displayName, icon: art(agent.displayIcon, 160), color }} maps={await lineupMaps()} />
+      <LineupLibrary agent={{ uuid: agent.uuid, name: agent.displayName, color }} maps={await lineupMaps()} />
     </CatalogFrame>
   );
 }

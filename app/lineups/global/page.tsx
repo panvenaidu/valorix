@@ -4,9 +4,8 @@ import { PageHeader } from '@/components/catalog/PageHeader';
 import { GlobalLineups } from '@/components/lineups/GlobalLineups';
 import type { LineupAgent } from '@/components/lineups/lineup';
 import { LineupTabs } from '@/components/lineups/LineupTabs';
-import { cleanAgents, roleColor, type Agent } from '@/lib/game';
+import { agentLook, cleanAgents, roleColor, type Agent } from '@/lib/game';
 import { lineupMaps } from '@/lib/lineup-maps';
-import { art } from '@/lib/art';
 import { listValorantCatalog } from '@/services/valorant';
 
 export const metadata: Metadata = {
@@ -22,8 +21,8 @@ export default async function GlobalLineupsPage({ searchParams }: { searchParams
     agents = cleanAgents((await listValorantCatalog<Agent>('agents', { filters: { isPlayableCharacter: true } })).data).map((agent) => ({
       uuid: agent.uuid,
       name: agent.displayName,
-      icon: art(agent.displayIcon, 160),
       color: roleColor(agent.role?.displayName),
+      look: agentLook(agent),
     }));
   } catch {
     agents = [];

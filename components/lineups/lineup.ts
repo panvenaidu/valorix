@@ -1,4 +1,6 @@
-export type LineupAgent = { uuid: string; name: string; icon: string; color: string };
+import type { AgentLook } from '@/lib/game';
+
+export type LineupAgent = { uuid: string; name: string; color: string; look?: AgentLook };
 
 export type Lineup = {
   id: string;

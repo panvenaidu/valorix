@@ -671,3 +671,9 @@
   display: grid;
   gap: clamp(56px, 7vw, 96px);
 }
+
+/* ── Agent gear ── */
+.agentFace {
+  aspect-ratio: 1;
+  border-radius: var(--r-card);
+}

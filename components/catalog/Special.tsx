@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { ICON_WIDTHS, art, artSet } from '@/lib/art';
-import { ROLES, ROLE_BLURB, type Agent } from '@/lib/game';
+import { AgentFace } from '@/components/ui/AgentFace';
+import { art, artSet } from '@/lib/art';
+import { ROLES, ROLE_BLURB, agentLook, type Agent } from '@/lib/game';
 import { Caption, SectionHead, Stage, kit } from './kit';
 import styles from './collections.module.css';
 
@@ -66,13 +67,7 @@ export function ContractsView({ contracts, agents }: { contracts: Loose[]; agent
                 return (
                   <li key={agent.uuid}>
                     <Link href={href} className={kit.item}>
-                      <Stage
-                        fill
-                        tone="tone-dark"
-                        {...artSet(agent.displayIcon, ICON_WIDTHS, '(max-width:640px) 46vw, (max-width:1024px) 31vw, 250px')}
-                        loading={first ? 'eager' : 'lazy'}
-                        fetchPriority={first ? 'high' : 'auto'}
-                      />
+                      <AgentFace agent={agentLook(agent)} sizes="(max-width:640px) 46vw, (max-width:1024px) 31vw, 250px" className={styles.agentFace} priority={first} />
                       <Caption title={`${agent.displayName} Gear`}>
                         {contract ? chapterCount(((contract.content as Loose)?.chapters as unknown[] | undefined)?.length ?? 0) : 'Details coming soon'}
                       </Caption>

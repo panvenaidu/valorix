@@ -2,10 +2,11 @@ import Link from 'next/link';
 import { AccountBand, HeroActions, SearchLauncher } from './HeroActions';
 import { MapStage } from './MapStage';
 import { Shelf } from './Shelf';
+import { AgentFace } from '@/components/ui/AgentFace';
 import { AgentScene } from '@/components/ui/AgentScene';
 import { RoadmapBand } from '@/components/upcoming/Roadmap';
-import { ICON_WIDTHS, PORTRAIT_WIDTHS, art, artSet } from '@/lib/art';
-import { MAP_POOL_PATCH, ROLES, agentArt, agentGradient, inPool, mapSites, roleColor, type Agent, type GameMap } from '@/lib/game';
+import { PORTRAIT_WIDTHS, art, artSet } from '@/lib/art';
+import { MAP_POOL_PATCH, ROLES, agentArt, agentGradient, agentLook, inPool, mapSites, roleColor, type Agent, type GameMap } from '@/lib/game';
 import styles from './landing.module.css';
 
 export type HomeGun = { uuid: string; name: string; facts: Array<[string, string]> };
@@ -173,8 +174,7 @@ export function Landing({ agents, maps, weaponCount, gun, bundles }: { agents: A
             <Feature href="/tools/team-builder" title="Team builder" text="Pick five. See if the roles add up.">
               <span className={styles.squad}>
                 {five.map((agent) => (
-                  // eslint-disable-next-line @next/next/no-img-element -- small copy from /art
-                  <img key={agent.uuid} {...artSet(agent.displayIcon, ICON_WIDTHS, '96px')} alt="" loading="lazy" />
+                  <AgentFace key={agent.uuid} agent={agentLook(agent)} sizes="96px" className={styles.squadFace} />
                 ))}
               </span>
               <span className={styles.balance}>

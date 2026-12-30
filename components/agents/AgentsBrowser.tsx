@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { AgentScene } from '@/components/ui/AgentScene';
 import { QuickLink } from '@/components/ui/QuickLink';
 import { Caption, kit } from '@/components/catalog/kit';
 import { PORTRAIT_WIDTHS, artSet } from '@/lib/art';
@@ -96,6 +97,7 @@ export function AgentsBrowser({ agents, initialRole }: { agents: AgentCard[]; in
                     ['--g3' as string]: agent.gradient[2],
                   }}
                 >
+                  <AgentScene name={agent.name} color={agent.gradient[0]!} />
                   {/* eslint-disable-next-line @next/next/no-img-element -- small copy of the portrait from /art */}
                   <img
                     {...artSet(agent.portrait, PORTRAIT_WIDTHS, '(max-width:760px) 74vw, (max-width:1100px) 48vw, min(35vw, 570px)')}

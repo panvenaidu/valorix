@@ -287,12 +287,9 @@
   grid-template-columns: repeat(5, 1fr);
   gap: 10px;
 }
-.squad img {
-  width: 100%;
+.squadFace {
   aspect-ratio: 1;
-  object-fit: cover;
   border-radius: 28%;
-  background: var(--fill);
 }
 .balance {
   position: absolute;

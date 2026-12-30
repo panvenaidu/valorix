@@ -2,26 +2,21 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ICON_WIDTHS, art, artSet } from '@/lib/art';
-import { ROLES, roleColor } from '@/lib/game';
+import { AgentFace, AgentNames, agentGround, nameArt } from '@/components/ui/AgentFace';
+import { ICON_WIDTHS, artSet } from '@/lib/art';
+import { ROLES, roleColor, type AgentLook } from '@/lib/game';
 import styles from './team-builder.module.css';
 
-export type PickAgent = { uuid: string; name: string; role: string; icon: string; portrait: string; names: string; gradient: string[] };
+export type PickAgent = AgentLook & { uuid: string; role: string; portrait: string };
 
 const SIZE = 5;
 // The five reuse the picture the grid already loaded, so a pick shows at once.
-const face = (icon: string) => artSet(icon, ICON_WIDTHS, '(max-width:640px) 22vw, (max-width:1024px) 14vw, 110px');
+const FACE_SIZES = '(max-width:640px) 22vw, (max-width:1024px) 14vw, 110px';
+const face = (icon: string) => artSet(icon, ICON_WIDTHS, FACE_SIZES);
 // The portrait is about square and fills the height of its slot, so its width follows that height.
 const portrait = (src: string) => artSet(src, [320, 480, 640, 960], '(max-width:640px) 36vw, (max-width:1100px) 26vw, 400px');
-// Riot's own art of the agent's name, stacked in rows and cut into their style.
-const names = (src: string) => artSet(src, [320, 640], '(max-width:640px) 32vw, (max-width:1100px) 26vw, 330px');
-// How much of the art's width each name takes up, in percent, so every name can be drawn as wide as its card.
-const LETTERING: Record<string, number> = {
-  Astra: 74, Breach: 71, Brimstone: 88, Chamber: 92, Clove: 75, Cypher: 89, Deadlock: 87, Fade: 62, Gekko: 67, Harbor: 77,
-  Hush: 75, Iso: 58, Jett: 59, 'KAY/O': 46, Killjoy: 82, Miks: 48, Neon: 53, Omen: 64, Phoenix: 82, Raze: 67,
-  Reyna: 66, Sage: 61, Skye: 50, Sova: 47, Tejo: 45, Veto: 58, Viper: 52, Vyse: 53, Waylay: 79, Yoru: 48,
-};
-const nameSize = (name: string) => ({ ['--name' as string]: (102 / (LETTERING[name] ?? 75)).toFixed(2) });
+const NAME_SIZES = '(max-width:640px) 32vw, (max-width:1100px) 26vw, 330px';
+const names = (src: string) => nameArt(src, NAME_SIZES);
 const ADVICE: Record<string, string> = {
   Controller: 'No controller means no smokes. Sites get hard to take and hold.',
   Initiator: 'No initiator means nobody gathers info or flushes corners before your team walks in.',
@@ -52,46 +47,8 @@ function warm(agent: PickAgent) {
   }
 }
 
-function ground(agent: PickAgent) {
-  const [top, middle, bottom] = agent.gradient;
-  // A few agents end on plain white, which would swallow the name, so the last colour is held back.
-  return {
-    background: `linear-gradient(180deg, ${top}, ${middle} 45%, color-mix(in srgb, ${bottom} 45%, ${middle}))`,
-    ['--light' as string]: `color-mix(in srgb, ${top} 72%, white)`,
-  };
-}
-
 function list(words: string[]) {
   return words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
-}
-
-/** The agent's name running down behind them, like the backdrop in the game. */
-function Names({ agent }: { agent: PickAgent }) {
-  const [ready, setReady] = useState(false);
-  if (!agent.names) return null;
-  return (
-    <span className={styles.behind} aria-hidden="true">
-      <span className={styles.light} />
-      <span className={styles.names} style={nameSize(agent.name)} data-ready={ready || undefined}>
-        <span className={styles.run}>
-          {[0, 1, 2].map((copy) => (
-            // eslint-disable-next-line @next/next/no-img-element -- game art
-            <img
-              key={copy}
-              {...names(agent.names)}
-              ref={(node) => {
-                if (!copy && node?.complete && node.naturalWidth) setReady(true);
-              }}
-              alt=""
-              draggable={false}
-              decoding="async"
-              onLoad={copy ? undefined : () => setReady(true)}
-            />
-          ))}
-        </span>
-      </span>
-    </span>
-  );
 }
 
 function Portrait({ agent }: { agent: PickAgent }) {
@@ -203,7 +160,7 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
   return (
     <div>
       <section aria-label="Your team">
-        <ol ref={hero} className={styles.stage} data-away={away || undefined}>
+        <ol ref={hero} className={styles.stage}>
           {Array.from({ length: SIZE }, (_, slot) => {
             const agent = picked[slot];
             return (
@@ -214,12 +171,12 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
                     type="button"
                     onClick={() => toggle(agent.uuid)}
                     className={`tone-dark ${styles.slot} ${styles.filled}`}
-                    style={{ ...ground(agent), ['--turn' as string]: Math.max(0, fresh.indexOf(agent.uuid)) }}
+                    style={{ ...agentGround(agent.gradient), ['--turn' as string]: Math.max(0, fresh.indexOf(agent.uuid)) }}
                     data-fresh={fresh.includes(agent.uuid) || undefined}
                     aria-label={`Remove ${agent.name}`}
                     title={`Remove ${agent.name}`}
                   >
-                    <Names agent={agent} />
+                    <AgentNames name={agent.name} src={agent.names} sizes={NAME_SIZES} copies={3} />
                     <Portrait agent={agent} />
                     <span className={styles.remove} aria-hidden="true">
                       <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m2 2 6 6m0-6L2 8" /></svg>
@@ -278,11 +235,7 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
                   aria-pressed={on}
                   className={styles.pick}
                 >
-                  <span className={`${styles.tile} ${on ? 'tone-dark' : 'bg-fill'}`} style={on ? ground(agent) : undefined} data-fresh={(on && fresh.includes(agent.uuid)) || undefined}>
-                    {on && <Names agent={agent} />}
-                    {/* eslint-disable-next-line @next/next/no-img-element -- game art */}
-                    <img {...face(agent.icon)} className={styles.face} alt="" decoding="async" loading={index < 8 ? 'eager' : 'lazy'} draggable={false} />
-                  </span>
+                  <AgentFace agent={agent} sizes={FACE_SIZES} className={styles.tile} eager={index < 8} fresh={on && fresh.includes(agent.uuid)} />
                   {on && <span className={`${styles.number} bg-brand text-on-brand`} aria-hidden="true">{team.indexOf(agent.uuid) + 1}</span>}
                   <span className={`${styles.name} text-ink`}>{agent.name}</span>
                   <span className="sr-only">, {agent.role}</span>
@@ -298,12 +251,7 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
           <span className={styles.faces} aria-hidden="true">
             {Array.from({ length: SIZE }, (_, slot) => {
               const agent = picked[slot];
-              return (
-                <span key={slot} className={agent ? 'tone-dark' : 'bg-fill'} style={agent ? ground(agent) : undefined}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- game art */}
-                  {agent && <img src={art(agent.icon, 160)} alt="" />}
-                </span>
-              );
+              return agent ? <AgentFace key={slot} agent={agent} small sizes="36px" className={styles.dockFace} /> : <span key={slot} className={`${styles.dockFace} bg-fill`} />;
             })}
           </span>
           <span className="text-ink text-sm whitespace-nowrap tabular-nums">{picked.length} of {SIZE}</span>

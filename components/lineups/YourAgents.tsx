@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useState } from 'react';
+import { AgentFace } from '@/components/ui/AgentFace';
 import { QuickLink } from '@/components/ui/QuickLink';
 import { db, useSession } from '@/lib/auth';
+import type { AgentLook } from '@/lib/game';
 import styles from './picker.module.css';
 
-export type ShelfAgent = { uuid: string; name: string; icon: string; gradient: string[] };
+export type ShelfAgent = AgentLook & { uuid: string };
 
 type Count = [agent: string, count: number];
 const CACHE = 'valorix-lineup-agents-v1';
@@ -81,10 +83,7 @@ export function YourAgents({ agents }: { agents: ShelfAgent[] }) {
         {shelf.map((agent) => (
           <li key={agent.uuid}>
             <QuickLink href={`/lineups/${agent.uuid}`} className={`${styles.agent} bg-fill`}>
-              <span className={`tone-dark ${styles.dot}`} style={{ background: `linear-gradient(180deg, ${agent.gradient[0]}, ${agent.gradient[2]})` }}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- game art */}
-                <img src={agent.icon} alt="" />
-              </span>
+              <AgentFace agent={agent} small sizes="48px" className={styles.dot} />
               <span>
                 <span className="text-ink block text-[15px] leading-tight font-semibold">{agent.name}</span>
                 <span className="text-ink-3 block text-[13px]">{agent.count} {agent.count === 1 ? 'lineup' : 'lineups'}</span>

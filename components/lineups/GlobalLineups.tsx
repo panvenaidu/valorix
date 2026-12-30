@@ -6,6 +6,7 @@ import { db, useSession } from '@/lib/auth';
 import type { LineupMap } from '@/lib/lineup-maps';
 import { publicRows, signedUrls } from '@/lib/storage';
 import { track } from '@/lib/analytics';
+import { AgentFace } from '@/components/ui/AgentFace';
 import { type LineupAgent, filesOf } from './lineup';
 import { Icon } from './Icons';
 import { LineupTile } from './LineupTile';
@@ -158,8 +159,7 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
                 <li key={row.id}>
                   <LineupTile row={row} title={row.title} urls={urls} onOpen={() => setOpenId(row.id)} />
                   <div className={styles.cardText}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- small copy of agent art */}
-                    {who && <img src={who.icon} alt="" className={`${styles.face} tone-dark`} />}
+                    {who?.look && <AgentFace agent={who.look} small sizes="42px" className={styles.face} />}
                     <div className="min-w-0 flex-1">
                       <h3>{row.title}</h3>
                       <p>{caption(row)}</p>
