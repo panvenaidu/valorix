@@ -71,7 +71,8 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: strin
     if (!session) return;
     let alive = true;
     setLoading(true);
-    db<Lineup[]>(`lineups?select=*&agent=eq.${encodeURIComponent(agent.uuid)}&order=position.asc,created_at.desc`)
+    // Everyone's shared lineups can be read too, so ask for this player's only.
+    db<Lineup[]>(`lineups?select=*&user_id=eq.${encodeURIComponent(session.user.id)}&agent=eq.${encodeURIComponent(agent.uuid)}&order=position.asc,created_at.desc`)
       .then(async (list) => {
         if (!alive) return;
         setRows(list);
