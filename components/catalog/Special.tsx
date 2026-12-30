@@ -24,7 +24,7 @@ export function CeremoniesView({ items }: { items: Loose[] }) {
         const info = CEREMONY[item.name.toLowerCase()];
         const color = info?.color ?? '#8a93a1';
         return (
-          <li key={item.uuid} className="relative isolate overflow-hidden border border-white/[0.08] bg-[#0f151c] p-6">
+          <li key={item.uuid} className="relative isolate overflow-hidden rounded-[22px] border border-white/[0.08] bg-[#0f151c] p-6">
             <span
               aria-hidden="true"
               className="display pointer-events-none absolute -right-4 -bottom-6 -z-10 text-[120px] leading-none opacity-[0.12]"
@@ -70,7 +70,7 @@ export function ContractsView({ contracts, agents }: { contracts: Loose[]; agent
                 const href = contract ? `/catalog/contracts/${contract.uuid}` : `/catalog/agents/${agent.uuid}`;
                 return (
                   <li key={agent.uuid}>
-                    <Link href={href} className="group block border border-white/[0.07] bg-[#0f151c] transition-colors hover:border-white/25">
+                    <Link href={href} className="group block overflow-hidden rounded-[18px] border border-white/[0.07] bg-[#0f151c] transition-colors hover:border-white/25">
                       {/* eslint-disable-next-line @next/next/no-img-element -- remote agent icon */}
                       <img src={agent.displayIcon} alt="" loading="lazy" className="aspect-square w-full object-cover" />
                       <span className="block px-3 pt-2 text-sm font-semibold text-[#e5e8ec]">{agent.displayName} Gear</span>
@@ -91,7 +91,7 @@ export function ContractsView({ contracts, agents }: { contracts: Loose[]; agent
           <ul className="stagger mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {other.map((contract) => (
               <li key={String(contract.uuid)}>
-                <Link href={`/catalog/contracts/${contract.uuid}`} className="flex items-center gap-4 border border-white/[0.07] bg-[#0f151c] p-4 hover:border-white/25">
+                <Link href={`/catalog/contracts/${contract.uuid}`} className="flex items-center gap-4 rounded-[18px] border border-white/[0.07] bg-[#0f151c] p-4 hover:border-white/25">
                   {text(contract.displayIcon) && (
                     // eslint-disable-next-line @next/next/no-img-element -- remote contract icon
                     <img src={text(contract.displayIcon)!} alt="" loading="lazy" className="h-12 w-12 object-contain" />
@@ -138,7 +138,7 @@ export function GameModesView({ modes, splash }: { modes: Loose[]; splash: Recor
         const art = text(mode.listViewIconTall) ?? splash[name.toLowerCase()] ?? null;
         return (
           <li key={String(mode.uuid)}>
-            <Link href={`/catalog/gamemodes/${mode.uuid}`} className="group relative isolate block h-56 overflow-hidden border border-white/[0.08] bg-[#0f151c]">
+            <Link href={`/catalog/gamemodes/${mode.uuid}`} className="group relative isolate block h-56 overflow-hidden rounded-[22px] border border-white/[0.08] bg-[#0f151c]">
               {art && (
                 // eslint-disable-next-line @next/next/no-img-element -- remote mode art
                 <img src={art} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-70 transition duration-700 group-hover:scale-105" />

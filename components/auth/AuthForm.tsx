@@ -115,7 +115,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl overflow-hidden border border-white/[0.08] bg-[#0c0f15] md:grid-cols-[1fr_1.05fr]">
+    <div className="mx-auto grid w-full max-w-5xl panel overflow-hidden md:grid-cols-[1fr_1.05fr]">
       <aside className="relative hidden min-h-[560px] overflow-hidden bg-[radial-gradient(120%_80%_at_0%_100%,rgba(255,70,85,0.35),transparent_60%),#10141c] p-10 md:block">
         <div className="grid-bg drift absolute -inset-14 opacity-60" aria-hidden="true" />
         <div className="relative">
