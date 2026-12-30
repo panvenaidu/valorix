@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { AbilityKit, type Ability } from './AbilityKit';
+import { PORTRAIT_WIDTHS, art, artSet } from '@/lib/art';
 import { agentArt, agentGradient, roleColor, type Agent } from '@/lib/game';
 import styles from './agents.module.css';
 
@@ -45,7 +46,7 @@ export function AgentProfile({ agent, prev, next }: { agent: Agent; prev?: Agent
     <article style={vars}>
       <section className={`${styles.profile} grain`} aria-label={`${agent.displayName} overview`}>
         {/* eslint-disable-next-line @next/next/no-img-element -- remote agent background */}
-        {agent.background && <img className={styles.profileBg} src={agent.background} alt="" />}
+        {agent.background && <img className={styles.profileBg} src={art(agent.background, 640)} alt="" />}
         <div className={styles.profileWord} data-depth="-0.3" data-side="x" aria-hidden="true">
           {agent.displayName}
         </div>
@@ -82,7 +83,7 @@ export function AgentProfile({ agent, prev, next }: { agent: Agent; prev?: Agent
           </div>
           <div className={styles.profileArt} data-depth="0.14">
             {/* eslint-disable-next-line @next/next/no-img-element -- remote agent portrait */}
-            <img src={agentArt(agent)} alt={`${agent.displayName} full portrait`} />
+            <img {...artSet(agentArt(agent), PORTRAIT_WIDTHS, '(max-width:980px) 532px, 1020px')} fetchPriority="high" alt={`${agent.displayName} full portrait`} />
           </div>
         </div>
       </section>

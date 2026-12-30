@@ -1,7 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+import { QuickLink } from '@/components/ui/QuickLink';
+import { PORTRAIT_WIDTHS, art, artSet } from '@/lib/art';
 import { ROLES, roleColor } from '@/lib/game';
 import styles from './agents.module.css';
 
@@ -85,7 +86,7 @@ export function AgentsBrowser({ agents, initialRole }: { agents: AgentCard[]; in
         <ul className={styles.grid} key={role}>
           {visible.map((agent, index) => (
             <li key={agent.uuid} style={{ animationDelay: `${Math.min(index, 12) * 30}ms` }}>
-              <Link
+              <QuickLink
                 href={`/catalog/agents/${agent.uuid}`}
                 data-fx=""
                 className={styles.card}
@@ -99,10 +100,16 @@ export function AgentsBrowser({ agents, initialRole }: { agents: AgentCard[]; in
               >
                 {agent.background && (
                   // eslint-disable-next-line @next/next/no-img-element -- remote agent background
-                  <img className={styles.bgText} src={agent.background} alt="" loading="lazy" />
+                  <img className={styles.bgText} src={art(agent.background, 320)} alt="" loading="lazy" />
                 )}
                 {/* eslint-disable-next-line @next/next/no-img-element -- remote agent portrait */}
-                <img className={styles.portrait} src={agent.portrait} alt="" loading={index < 10 ? 'eager' : 'lazy'} />
+                <img
+                  className={styles.portrait}
+                  {...artSet(agent.portrait, PORTRAIT_WIDTHS, '(max-width:760px) 66vw, 380px')}
+                  alt=""
+                  loading={index < 5 ? 'eager' : 'lazy'}
+                  fetchPriority={index < 4 ? 'high' : 'auto'}
+                />
                 <span className={styles.shade} aria-hidden="true" />
                 <span className={styles.info}>
                   <span className={styles.roleTag}>
@@ -113,7 +120,7 @@ export function AgentsBrowser({ agents, initialRole }: { agents: AgentCard[]; in
                   <span className={`${styles.cardName} display`}>{agent.name}</span>
                 </span>
                 <span className={styles.corner} aria-hidden="true" />
-              </Link>
+              </QuickLink>
             </li>
           ))}
         </ul>

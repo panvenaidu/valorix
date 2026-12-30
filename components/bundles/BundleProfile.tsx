@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { art, artSet } from '@/lib/art';
 
 export type BundleItem = { uuid: string; name: string; kind: string; image?: string | null; href?: string };
 export type Bundle = {
@@ -29,7 +30,7 @@ export function BundleProfile({ bundle, items }: { bundle: Bundle; items: Bundle
       <section className="relative isolate overflow-hidden rounded-[22px] border border-white/[0.08] bg-[#0f151c]">
         {banner && (
           // eslint-disable-next-line @next/next/no-img-element -- remote bundle art
-          <img src={banner} alt="" className="aspect-[16/7] w-full object-cover" />
+          <img {...artSet(banner, [640, 960, 1280, 1920], '(max-width:1200px) 104vw, 1152px')} alt="" fetchPriority="high" className="aspect-[16/7] w-full object-cover" />
         )}
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#06090e] via-[#06090e]/70 to-transparent p-6 pt-24 sm:p-9 sm:pt-32">
           <span className="eyebrow">Bundle</span>
@@ -53,7 +54,7 @@ export function BundleProfile({ bundle, items }: { bundle: Bundle; items: Bundle
                   <div className={`grid place-items-center ${kind === 'Player card' ? 'h-48' : 'h-28'}`}>
                     {item.image ? (
                       // eslint-disable-next-line @next/next/no-img-element -- remote item art
-                      <img src={item.image} alt="" loading="lazy" className="max-h-full max-w-full object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.5)]" />
+                      <img src={kind === 'Player card' || kind === 'Spray' ? art(item.image, 320) : item.image} alt="" loading="lazy" className="max-h-full max-w-full object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.5)]" />
                     ) : (
                       <span className="font-mono-hud text-xs text-[#8b94a1] uppercase">{kind}</span>
                     )}

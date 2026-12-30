@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { AccountBand, HeroActions, SearchLauncher } from './HeroActions';
 import { RoadmapBand } from '@/components/upcoming/Roadmap';
+import { ICON_WIDTHS, PORTRAIT_WIDTHS, art, artSet } from '@/lib/art';
 import { MAP_POOL_PATCH, ROLES, agentArt, agentGradient, inPool, mapSites, plain, roleColor, type Agent, type GameMap } from '@/lib/game';
 
 function Arrow() {
@@ -69,16 +70,15 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
               style={{ background: `radial-gradient(90% 70% at 50% 35%, ${gradient[0]}55, transparent 70%), linear-gradient(160deg, ${gradient[1]}, ${gradient[3]})` }}
             >
               {featured.background && (
-                <Image src={featured.background} alt="" fill sizes="(max-width:1024px) 90vw, 40vw" className="-z-10 object-contain opacity-25 mix-blend-screen" unoptimized />
+                // eslint-disable-next-line @next/next/no-img-element -- small copy from /art
+                <img src={art(featured.background, 640)} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-contain opacity-25 mix-blend-screen" />
               )}
-              <Image
-                src={agentArt(featured)}
+              {/* eslint-disable-next-line @next/next/no-img-element -- small copy from /art */}
+              <img
+                {...artSet(agentArt(featured), PORTRAIT_WIDTHS, '(max-width:1024px) 130vw, 705px')}
                 alt={`${featured.displayName} portrait`}
-                fill
-                priority
-                sizes="(max-width:1024px) 90vw, 40vw"
-                className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
-                unoptimized
+                fetchPriority="high"
+                className="absolute inset-0 size-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
               />
               <span className="scan-line" aria-hidden="true" />
               <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#07090d] via-[#07090d]/80 to-transparent p-6 pt-24">
@@ -119,7 +119,8 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
             <div className="absolute inset-0 -z-10 grid grid-cols-4 gap-px opacity-80" aria-hidden="true">
               {icons.map((agent) => (
                 <div key={agent.uuid} className="relative overflow-hidden bg-[#121823]">
-                  <Image src={agent.displayIcon} alt="" fill sizes="12vw" className="object-cover grayscale-[0.35] transition duration-500 group-hover:grayscale-0" unoptimized />
+                  {/* eslint-disable-next-line @next/next/no-img-element -- small copy from /art */}
+                  <img {...artSet(agent.displayIcon, ICON_WIDTHS, '(max-width:768px) 110px, 270px')} alt="" loading="lazy" className="absolute inset-0 size-full object-cover grayscale-[0.35] transition duration-500 group-hover:grayscale-0" />
                 </div>
               ))}
             </div>
@@ -172,7 +173,8 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
             {[...maps].filter(inPool).map((map) => (
               <Link key={map.uuid} data-reveal="" href={`/catalog/maps/${map.uuid}`} className="group relative isolate soft h-64 w-56 shrink-0 snap-start overflow-hidden border border-white/[0.08] sm:w-64">
                 {(map.listViewIconTall || map.splash) && (
-                  <Image src={(map.listViewIconTall || map.splash)!} alt="" fill sizes="260px" className="-z-10 object-cover transition duration-700 group-hover:scale-105" unoptimized />
+                  // eslint-disable-next-line @next/next/no-img-element -- small copy from /art
+                  <img {...artSet((map.listViewIconTall || map.splash)!, [480, 960], '455px')} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover transition duration-700 group-hover:scale-105" />
                 )}
                 <span className="absolute inset-0 -z-10 bg-gradient-to-t from-[#07090d] via-[#07090d]/30 to-transparent" />
                 <span className="absolute bottom-4 left-4">
