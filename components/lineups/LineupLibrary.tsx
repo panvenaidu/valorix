@@ -7,7 +7,7 @@ import type { LineupMap } from '@/lib/lineup-maps';
 import { PHOTO_MAX, VIDEO_MAX_SECONDS } from '@/lib/media';
 import { removeFiles, signedUrls } from '@/lib/storage';
 import { track } from '@/lib/analytics';
-import { type Lineup, type LineupAgent, filesOf, mediaLabel } from './lineup';
+import { type Lineup, type LineupAgent, filesOf } from './lineup';
 import { Icon, StarIcon } from './Icons';
 import { LineupTile } from './LineupTile';
 import { Menu } from './Menu';
@@ -19,6 +19,12 @@ import styles from './lineups.module.css';
 type View = { type: 'all' } | { type: 'starred' } | { type: 'folder'; name: string };
 const UNSORTED = 'Unsorted';
 const folderOf = (row: Lineup) => row.folder ?? UNSORTED;
+
+/** One quiet line under a name, or nothing when the heading above has said it all. */
+function Caption({ parts }: { parts: Array<string | false | null> }) {
+  const text = parts.filter(Boolean).join(' · ');
+  return text ? <p>{text}</p> : null;
+}
 
 export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: LineupMap[] }) {
   const { session, ready } = useSession();
@@ -229,9 +235,7 @@ export function LineupLibrary({ agent, maps }: { agent: LineupAgent; maps: Lineu
                     <div className={styles.cardText}>
                       <div className="min-w-0 flex-1">
                         <h3>{row.title}</h3>
-                        <p>
-                          {[row.map !== section.name && row.map, row.folder && row.folder !== row.map && row.folder !== section.name && row.folder, mediaLabel(row), row.is_public && 'Shared'].filter(Boolean).join(' · ')}
-                        </p>
+                        <Caption parts={[row.map !== section.name && row.map, row.folder && row.folder !== row.map && row.folder !== section.name && row.folder, row.is_public && 'Shared', row.note]} />
                       </div>
                       <Menu
                         label={`More for ${row.title}`}

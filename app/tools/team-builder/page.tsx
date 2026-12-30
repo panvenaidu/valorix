@@ -29,7 +29,7 @@ export default async function Page() {
   }
   return (
     <CatalogFrame>
-      <PageHeader title="Team builder" text="Pick five agents and see how well your comp covers every role. Share the link with your squad." />
+      <PageHeader title="Team builder" text="Pick five agents, see what your team is missing, share the link." />
       {agents.length ? (
         <TeamBuilder agents={agents} />
       ) : (

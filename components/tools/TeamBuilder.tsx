@@ -185,27 +185,15 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
         <div className={styles.verdict}>
           <h2 className="text-ink" aria-live="polite">{verdict}</h2>
           <p className="text-ink-2">{detail}</p>
+          <p className={`t-small ${styles.balance}`}>{picked.length > 0 && <>Role balance <span className="text-ink font-semibold">{score}</span> of 100</>}</p>
         </div>
 
-        <dl className={styles.counts}>
-          {ROLES.map((role) => (
-            <div key={role}>
-              <dd className="text-ink">{counts[role]}</dd>
-              <dt className="text-ink-2"><i style={{ background: roleColor(role) }} aria-hidden="true" />{role}</dt>
-            </div>
-          ))}
-          <div>
-            <dd className="text-ink">{picked.length ? score : '–'}</dd>
-            <dt className="text-ink-2">Balance<span className="sr-only"> out of 100</span></dt>
-          </div>
-        </dl>
-
         <div className={styles.actions}>
-          <button type="button" onClick={balanced} className={`btn cursor-pointer ${picked.length ? 'btn-ghost' : 'btn-primary'}`}>Random balanced team</button>
-          <button type="button" onClick={copy} disabled={!picked.length} className={`btn cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${picked.length ? 'btn-primary' : 'btn-ghost'}`}>
+          <button type="button" onClick={balanced} className={`btn ${picked.length ? 'btn-ghost' : 'btn-primary'}`}>Random team</button>
+          <button type="button" onClick={copy} disabled={!picked.length} className={`btn ${picked.length ? 'btn-primary' : 'btn-ghost'}`}>
             {copied ? 'Link copied' : 'Copy link'}
           </button>
-          <button type="button" onClick={() => setTeam([])} disabled={!picked.length} className="btn btn-ghost cursor-pointer disabled:cursor-not-allowed disabled:opacity-40">Clear</button>
+          <button type="button" onClick={() => setTeam([])} disabled={!picked.length} className="btn btn-ghost">Clear</button>
         </div>
       </section>
 
@@ -214,7 +202,9 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
           <div className="rail-track no-scrollbar" data-lens="" role="group" aria-label="Filter by role">
             {['All', ...ROLES].map((role) => (
               <button key={role} type="button" className="chip shrink-0" aria-pressed={filter === role} onClick={() => setFilter(role)}>
+                {role !== 'All' && <i className={styles.dot} style={{ background: roleColor(role) }} aria-hidden="true" />}
                 {role}
+                {role !== 'All' && counts[role]! > 0 && <span className={styles.have}>{counts[role]}<span className="sr-only"> picked</span></span>}
               </button>
             ))}
           </div>
@@ -261,7 +251,7 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
             })}
           </span>
           <span className="text-ink text-sm whitespace-nowrap tabular-nums">{picked.length} of {SIZE}</span>
-          <button type="button" onClick={copy} className="btn btn-primary cursor-pointer">{copied ? 'Copied' : 'Copy link'}</button>
+          <button type="button" onClick={copy} className="btn btn-primary btn-sm">{copied ? 'Copied' : 'Copy link'}</button>
         </div>
       </div>
     </div>

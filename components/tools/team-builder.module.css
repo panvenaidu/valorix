@@ -43,13 +43,13 @@
   object-fit: cover;
   object-position: 50% 0;
   opacity: 0;
-  transform: scale(1.06);
-  transform-origin: 50% 0;
+  transform: scale(1.62);
+  transform-origin: 50% 6%;
   transition: opacity 0.3s, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .full[data-ready] {
   opacity: 1;
-  transform: none;
+  transform: scale(1.5);
 }
 .remove {
   position: absolute;
@@ -82,7 +82,7 @@
 /* ── What it adds up to. Room is kept for the longest sentence so picks never push the grid. ── */
 .verdict {
   margin-top: 18px;
-  min-height: 118px;
+  min-height: 124px;
   text-align: center;
 }
 .verdict h2 {
@@ -94,57 +94,27 @@
   letter-spacing: -0.022em;
   text-wrap: balance;
 }
-.verdict p {
+.verdict p:not(.balance) {
   max-width: 46ch;
   margin: 10px auto 0;
   font-size: 15px;
   line-height: 1.45;
   text-wrap: pretty;
 }
-.counts {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-  max-width: 720px;
-  margin: 18px auto 0;
-  text-align: center;
-}
-.counts > div {
-  display: flex;
-  flex-direction: column;
-}
-.counts dd {
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-.counts dt {
-  font-size: 12px;
-  line-height: 1.5;
-}
-.counts i {
-  display: block;
-  width: 18px;
-  height: 3px;
-  margin: 3px auto 4px;
-  border-radius: 999px;
-}
-.counts > div:last-child dt {
-  margin-top: 10px;
-}
+.balance { min-height: 21px; }
+.dot { width: 9px; height: 9px; border-radius: 999px; }
+.have { font-variant-numeric: tabular-nums; opacity: 0.7; }
 .actions {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
-  margin-top: 24px;
+  gap: 8px;
+  margin-top: 14px;
 }
+@media (max-width: 420px) { .actions :global(.btn) { padding-inline: 17px; font-size: 16px; } }
 
 /* ── Every agent ── */
 .picker {
-  margin-top: 44px;
+  margin-top: 32px;
 }
 .picker > :first-child {
   margin-inline: auto;
@@ -243,10 +213,6 @@
   border-radius: 999px;
   pointer-events: auto;
 }
-.dockBar :global(.btn) {
-  min-height: 40px;
-  padding-inline: 16px;
-}
 .faces {
   display: flex;
 }
@@ -271,9 +237,7 @@
   .slot { aspect-ratio: 2 / 3; border-radius: 18px; font-size: 21px; }
   .remove { top: 10px; right: 10px; width: 26px; height: 26px; }
   .caption { height: 40px; font-size: 15px; line-height: 40px; }
-  .verdict p { font-size: 17px; }
-  .counts dd { font-size: 28px; }
-  .counts dt { font-size: 14px; }
+  .verdict p:not(.balance) { font-size: 17px; }
   .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px 14px; }
 }
 @media (min-width: 1025px) {

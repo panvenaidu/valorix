@@ -175,6 +175,8 @@
   pointer-events: none;
 }
 .search :global(.field) { padding-left: 44px; }
+/* Solid, so the moving background never runs through the words. */
+.tools :global(.field):not(:focus) { background-color: color-mix(in srgb, var(--ink) 6%, var(--canvas)); }
 .add { flex-shrink: 0; gap: 6px; }
 .agentPick { flex: 0 0 200px; }
 .filters {
@@ -311,11 +313,12 @@
   overflow-x: auto;
   scroll-padding-inline: var(--edge);
   scroll-snap-type: x proximity;
-  --edge: max(20px, calc((100vw - var(--page-width)) / 2));
+  --edge: 20px;
 }
 .shelf > * { height: 80px; scroll-snap-align: start; }
 .shelf .map { border-radius: 14px; }
 .shelf .map span { font-size: 14px; }
+@media (min-width: 761px) { .shelf { --edge: 6vw; } }
 @media (min-width: 1100px) {
   .shelf { grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-flow: row; margin-inline: 0; padding-inline: 0; gap: 12px; }
   .shelf > * { height: 92px; }

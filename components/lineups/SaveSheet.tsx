@@ -254,7 +254,7 @@ export function SaveSheet({
                 picker('Add a clip or photos', true)
               ) : kind === 'video' ? (
                 <div className={`${styles.clip} tone-dark`}>
-                  {!playing && <video key={picked[0]!.key} src={`${picked[0]!.url}#t=0.4`} muted playsInline preload="metadata" />}
+                  {!playing && <video key={picked[0]!.key} src={`${picked[0]!.url}#t=0.4`} muted playsInline disableRemotePlayback preload="metadata" />}
                   {clip && !busy && <span className={styles.count}>{clock(clip.seconds)}</span>}
                 </div>
               ) : (
