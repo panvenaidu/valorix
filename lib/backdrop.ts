@@ -602,7 +602,8 @@ export function startBackdrop(canvas: HTMLCanvasElement, still: boolean): Backdr
   let lastTime = 0;
   let raf = 0;
   let wait = 0;
-  let cost = 0;
+  let lag = 0.016;
+  let half = false;
   let shown = 0;
 
   const glows = new Map<Rgb, HTMLCanvasElement>();
@@ -712,7 +713,7 @@ export function startBackdrop(canvas: HTMLCanvasElement, still: boolean): Backdr
     const y = window.scrollY;
     const idle = now - lastInput > 900 && y === lastY && Math.abs(f.v) < 0.01 && !bursts.length;
     // Half speed while nothing is happening, to go easy on batteries.
-    if (idle && now - lastTime < 30) return run();
+    if ((idle || half) && now - lastTime < 30) return run();
     const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
     lastTime = now;
     const speed = clamp((y - lastY) / dt / 2600, -1, 1);
@@ -725,15 +726,17 @@ export function startBackdrop(canvas: HTMLCanvasElement, still: boolean): Backdr
     f.near += (presence - f.near) * Math.min(1, dt * 5);
     f.px += (targetX - f.px) * Math.min(1, dt * 9);
     f.py += (targetY - f.py) * Math.min(1, dt * 9);
-    const start = performance.now();
     paint();
     move(f.y, f.h);
-    // Slow device: draw fewer pixels.
-    cost += (performance.now() - start - cost) * 0.1;
-    if (++shown === 40 && cost > 7 && best > 0.75) {
-      best = Math.max(0.75, best - 0.35);
-      size(true);
-      shown = 0;
+    // Slow device: draw fewer pixels first, then fewer frames.
+    if (!idle) {
+      lag += (dt - lag) * 0.08;
+      if (++shown > 45 && lag > 0.024) {
+        shown = 0;
+        if (best > 0.75) best = Math.max(0.75, best - 0.35);
+        else half = true;
+        size(true);
+      }
     }
     run();
   };
