@@ -73,7 +73,7 @@ export function Lightbox({ src, onClose }: { src: string | null; onClose: () => 
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
-      opener?.focus?.();
+      opener?.focus?.({ preventScroll: true });
     };
   }, [open]);
   if (!src) return null;
