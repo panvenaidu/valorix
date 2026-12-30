@@ -68,7 +68,8 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
       <section aria-label="Pick agents">
-        <div className="no-scrollbar mb-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by role">
+        <div className="glass rail mb-4">
+        <div className="rail-track no-scrollbar" data-lens="" role="group" aria-label="Filter by role">
           {['All', ...ROLES].map((role) => (
             <button
               key={role}
@@ -82,6 +83,7 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
             </button>
           ))}
         </div>
+        </div>
         <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 xl:grid-cols-6">
           {shown.map((agent) => {
             const on = team.includes(agent.uuid);
@@ -93,7 +95,7 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
                   onClick={() => toggle(agent.uuid)}
                   disabled={full}
                   aria-pressed={on}
-                  className={`relative block w-full cursor-pointer touch-manipulation overflow-hidden border text-left select-none transition-[border-color,opacity] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-35 ${on ? 'agent-glow' : 'bg-[#0f141b] hover:border-white/25'}`}
+                  className={`soft-sm relative block w-full cursor-pointer touch-manipulation overflow-hidden border text-left select-none transition-[border-color,opacity] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-35 ${on ? 'agent-glow' : 'bg-[#0f141b] hover:border-white/25'}`}
                   style={{
                     borderColor: on ? roleColor(agent.role) : 'rgba(255,255,255,0.07)',
                     boxShadow: on ? `inset 0 0 0 1px ${roleColor(agent.role)}` : undefined,
@@ -112,7 +114,7 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
                     {agent.role}
                   </span>
                   {on && (
-                    <span className="pop display absolute top-1.5 right-1.5 grid size-6 place-items-center text-sm text-[#090d12]" style={{ background: roleColor(agent.role) }}>
+                    <span className="pop display absolute top-1.5 right-1.5 grid size-6 rounded-full place-items-center text-sm text-[#090d12]" style={{ background: roleColor(agent.role) }}>
                       {team.indexOf(agent.uuid) + 1}
                     </span>
                   )}
@@ -132,7 +134,7 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
           {Array.from({ length: SIZE }, (_, slot) => {
             const agent = picked[slot];
             return (
-              <li key={slot} className="aspect-square overflow-hidden border border-dashed border-white/15 bg-white/[0.02]">
+              <li key={slot} className="soft-sm aspect-square overflow-hidden border border-dashed border-white/15 bg-white/[0.02]">
                 {agent ? (
                   <button type="button" onClick={() => toggle(agent.uuid)} className="h-full w-full cursor-pointer" aria-label={`Remove ${agent.name}`} title={`Remove ${agent.name}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- remote agent icon */}

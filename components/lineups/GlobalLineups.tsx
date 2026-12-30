@@ -125,13 +125,15 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
       </div>
       <div>
         <span className={label}>Map</span>
-        <div ref={chips} className="no-scrollbar mt-2 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by map">
+        <div className="glass rail mt-2">
+        <div ref={chips} className="rail-track no-scrollbar" data-lens="" role="group" aria-label="Filter by map">
           <button type="button" className="chip shrink-0 cursor-pointer" aria-pressed={!map} onClick={() => setMap('')}>All maps</button>
           {maps.map((name) => (
             <button key={name} type="button" className="chip shrink-0 cursor-pointer" aria-pressed={map === name} onClick={() => setMap(map === name ? '' : name)}>
               {name}
             </button>
           ))}
+        </div>
         </div>
       </div>
 
@@ -161,7 +163,7 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
                     <div className="flex items-start gap-3 p-3">
                       {who && (
                         // eslint-disable-next-line @next/next/no-img-element -- remote agent icon
-                        <img src={who.icon} alt="" className="size-10 shrink-0 border border-white/10 object-cover" style={{ boxShadow: `inset 0 -2px 0 ${who.color}` }} />
+                        <img src={who.icon} alt="" className="size-10 shrink-0 rounded-xl border border-white/10 object-cover" style={{ boxShadow: `inset 0 -2px 0 ${who.color}` }} />
                       )}
                       <div className="min-w-0 flex-1">
                         <h3 className="truncate font-semibold text-[#eef0f3]">{row.title}</h3>

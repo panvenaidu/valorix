@@ -31,7 +31,7 @@ export function SearchLauncher({ label }: { label: string }) {
     <button
       type="button"
       onClick={() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }))}
-      className="group flex h-14 w-full max-w-xl cursor-pointer items-center gap-3 border border-white/12 bg-[#0d1118]/80 px-4 text-left text-[15px] text-[#8a93a1] backdrop-blur transition hover:border-[#ff4655]/60 hover:text-white"
+      className="glass gel group flex h-14 w-full max-w-xl cursor-pointer items-center gap-3 rounded-full! px-5 text-left text-[15px] text-[#c3cad3] transition-colors hover:text-white"
     >
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff4655" strokeWidth="2" aria-hidden="true">
         <circle cx="10.5" cy="10.5" r="6.5" />

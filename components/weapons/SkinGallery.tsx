@@ -34,7 +34,8 @@ export function SkinGallery({ skins }: { skins: Skin[] }) {
         <span className="font-mono-hud text-xs text-[#8b94a1]">{visible.length} shown</span>
       </div>
       {tiers.length > 1 && (
-        <div className="no-scrollbar mb-5 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by edition">
+        <div className="glass rail mb-5">
+        <div className="rail-track no-scrollbar" data-lens="" role="group" aria-label="Filter by edition">
           {[{ name: 'All', color: '#ff4655' }, ...tiers].map((item) => (
             <button
               key={item.name}
@@ -51,6 +52,7 @@ export function SkinGallery({ skins }: { skins: Skin[] }) {
               {item.name !== 'All' && <span className="ml-1.5 opacity-60">{skins.filter((skin) => skin.tier?.name === item.name).length}</span>}
             </button>
           ))}
+        </div>
         </div>
       )}
       <ul className={styles.skins}>

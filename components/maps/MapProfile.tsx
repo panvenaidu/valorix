@@ -20,7 +20,7 @@ export function MapProfile({ map }: { map: GameMap }) {
           {map.coordinates && <span className={`${styles.coordsBig} font-mono-hud`}>{map.coordinates}</span>}
           <h1 className={`${styles.heroName} display`}>{map.displayName}</h1>
           {map.narrativeDescription && <p className={styles.heroText}>{map.narrativeDescription}</p>}
-          <dl className={styles.facts}>
+          <dl className={`glass ${styles.facts}`}>
             {sites && (
               <div>
                 <dt>Spike sites</dt>

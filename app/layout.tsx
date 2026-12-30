@@ -4,9 +4,11 @@ import { SITE_NAME, SITE_DESCRIPTION, SITE_URL } from '@/lib/constants';
 import { ServiceWorker } from '@/components/layout/AppShell';
 import { ConsentBanner } from '@/components/layout/Consent';
 import { Backdrop } from '@/components/layout/Backdrop';
+import { Glass } from '@/components/layout/Glass';
 import { Motion } from '@/components/layout/Motion';
 import './globals.css';
 import './motion.css';
+import './glass.css';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -79,6 +81,7 @@ export default function RootLayout({
         <Backdrop />
         {children}
         <Motion />
+        <Glass />
         <ServiceWorker />
         <ConsentBanner />
       </body>

@@ -46,7 +46,7 @@ export function LineupMedia({
             <span className="grid h-full place-items-center text-sm text-[#8b94a1]">Loading…</span>
           )}
           {media.length > 1 && (
-            <span className="absolute bottom-2 left-2 bg-black/70 px-2 py-0.5 text-[11px] font-bold tracking-[0.12em] text-white uppercase">
+            <span className="absolute bottom-2 left-2 rounded-full bg-black/70 px-2.5 py-0.5 text-[11px] font-bold tracking-[0.12em] text-white uppercase">
               Step {index + 1}/{media.length} · swipe
             </span>
           )}

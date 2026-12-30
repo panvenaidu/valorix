@@ -142,11 +142,11 @@ export function CatalogNavigation() {
   let lastGroup = '';
   return (
     <header className={styles.header}>
-      <div className={styles.bar}>
+      <div className={`glass glass-bar ${styles.bar}`}>
         <Link href="/" className={styles.logo} aria-label="Valorix home">
           VALORIX
         </Link>
-        <nav className={styles.nav} aria-label="Primary navigation">
+        <nav className={styles.nav} data-lens="menu" aria-label="Primary navigation">
           {links.map(([label, href]) => (
             <Link key={href} href={href} aria-current={active === href ? 'page' : undefined}>
               {label}
@@ -154,17 +154,17 @@ export function CatalogNavigation() {
           ))}
         </nav>
         <div className={styles.actions}>
-          <button className={styles.trigger} onClick={openSearch} aria-label="Search Valorix">
+          <button className={`gel ${styles.trigger}`} onClick={openSearch} aria-label="Search Valorix">
             <SearchIcon />
             <span>Search</span>
             <kbd>⌘ K</kbd>
           </button>
           {authReady && session ? (
-            <Link className={styles.avatar} href="/account" aria-label={`Your account, ${player}`} aria-current={path === '/account' ? 'page' : undefined}>
+            <Link className={`gel ${styles.avatar}`} href="/account" aria-label={`Your account, ${player}`} aria-current={path === '/account' ? 'page' : undefined}>
               <span aria-hidden="true">{player.slice(0, 1).toUpperCase()}</span>
             </Link>
           ) : (
-            <Link className={styles.stats} href={AUTH_PAGES.includes(path) ? '/login' : `/login?next=${encodeURIComponent(path || '/')}`} aria-label="Sign in">
+            <Link className={`gel ${styles.stats}`} href={AUTH_PAGES.includes(path) ? '/login' : `/login?next=${encodeURIComponent(path || '/')}`} aria-label="Sign in">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <circle cx="12" cy="8" r="4" />
                 <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
@@ -174,7 +174,7 @@ export function CatalogNavigation() {
           )}
           <button
             ref={menuButton}
-            className={styles.menu}
+            className={`gel ${styles.menu}`}
             onClick={() => setMenu(!menu)}
             aria-expanded={menu}
             aria-controls="mobile-sheet"
@@ -188,7 +188,7 @@ export function CatalogNavigation() {
           </button>
         </div>
       </div>
-      <nav id="mobile-sheet" className={styles.sheet} data-open={menu} aria-label="Mobile navigation" aria-hidden={!menu}>
+      <nav id="mobile-sheet" className={`glass glass-thick ${styles.sheet}`} data-open={menu} aria-label="Mobile navigation" aria-hidden={!menu}>
         {links.map(([label, href, hint]) => (
           <Link key={href} href={href} tabIndex={menu ? 0 : -1} aria-current={active === href ? 'page' : undefined}>
             {label}
@@ -210,7 +210,7 @@ export function CatalogNavigation() {
       </nav>
       <dialog
         ref={dialog}
-        className={styles.dialog}
+        className={`glass glass-thick ${styles.dialog}`}
         aria-label="Search Valorix"
         onClick={(event) => {
           if (event.target === dialog.current) dialog.current.close();

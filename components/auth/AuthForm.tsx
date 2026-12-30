@@ -138,7 +138,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
         {mode !== 'forgot' && (
           <>
-            <button type="button" onClick={google} className="mt-7 flex h-12 w-full cursor-pointer items-center justify-center gap-3 border border-white/15 bg-white text-sm font-semibold text-[#111] transition hover:bg-[#ece8e1]">
+            <button type="button" onClick={google} className="mt-7 flex h-12 w-full cursor-pointer items-center gel justify-center gap-3 rounded-full border border-white/15 bg-white text-sm font-semibold text-[#111] transition hover:bg-[#ece8e1]">
               <GoogleMark /> Continue with Google
             </button>
             <div className="my-6 flex items-center gap-3 text-[11px] font-bold tracking-[0.2em] text-[#8b94a1] uppercase">

@@ -1,0 +1,384 @@
+/* Liquid glass. Real glass (it blurs and bends what is behind it) is kept to the things that float:
+   the bar, menus, search, filters and buttons. Panels and cards get the same shape and edge light
+   without a live blur, so words stay easy to read and phones stay fast.
+   Chrome bends the edges with a filter that lib/glass.ts builds. Safari and Firefox can't run that
+   filter behind an element, so they get a brighter, sharper rim that reads the same way. */
+@property --glow { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --la { syntax: '<angle>'; inherits: true; initial-value: -50deg; }
+
+:root {
+  --g-ink: 13, 18, 26;
+  --g-rim:
+    inset 0 1px 1px rgba(255, 255, 255, 0.3), inset 0 -1px 1px rgba(255, 255, 255, 0.13), inset 1px 0 1px rgba(255, 255, 255, 0.09),
+    inset -1px 0 1px rgba(255, 255, 255, 0.09), inset 0 0 16px rgba(255, 255, 255, 0.05);
+  --g-drop: 0 10px 34px -10px rgba(0, 0, 0, 0.6);
+  --r-card: 22px;
+  /* A soft spring with one small overshoot. */
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(0, 0.045 4%, 0.32 13%, 0.72 24%, 1.012 35%, 1.092 43%, 1.075 52%, 1.014 65%, 0.989 76%, 0.996 88%, 1);
+  }
+}
+
+@layer base {
+  .glass {
+    position: relative;
+  }
+}
+.glass {
+  isolation: isolate;
+  border-radius: 28px;
+}
+.glass::before,
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.glass::before {
+  background:
+    radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, calc(0.03 + 0.17 * var(--glow))), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.015) 46%, rgba(255, 255, 255, 0.05)),
+    rgba(var(--g-ink), var(--g-tint, 0.46));
+  box-shadow: var(--g-rim), var(--g-drop);
+  -webkit-backdrop-filter: blur(var(--g-blur, 9px)) brightness(var(--g-dim, 0.7)) saturate(1.9);
+  backdrop-filter: var(--g-bend, blur(0)) blur(var(--g-blur, 9px)) brightness(var(--g-dim, 0.7)) saturate(1.9);
+  transition: --glow 0.35s ease;
+}
+/* The bright line that travels round the edge as the page and the pointer move. */
+.glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1.3px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--la),
+    rgba(255, 255, 255, 0.75),
+    rgba(255, 255, 255, 0.06) 14%,
+    rgba(255, 255, 255, 0.04) 36%,
+    rgba(255, 255, 255, 0.5) 50%,
+    rgba(255, 255, 255, 0.06) 64%,
+    rgba(255, 255, 255, 0.04) 86%,
+    rgba(255, 255, 255, 0.75)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+/* Safari and Firefox: a thick clear rim over the frosted middle. Added by lib/glass.ts. */
+.glass-edge {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: var(--g-edge, 7px);
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.09));
+  -webkit-backdrop-filter: blur(1.5px) brightness(1.25) saturate(2);
+  backdrop-filter: blur(1.5px) brightness(1.25) saturate(2);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+/* For lists and forms: thicker, so small text holds up over anything. */
+.glass-thick {
+  --g-tint: 0.6;
+  --g-blur: 20px;
+  --g-dim: 0.5;
+  --g-edge: 10px;
+}
+
+/* ── Buttons ── */
+.btn {
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 999px;
+}
+.btn::before {
+  background:
+    radial-gradient(130px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, calc(0.34 * var(--glow))), transparent 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.02) 52%, rgba(255, 255, 255, 0.07)),
+    var(--btn-fill, rgba(var(--g-ink), 0.34));
+  box-shadow: var(--g-rim);
+  transition: --glow 0.3s ease, background-color 0.25s;
+}
+.btn-ghost::before {
+  -webkit-backdrop-filter: blur(6px) saturate(1.8) brightness(0.9);
+  backdrop-filter: var(--g-bend, blur(0)) blur(5px) saturate(1.8) brightness(0.9);
+}
+.btn-primary {
+  --btn-fill: #d6293a;
+  background: none;
+  clip-path: none;
+  box-shadow: 0 10px 30px -12px rgba(255, 70, 85, 0.75);
+}
+.btn-primary:hover {
+  --btn-fill: #dc2f3e;
+  background: none;
+  box-shadow: 0 14px 40px -10px rgba(255, 70, 85, 0.95);
+}
+.btn-ghost,
+.btn-ghost:hover {
+  background: none;
+  box-shadow: 0 8px 26px -14px rgba(0, 0, 0, 0.8);
+}
+.btn-ghost:hover {
+  --btn-fill: rgba(255, 255, 255, 0.11);
+}
+
+/* ── Filters ── */
+.chip {
+  position: relative;
+  color: #c3cad3;
+  border-color: transparent;
+  background:
+    radial-gradient(80px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, calc(0.26 * var(--glow))), transparent 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.015) 55%, rgba(255, 255, 255, 0.05)), rgba(18, 25, 34, 0.74);
+  box-shadow: var(--g-rim);
+}
+.chip:hover {
+  border-color: transparent;
+}
+.chip[aria-pressed='true'],
+.chip[aria-current='page'] {
+  border-color: color-mix(in srgb, var(--chip, #ff4655) 70%, transparent);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 55%), color-mix(in srgb, var(--chip, #ff4655) 30%, #10161e);
+}
+.rail {
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 999px;
+}
+.rail-track {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  padding: 5px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-radius: inherit;
+}
+.rail .chip {
+  flex-shrink: 0;
+  background: none;
+  box-shadow: none;
+}
+.rail .chip:is([aria-pressed='true'], [aria-current='page']) {
+  background: color-mix(in srgb, var(--chip, #ff4655) 34%, transparent);
+}
+.segment {
+  display: inline-flex;
+  position: relative;
+  padding: 4px;
+  border-radius: 999px;
+}
+.segment > :is(a, button) {
+  position: relative;
+  padding: 9px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #c3cad3;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.segment > :is(a, button):is(:hover, [aria-current], [aria-pressed='true']) {
+  color: #fff;
+}
+.segment > :is([aria-current], [aria-pressed='true']) {
+  background: #d6293a;
+}
+
+/* The drop that slides between choices. Its two ends are on separate springs, so it stretches as it
+   goes and settles like a liquid. */
+.lens {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: 999px;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.1)),
+    color-mix(in srgb, var(--lens, #ff4655) var(--lens-mix, 42%), transparent);
+  box-shadow: var(--g-rim), 0 6px 18px -8px color-mix(in srgb, var(--lens, #ff4655) 70%, #000);
+  transition: background-color 0.25s, opacity 0.2s;
+}
+[data-lensed] {
+  isolation: isolate;
+}
+[data-lensed] > :is(a, button):is([aria-current], [aria-pressed='true']) {
+  background: none;
+  border-color: transparent;
+}
+
+/* ── Fields ── */
+.field {
+  padding: 0 18px;
+  border-radius: 23px;
+  border-color: transparent;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.22), rgba(255, 255, 255, 0.03)), rgba(20, 27, 37, 0.78);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.45),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+  transition:
+    border-color 0.18s,
+    background 0.18s,
+    box-shadow 0.25s;
+}
+.field:focus {
+  background: rgba(30, 24, 33, 0.86);
+  box-shadow:
+    inset 0 -1px 1px rgba(255, 255, 255, 0.22),
+    0 0 0 4px rgba(255, 70, 85, 0.2);
+}
+.field.pl-10 {
+  padding-left: 42px;
+}
+.field.pr-16 {
+  padding-right: 64px;
+}
+textarea.field {
+  padding-block: 12px;
+}
+input[type='file'].field {
+  height: auto;
+  min-height: 46px;
+  padding: 7px;
+  border-radius: 23px;
+}
+input[type='file'].field::file-selector-button {
+  height: 32px;
+  border-radius: 999px;
+  box-shadow: var(--g-rim);
+}
+.switch {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 52px;
+  height: 30px;
+  cursor: pointer;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  transition: background 0.25s;
+}
+.switch::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 28px;
+  height: 24px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff, #d9dee5);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 1px 1px #fff;
+}
+.switch:checked {
+  background: #d6293a;
+}
+.switch:checked::before {
+  transform: translateX(18px);
+}
+
+/* ── Panels and cards: the shape and the edge light, no live blur ── */
+.panel {
+  border-color: transparent;
+  border-radius: var(--r-card);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.015) 34%, rgba(255, 255, 255, 0.03)), rgba(12, 17, 24, 0.8);
+  box-shadow: var(--g-rim), 0 18px 44px -30px #000;
+}
+[data-fx] {
+  overflow: hidden;
+  border-radius: var(--r-card);
+}
+.soft {
+  border-radius: var(--r-card);
+}
+.soft-sm {
+  border-radius: 14px;
+}
+/* Light caught on the edge of cards, above their pictures. */
+[data-fx]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28), inset 0 -1px 1px rgba(255, 255, 255, 0.1), inset 0 0 22px rgba(255, 255, 255, 0.04);
+  pointer-events: none;
+}
+/* Small clear badges on top of pictures. */
+.bead {
+  border-color: transparent;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0.13)), rgba(9, 13, 18, 0.5);
+  box-shadow: var(--g-rim);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .switch::before { transition: transform 0.5s var(--spring), width 0.2s; }
+  .switch:active::before { width: 34px; }
+  .switch:checked:active::before { transform: translateX(12px); }
+  /* The press is a spring from lib/glass.ts once it has loaded, so the plain one steps aside. */
+  html[data-gel] :is(.btn, .chip):active { transform: none; }
+}
+@media (hover: hover) {
+  .glass:hover,
+  .btn:hover,
+  .chip:hover {
+    --glow: 1;
+  }
+}
+:is(.glass, .btn, .chip)[data-press] {
+  --glow: 1.5;
+}
+
+/* Slow phones, people who ask for less see-through, and browsers with no blur: solid, same shapes. */
+html[data-glass='lite'] .glass-edge {
+  display: none;
+}
+html[data-glass='lite'] :is(.glass, .btn-ghost) {
+  --g-bend: blur(0);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { --g-tint: 0.94; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass { --g-tint: 0.97; }
+  .glass::before,
+  .btn-ghost::before,
+  .glass-edge { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .btn-ghost { --btn-fill: #1a222d; }
+  .panel,
+  .field { background: #10161e; }
+}
+@media (prefers-contrast: more) {
+  .glass { --g-tint: 0.95; }
+  .glass,
+  .btn,
+  .chip,
+  .field,
+  .panel { outline: 1px solid rgba(255, 255, 255, 0.6); outline-offset: -1px; }
+  :focus-visible { outline: 3px solid #fff; }
+}
+
+/* Small menus grow out of the button that opened them. No fade, for the same reason as the phone menu. */
+@media (prefers-reduced-motion: no-preference) {
+  .pop-menu { animation: pop-menu 0.45s var(--spring); }
+}
+@keyframes pop-menu { from { transform: scale(0.2, 0.1); } }

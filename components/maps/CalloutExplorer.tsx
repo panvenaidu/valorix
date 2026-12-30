@@ -54,17 +54,19 @@ export function CalloutExplorer({ map }: { map: GameMap }) {
           </button>
         ))}
       </div>
-      <div className={styles.side}>
+      <div className={`panel ${styles.side}`}>
         <div className={styles.focus} aria-live="polite">
           <small>{focus ? focus.region : region === 'All' ? 'All regions' : region}</small>
           <b className="display">{focus ? focus.name : `${shown.length} callouts`}</b>
         </div>
-        <div className={`${styles.regions} no-scrollbar`} role="group" aria-label="Filter callouts by region">
+        <div className="rail glass">
+          <div className="rail-track no-scrollbar" data-lens="" role="group" aria-label="Filter callouts by region">
           {['All', ...regions].map((name) => (
             <button key={name} type="button" className="chip" aria-pressed={region === name} onClick={() => setRegion(name)}>
               {name}
             </button>
           ))}
+          </div>
         </div>
         <ul className={styles.calloutList}>
           {shown.map((place) => (

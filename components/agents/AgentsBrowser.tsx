@@ -42,7 +42,8 @@ export function AgentsBrowser({ agents, initialRole }: { agents: AgentCard[]; in
   return (
     <div>
       <div className={styles.toolbar}>
-        <div className={`${styles.tabs} no-scrollbar`} role="group" aria-label="Filter by role">
+        <div className="rail glass">
+        <div className="rail-track no-scrollbar" data-lens="" role="group" aria-label="Filter by role">
           {['All', ...ROLES].map((name) => (
             <button
               key={name}
@@ -59,7 +60,8 @@ export function AgentsBrowser({ agents, initialRole }: { agents: AgentCard[]; in
             </button>
           ))}
         </div>
-        <label className={styles.search}>
+        </div>
+        <label className={`glass ${styles.search}`}>
           <span className="sr-only">Search agents</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <circle cx="10.5" cy="10.5" r="6.5" />

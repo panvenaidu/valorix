@@ -738,7 +738,10 @@ export function startBackdrop(canvas: HTMLCanvasElement, still: boolean): Backdr
       if (++shown > 45 && lag > 0.024) {
         shown = 0;
         if (best > 0.75) best = Math.max(0.75, best - 0.35);
-        else half = true;
+        else {
+          half = true;
+          document.documentElement.dataset.glass = 'lite';
+        }
         size(true);
       }
     }

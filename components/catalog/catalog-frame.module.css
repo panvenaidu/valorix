@@ -23,28 +23,18 @@
 .header {
   position: sticky;
   top: 0;
+  height: 72px;
+  padding-top: 9px;
   z-index: 40;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
-/* The blur sits on a pseudo-element so the fixed mobile sheet is not trapped inside the header. */
+/* The page dims a little as it passes behind the floating bar. */
 .header::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 0 0 -18px;
   z-index: -1;
-  background: rgba(9, 13, 18, 0.74);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-}
-.header::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 70, 85, 0.55), transparent);
-  opacity: 0.6;
+  background: linear-gradient(180deg, rgba(9, 13, 18, 0.88), rgba(9, 13, 18, 0.5) 55%, transparent);
+  pointer-events: none;
 }
 .bar,
 .content,
@@ -53,7 +43,12 @@
   margin-inline: auto;
 }
 .bar {
-  height: 72px;
+  --g-tint: 0.42;
+  width: calc(var(--page-width) + 44px);
+  max-width: calc(100% - 20px);
+  height: 58px;
+  padding: 0 9px 0 24px;
+  border-radius: 999px;
   display: flex;
   align-items: center;
   gap: clamp(14px, 2vw, 32px);
@@ -76,8 +71,9 @@
 .nav {
   display: flex;
   align-items: center;
-  height: 100%;
-  gap: 4px;
+  position: relative;
+  height: 42px;
+  gap: 2px;
   margin-left: clamp(4px, 1.5vw, 24px);
 }
 .nav a {
@@ -91,15 +87,18 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #9aa3b0;
-  border-radius: 6px;
+  color: #c7ced7;
+  border-radius: 999px;
   transition:
     color 0.18s,
     background 0.18s;
 }
 .nav a:hover {
   color: #fff;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.05);
+}
+.nav[data-lensed] a:hover {
+  background: none;
 }
 .nav a[aria-current] {
   color: #fff;
@@ -107,10 +106,12 @@
 .nav a[aria-current]::after {
   content: '';
   position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: -16px;
+  left: 50%;
+  width: 16px;
+  margin-left: -8px;
+  bottom: 4px;
   height: 2px;
+  border-radius: 2px;
   background: #ff4655;
   box-shadow: 0 0 14px #ff4655;
   animation: line-in 0.5s cubic-bezier(0.16, 1, 0.3, 1);
@@ -136,7 +137,7 @@
   gap: 10px;
   cursor: pointer;
   font-size: 13px;
-  border-radius: 6px;
+  border-radius: 999px;
   transition:
     border-color 0.18s,
     color 0.18s,
@@ -145,13 +146,13 @@
 .trigger {
   width: clamp(150px, 15vw, 240px);
   padding: 0 10px 0 14px;
-  color: #8a93a1;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #b6bdc7;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 -1px 1px rgba(255, 255, 255, 0.16);
 }
 .trigger:hover {
   color: #fff;
-  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.13);
 }
 .trigger kbd {
   margin-left: auto;
@@ -171,13 +172,12 @@
   text-transform: uppercase;
   white-space: nowrap;
   color: #fff;
-  background: #ff4655;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
-  border-radius: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 55%), #d6293a;
+  box-shadow: var(--g-rim);
 }
 .stats:hover,
 .stats[aria-current] {
-  background: #ff5b69;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.04) 55%), #dc2f3e;
 }
 .avatar {
   display: grid;
@@ -187,7 +187,8 @@
   font: 700 22px/1 var(--font-display);
   color: #fff;
   background: linear-gradient(135deg, #ff4655, #b3122a);
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  border-radius: 50%;
+  box-shadow: var(--g-rim);
   transition: filter 0.18s;
 }
 .avatar:hover,
@@ -198,7 +199,8 @@
   display: none;
   width: 40px;
   color: #f3f1ec;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 -1px 1px rgba(255, 255, 255, 0.16);
 }
 .sheet {
   display: none;
@@ -207,22 +209,17 @@
   width: min(640px, 94vw);
   margin: 11vh auto 0;
   padding: 0;
-  background: #0f151c;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: none;
+  border: 0;
   color: #f3f1ec;
-  border-radius: 12px;
-  box-shadow:
-    0 40px 120px rgba(0, 0, 0, 0.7),
-    0 0 0 1px rgba(255, 70, 85, 0.08);
   overflow: hidden;
 }
 .dialog[open] {
-  animation: pop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: pop 0.5s var(--spring);
 }
 @keyframes pop {
   from {
-    opacity: 0;
-    transform: translateY(-22px) scale(0.96);
+    transform: translateY(-30px) scale(0.86, 0.7);
   }
 }
 .dialog[open]::backdrop {
@@ -245,8 +242,7 @@
   animation: line-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.08s backwards;
 }
 .dialog::backdrop {
-  background: rgba(3, 6, 10, 0.78);
-  backdrop-filter: blur(6px);
+  background: rgba(3, 6, 10, 0.5);
 }
 .dialog form {
   display: flex;
@@ -302,8 +298,8 @@
   gap: 12px;
   padding: 11px 12px;
   font-size: 14.5px;
-  border-radius: 6px;
-  color: #d8dde3;
+  border-radius: 16px;
+  color: #e2e6ea;
 }
 .results a > span:first-child {
   width: 6px;
@@ -321,7 +317,8 @@
 }
 .results a[data-active='true'],
 .results a:hover {
-  background: rgba(255, 70, 85, 0.1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02) 60%), rgba(255, 70, 85, 0.22);
+  box-shadow: var(--g-rim);
   color: #fff;
 }
 .results a[data-active='true'] > span:first-child {
@@ -341,7 +338,6 @@
   font-size: 11.5px;
   color: #8b94a1;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(0, 0, 0, 0.18);
 }
 .hint kbd {
   font: 600 10px var(--font-sans);
@@ -465,10 +461,6 @@
   .nav a {
     padding: 0 10px;
   }
-  .nav a[aria-current]::after {
-    left: 10px;
-    right: 10px;
-  }
 }
 @media (max-width: 1080px) {
   .nav {
@@ -478,14 +470,15 @@
     padding: 0 8px;
     letter-spacing: 0.06em;
   }
-  .nav a[aria-current]::after {
-    left: 8px;
-    right: 8px;
-  }
 }
 @media (max-width: 940px) {
-  .bar {
+  .header {
     height: 64px;
+    padding-top: 7px;
+  }
+  .bar {
+    height: 52px;
+    padding: 0 6px 0 20px;
   }
   .nav {
     display: none;
@@ -495,42 +488,49 @@
   }
   .sheet {
     position: fixed;
-    inset: 64px 0 0;
+    inset: 66px 10px auto;
     z-index: 39;
     display: flex;
     flex-direction: column;
-    padding: 18px 5% 32px;
+    max-height: calc(100dvh - 80px);
+    padding: 10px 24px 14px;
     overflow-y: auto;
-    background: #090d12;
-    clip-path: inset(0 0 100%);
+    border-radius: 34px;
     visibility: hidden;
+    /* Pours out of the menu button. It never fades, because fading switches the glass off. */
+    transform: scale(0.12, 0.04);
+    transform-origin: calc(100% - 30px) -22px;
     transition:
-      clip-path 0.34s cubic-bezier(0.7, 0, 0.2, 1),
-      visibility 0.34s;
+      transform 0.26s cubic-bezier(0.5, 0, 0.8, 0.4),
+      visibility 0.26s;
   }
   .sheet[data-open='true'] {
-    clip-path: inset(0);
     visibility: visible;
+    transform: none;
+    transition: transform 0.55s var(--spring);
   }
   .sheet a {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 18px 2px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-    font: 700 36px/1 var(--font-display);
+    padding: clamp(9px, 1.65dvh, 16px) 2px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    font: 700 clamp(25px, 3.7dvh, 34px)/1 var(--font-display);
     text-transform: uppercase;
-    color: #d8dde3;
+    color: #eef0f3;
     opacity: 0;
-    transform: translate3d(-36px, 0, 0);
+    transform: translate3d(0, -14px, 0);
+  }
+  .sheet a:last-of-type {
+    border-bottom: 0;
   }
   .sheet[data-open='true'] a {
     opacity: 1;
     transform: none;
     transition:
       opacity 0.3s,
-      transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-    transition-delay: calc(60ms + var(--i, 0) * 26ms);
+      transform 0.5s var(--spring);
+    transition-delay: calc(70ms + var(--i, 0) * 22ms);
   }
   .sheet a:active {
     color: #ff4655;
@@ -538,10 +538,10 @@
   .sheet a small {
     font: 600 11px var(--font-sans);
     letter-spacing: 0.18em;
-    color: #8b94a1;
+    color: #aab2bd;
   }
   .sheet a[aria-current] {
-    color: #ff4655;
+    color: #ff6b77;
   }
   .footerInner {
     grid-template-columns: 1fr 1fr;
