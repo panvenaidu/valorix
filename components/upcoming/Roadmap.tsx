@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import pill from './status-pill.module.css';
 
 export const LIVE = ['Agents, abilities and lineups', 'Maps and callouts', 'Weapons and every skin', 'Team builder', 'Match log synced to your account', 'Install on your home screen'];
 
@@ -14,11 +15,8 @@ export const NEXT = [
 
 export function StatusPill() {
   return (
-    <span className="inline-flex items-center gap-2 border border-[#f6b545]/35 bg-[#f6b545]/10 px-3 py-1.5 text-[12px] font-semibold text-[#f6d28a]">
-      <span className="relative flex size-2" aria-hidden="true">
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#f6b545] opacity-60" />
-        <span className="relative inline-flex size-2 rounded-full bg-[#f6b545]" />
-      </span>
+    <span className={pill.pill}>
+      <span className={pill.dot} aria-hidden="true" />
       Waiting for Riot to approve our production API key
     </span>
   );
@@ -26,26 +24,20 @@ export function StatusPill() {
 
 export function RoadmapBand() {
   return (
-    <section className="mx-auto w-[var(--page-width)] py-16" aria-labelledby="upcoming-heading">
-      <div className="panel grid gap-8 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-        <div>
-          <span className="eyebrow">Upcoming</span>
-          <h2 id="upcoming-heading" className="display mt-3 text-[clamp(40px,5vw,64px)] text-[#f3f1ec]">More is on the way</h2>
-          <p className="mt-3 max-w-md leading-7 text-[#a3acb8]">
-            Valorix is an early version. Once Riot approves our production API key, these switch on for everyone.
-          </p>
-          <div className="mt-5"><StatusPill /></div>
-          <Link href="/upcoming" className="mt-6 inline-block text-sm font-semibold text-[#ff6b77] hover:underline">See what&apos;s coming</Link>
-        </div>
-        <ul className="grid content-start gap-2 sm:grid-cols-2">
-          {NEXT.map(([title]) => (
-            <li key={title} data-reveal="" className="flex items-center gap-3 rounded-2xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 text-sm text-[#d5dae0]">
-              <span className="size-1.5 rotate-45 bg-[#ff4655]" aria-hidden="true" />
-              {title}
-            </li>
-          ))}
-        </ul>
+    <section className="wrap section grid items-start gap-x-16 gap-y-10 lg:grid-cols-2" aria-labelledby="upcoming-heading">
+      <div>
+        <h2 id="upcoming-heading" className="t-title max-w-[11em]">More, the moment Riot says yes.</h2>
+        <p className="t-lead mt-5 max-w-[26em]">These switch on for everyone once Riot approves our production API key.</p>
+        <Link href="/upcoming" className="more mt-6">See what&apos;s coming</Link>
       </div>
+      <ul>
+        {NEXT.map(([title, text]) => (
+          <li key={title} data-reveal="" className="border-t border-line py-4 first:border-t-0 lg:first:pt-2">
+            <p className="t-card">{title}</p>
+            <p className="t-body">{text}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

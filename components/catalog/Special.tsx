@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { ICON_WIDTHS, art, artSet } from '@/lib/art';
-import { ROLES, roleColor, type Agent } from '@/lib/game';
+import { ROLES, ROLE_BLURB, type Agent } from '@/lib/game';
+import { Caption, SectionHead, Stage, kit } from './kit';
+import styles from './collections.module.css';
 
 type Loose = Record<string, unknown>;
 const text = (value: unknown) => (typeof value === 'string' && value ? value : null);
@@ -20,33 +22,24 @@ export function CeremoniesView({ items }: { items: Loose[] }) {
     .map((item) => ({ uuid: String(item.uuid), name: text(item.displayName) ?? '' }))
     .filter((item) => item.name && !seen.has(item.name.toLowerCase()) && seen.add(item.name.toLowerCase()));
   return (
-    <ul className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className={`stagger ${styles.moments}`}>
       {list.map((item) => {
         const info = CEREMONY[item.name.toLowerCase()];
-        const color = info?.color ?? '#8a93a1';
         return (
-          <li key={item.uuid} className="relative isolate overflow-hidden rounded-[22px] border border-white/[0.08] bg-[#0f151c] p-6">
-            <span
-              aria-hidden="true"
-              className="display pointer-events-none absolute -right-4 -bottom-6 -z-10 text-[120px] leading-none opacity-[0.12]"
-              style={{ color }}
-            >
-              {item.name}
-            </span>
-            <span className="block h-1 w-12" style={{ background: color }} />
-            <h2 className="display mt-4 text-5xl" style={{ color }}>{item.name}</h2>
-            <p className="mt-3 text-[15px] leading-6 text-[#d8dde3]">{info?.what ?? 'An end-of-round banner the game shows for a big play.'}</p>
-            {info && (
-              <p className="mt-3 border-l-2 pl-3 text-sm leading-6 text-[#8f98a5]" style={{ borderColor: color }}>
-                <b className="text-[#c3cad3]">Example: </b>
-                {info.example}
-              </p>
-            )}
+          <li key={item.uuid} className={styles.moment}>
+            <i aria-hidden="true" style={{ background: info?.color ?? 'var(--ink-3)' }} />
+            <h2>{titleCase(item.name)}</h2>
+            <p>{info?.what ?? 'An end-of-round banner the game shows for a big play.'}</p>
+            {info && <small>For example: {info.example}</small>}
           </li>
         );
       })}
     </ul>
   );
+}
+
+function titleCase(value: string) {
+  return value.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 export function ContractsView({ contracts, agents }: { contracts: Loose[]; agents: Agent[] }) {
@@ -58,26 +51,31 @@ export function ContractsView({ contracts, agents }: { contracts: Loose[]; agent
     else other.push(contract);
   }
   return (
-    <div className="grid gap-12">
+    <div className={styles.roles}>
       {ROLES.map((role) => {
         const list = agents.filter((agent) => agent.role?.displayName === role);
         if (!list.length) return null;
         return (
           <section key={role} aria-labelledby={`role-${role}`}>
-            <h2 id={`role-${role}`} className="display text-4xl" style={{ color: roleColor(role) }}>{role}s</h2>
-            <ul className="stagger mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <SectionHead id={`role-${role}`} title={`${role}s`} text={ROLE_BLURB[role]} />
+            <ul className={`stagger ${styles.grid} ${styles.square}`}>
               {list.map((agent, index) => {
                 const contract = byAgent.get(agent.uuid);
                 const href = contract ? `/catalog/contracts/${contract.uuid}` : `/catalog/agents/${agent.uuid}`;
+                const first = role === ROLES[0] && index < 2;
                 return (
                   <li key={agent.uuid}>
-                    <Link href={href} className="group block overflow-hidden rounded-[18px] border border-white/[0.07] bg-[#0f151c] transition-colors hover:border-white/25">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- remote agent icon */}
-                      <img {...artSet(agent.displayIcon, ICON_WIDTHS, '(max-width:640px) 46vw, (max-width:1024px) 31vw, 250px')} alt="" loading={role === ROLES[0] && index < 2 ? 'eager' : 'lazy'} fetchPriority={role === ROLES[0] && index < 2 ? 'high' : 'auto'} className="aspect-square w-full object-cover" />
-                      <span className="block px-3 pt-2 text-sm font-semibold text-[#e5e8ec]">{agent.displayName} Gear</span>
-                      <span className="block px-3 pb-3 text-[10.5px] font-bold tracking-[0.14em] uppercase" style={{ color: contract ? roleColor(role) : '#8b94a1' }}>
+                    <Link href={href} className={kit.item}>
+                      <Stage
+                        fill
+                        tone="tone-dark"
+                        {...artSet(agent.displayIcon, ICON_WIDTHS, '(max-width:640px) 46vw, (max-width:1024px) 31vw, 250px')}
+                        loading={first ? 'eager' : 'lazy'}
+                        fetchPriority={first ? 'high' : 'auto'}
+                      />
+                      <Caption title={`${agent.displayName} Gear`}>
                         {contract ? chapterCount(((contract.content as Loose)?.chapters as unknown[] | undefined)?.length ?? 0) : 'Details coming soon'}
-                      </span>
+                      </Caption>
                     </Link>
                   </li>
                 );
@@ -88,16 +86,18 @@ export function ContractsView({ contracts, agents }: { contracts: Loose[]; agent
       })}
       {other.length > 0 && (
         <section aria-labelledby="role-other">
-          <h2 id="role-other" className="display text-4xl text-[#f3f1ec]">Battle passes and events</h2>
-          <ul className="stagger mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <SectionHead id="role-other" title="Battle passes and events" />
+          <ul className={kit.rows}>
             {other.map((contract) => (
               <li key={String(contract.uuid)}>
-                <Link href={`/catalog/contracts/${contract.uuid}`} className="flex items-center gap-4 rounded-[18px] border border-white/[0.07] bg-[#0f151c] p-4 hover:border-white/25">
+                <Link href={`/catalog/contracts/${contract.uuid}`} className={kit.row}>
                   {text(contract.displayIcon) && (
                     // eslint-disable-next-line @next/next/no-img-element -- remote contract icon
                     <img src={art(text(contract.displayIcon)!, 160)} alt="" loading="lazy" className="h-12 w-12 object-contain" />
                   )}
-                  <span className="text-sm font-semibold text-[#e5e8ec]">{text(contract.displayName)}</span>
+                  <span>
+                    <b>{text(contract.displayName)}</b>
+                  </span>
                 </Link>
               </li>
             ))}
@@ -133,26 +133,27 @@ export function GameModesView({ modes, splash }: { modes: Loose[]; splash: Recor
     return true;
   });
   return (
-    <ul className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className={`stagger ${styles.modes}`}>
       {list.map((mode, index) => {
         const name = text(mode.displayName)!;
-        const scene = text(mode.listViewIconTall) ?? splash[name.toLowerCase()] ?? null;
+        const scene = text(mode.listViewIconTall) ?? splash[name.toLowerCase()] ?? (/replication/i.test(name) ? splash.replication : splash.standard) ?? null;
         return (
           <li key={String(mode.uuid)}>
-            <Link href={`/catalog/gamemodes/${mode.uuid}`} className="group relative isolate block h-56 overflow-hidden rounded-[22px] border border-white/[0.08] bg-[#0f151c]">
-              {scene && (
-                // eslint-disable-next-line @next/next/no-img-element -- remote mode art
-                <img {...artSet(scene, [480, 640, 960], '(max-width:640px) 450px, 460px')} alt="" loading={index < 2 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'} className="absolute inset-0 -z-20 h-full w-full object-cover opacity-70 transition duration-700 group-hover:scale-105" />
-              )}
-              <span className="absolute inset-0 -z-10 bg-gradient-to-t from-[#07090d] via-[#07090d]/60 to-transparent" />
-              <span className="absolute inset-x-5 bottom-5">
+            <Link href={`/catalog/gamemodes/${mode.uuid}`} className={kit.item}>
+              <span className={`${styles.stageWrap} tone-dark`}>
+                <Stage
+                  shape="wide"
+                  fill
+                  {...(scene ? artSet(scene, [480, 640, 960], '(max-width:640px) 104vw, 460px') : {})}
+                  loading={index < 2 ? 'eager' : 'lazy'}
+                  fetchPriority={index === 0 ? 'high' : 'auto'}
+                />
                 {text(mode.displayIcon) && (
                   // eslint-disable-next-line @next/next/no-img-element -- remote mode icon
-                  <img src={text(mode.displayIcon)!} alt="" className="mb-3 h-9 w-9 object-contain" />
+                  <img src={text(mode.displayIcon)!} alt="" loading="lazy" className={styles.badge} />
                 )}
-                <span className="display block text-4xl text-white">{name}</span>
-                <span className="mt-1 block text-sm leading-5 text-[#c3cad3]">{MODE[name.toLowerCase()] ?? text(mode.description) ?? ''}</span>
               </span>
+              <Caption title={name}>{MODE[name.toLowerCase()] ?? text(mode.description) ?? ''}</Caption>
             </Link>
           </li>
         );

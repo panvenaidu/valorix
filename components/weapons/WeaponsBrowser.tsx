@@ -1,8 +1,25 @@
-import Link from 'next/link';
+import { QuickLink } from '@/components/ui/QuickLink';
+import { SectionHead } from '@/components/catalog/kit';
+import { art } from '@/lib/art';
 import { WEAPON_GROUPS, weaponGroup, type Weapon } from '@/lib/game';
+import { SkinCard, type ShownSkin } from './SkinCard';
+import { decimal, price } from './format';
 import styles from './weapons.module.css';
 
-export function WeaponsBrowser({ weapons }: { weapons: Weapon[] }) {
+/** The list answer carries one ready picture per gun and the skins worth showing off, see services/valorant.ts. */
+export type WeaponCard = Weapon & { render?: string | null; showcase?: ShownSkin[] };
+
+const GROUP_TEXT: Record<string, string> = {
+  Sidearm: 'Cheap picks for pistol rounds and saves.',
+  SMG: 'Light, fast and best up close.',
+  Shotgun: 'Made for tight corners.',
+  Rifle: 'The guns that win most rounds.',
+  Sniper: 'For holding long angles.',
+  Heavy: 'Big magazines for spraying through walls.',
+  Melee: 'Always with you, and always free.',
+};
+
+export function WeaponsBrowser({ weapons }: { weapons: WeaponCard[] }) {
   const groups = WEAPON_GROUPS.map((group) => ({
     ...group,
     items: weapons
@@ -13,65 +30,62 @@ export function WeaponsBrowser({ weapons }: { weapons: Weapon[] }) {
   return (
     <div>
       <div className={`glass rail ${styles.jump}`}>
-      <nav className="rail-track no-scrollbar" data-lens="" aria-label="Jump to weapon class">
-        {groups.map((group) => (
-          <a key={group.key} href={`#${group.key.toLowerCase()}`} className="chip">
-            {group.label}
-            <span className="font-mono-hud opacity-60">{group.items.length}</span>
-          </a>
-        ))}
-        <Link href="/catalog/weapons?endpoint=weapon-skins" className="chip" style={{ ['--chip' as string]: '#f6b545' }}>
-          All skins →
-        </Link>
-      </nav>
+        <nav className="rail-track no-scrollbar" data-lens="" aria-label="Jump to weapon class">
+          {groups.map((group) => (
+            <a key={group.key} href={`#${group.key.toLowerCase()}`} className="chip">
+              {group.label}
+              <span className={styles.count}>{group.items.length}</span>
+            </a>
+          ))}
+          <QuickLink href="/catalog/weapons?endpoint=weapon-skins" className="chip">
+            All skins
+          </QuickLink>
+        </nav>
       </div>
       <div className={styles.groups}>
-        {groups.map((group) => (
+        {groups.map((group, groupIndex) => (
           <section key={group.key} id={group.key.toLowerCase()} aria-labelledby={`g-${group.key}`} className={styles.group}>
-            <div className={styles.groupHead}>
-              <h2 id={`g-${group.key}`} className="display">
-                {group.label}
-              </h2>
-              <span className="font-mono-hud">{String(group.items.length).padStart(2, '0')}</span>
-            </div>
+            <SectionHead id={`g-${group.key}`} title={group.label} text={GROUP_TEXT[group.key]} />
             <ul className={`${styles.list} stagger`}>
-              {group.items.map((weapon) => {
+              {group.items.map((weapon, index) => {
                 const stats = weapon.weaponStats;
+                const first = groupIndex === 0 && index < 2;
                 return (
                   <li key={weapon.uuid}>
-                    <Link href={`/catalog/weapons/${weapon.uuid}`} data-fx="" className={styles.card}>
+                    <SkinCard
+                      href={`/catalog/weapons/${weapon.uuid}`}
+                      id={weapon.uuid}
+                      gun={weapon.displayName}
+                      src={art(weapon.render || weapon.displayIcon, 640)}
+                      first={first}
+                      hasSkins={Boolean(weapon.showcase?.length)}
+                    >
                       <span className={styles.cardTop}>
-                        <span className={`${styles.cardName} display`}>{weapon.displayName}</span>
-                        <span className={`${styles.cost} font-mono-hud`}>
-                          {weapon.shopData ? `¤ ${weapon.shopData.cost.toLocaleString()}` : 'Free'}
-                        </span>
+                        <b>{weapon.displayName}</b>
+                        <span>{price(weapon)}</span>
                       </span>
-                      {/* eslint-disable-next-line @next/next/no-img-element -- remote weapon art */}
-                      <img src={weapon.displayIcon} alt="" loading="lazy" />
-                      {stats ? (
-                        <span className={styles.cardStats}>
+                      <span className={styles.cardStats}>
+                        {stats ? (
+                          <>
+                            <span>
+                              <b>{decimal(stats.fireRate)}</b> shots/s
+                            </span>
+                            <span>
+                              <b>{stats.magazineSize}</b> bullets
+                            </span>
+                            {stats.damageRanges[0] && (
+                              <span>
+                                <b>{Math.round(stats.damageRanges[0].headDamage)}</b> to the head
+                              </span>
+                            )}
+                          </>
+                        ) : (
                           <span>
-                            <b>{stats.fireRate}</b>
-                            <small>Fire rate</small>
+                            <b>{weapon.skins?.length ?? 0}</b> skins
                           </span>
-                          <span>
-                            <b>{stats.magazineSize}</b>
-                            <small>Mag</small>
-                          </span>
-                          <span>
-                            <b>{stats.damageRanges[0] ? Math.round(stats.damageRanges[0].headDamage) : '—'}</b>
-                            <small>Head</small>
-                          </span>
-                        </span>
-                      ) : (
-                        <span className={styles.cardStats}>
-                          <span>
-                            <b>{weapon.skins?.length ?? 0}</b>
-                            <small>Skins</small>
-                          </span>
-                        </span>
-                      )}
-                    </Link>
+                        )}
+                      </span>
+                    </SkinCard>
                   </li>
                 );
               })}

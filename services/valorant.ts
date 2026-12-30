@@ -7,6 +7,7 @@ import {
   type ValorantEndpoint,
   type ValorantEndpointId,
 } from "@/lib/valorant-catalog";
+import { showcase } from "@/lib/showcase.mjs";
 
 const VALORANT_API_ORIGIN = "https://valorant-api.com";
 const DEFAULT_TIMEOUT_MS = 12_000;
@@ -231,13 +232,32 @@ function skinIcon(skin: Loose): unknown {
   return skin.displayIcon ?? chromas[0]?.fullRender ?? chromas[0]?.displayIcon ?? levels[0]?.displayIcon ?? null;
 }
 
+/** The full picture of a gun's default skin. The shop icon is only a pale outline. */
+function standardRender(weapon: Loose): unknown {
+  const skins = weapon.skins as Loose[];
+  const standard = skins.find((skin) => /^standard /i.test(String(skin.displayName))) ?? skins.find((skin) => skin.uuid === weapon.defaultSkinUuid);
+  const chromas = Array.isArray(standard?.chromas) ? (standard.chromas as Loose[]) : [];
+  return chromas.find((chroma) => chroma.fullRender)?.fullRender ?? null;
+}
+
 /** Keeps what list pages show so huge collections fit in the Data Cache. */
+function slimRecords(items: unknown[]): unknown[] {
+  const guns = items.filter((item): item is Loose => Boolean(item) && Array.isArray((item as Loose).skins));
+  const shown = showcase(guns);
+  return items.map((item) => {
+    const slim = slimRecord(item);
+    const skins = shown.get(String((item as Loose | null)?.uuid));
+    return skins ? { ...(slim as Loose), showcase: skins } : slim;
+  });
+}
+
 function slimRecord(item: unknown): unknown {
   if (!item || typeof item !== "object") return item;
   const record = item as Loose;
   if (Array.isArray(record.skins)) {
     return {
       ...record,
+      render: standardRender(record),
       skins: (record.skins as Loose[]).map((skin) => ({ uuid: skin.uuid, displayName: skin.displayName })),
     };
   }
@@ -260,8 +280,8 @@ const getSlimCollection = unstable_cache(
       query: Object.fromEntries(new URLSearchParams(search)),
       timeoutMs: 30_000,
     });
-    return { ...response, data: Array.isArray(response.data) ? response.data.map(slimRecord) : response.data };
+    return { ...response, data: Array.isArray(response.data) ? slimRecords(response.data) : response.data };
   },
-  ["valorant-slim-collection-v1"],
+  ["valorant-slim-collection-v3"],
   { revalidate: 21_600 },
 );

@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import { CatalogFrame } from '@/components/catalog/CatalogFrame';
 import { PageHeader } from '@/components/catalog/PageHeader';
-import { GlobalLineups, type GlobalAgent } from '@/components/lineups/GlobalLineups';
+import { GlobalLineups } from '@/components/lineups/GlobalLineups';
+import type { LineupAgent } from '@/components/lineups/lineup';
 import { LineupTabs } from '@/components/lineups/LineupTabs';
-import { MAP_POOL, cleanAgents, roleColor, type Agent } from '@/lib/game';
-import { MAP_NAMES } from '@/lib/roster';
+import { cleanAgents, roleColor, type Agent } from '@/lib/game';
+import { lineupMaps } from '@/lib/lineup-maps';
 import { art } from '@/lib/art';
 import { listValorantCatalog } from '@/services/valorant';
 
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 
 export default async function GlobalLineupsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
-  let agents: GlobalAgent[] = [];
+  let agents: LineupAgent[] = [];
   try {
     agents = cleanAgents((await listValorantCatalog<Agent>('agents', { filters: { isPlayableCharacter: true } })).data).map((agent) => ({
       uuid: agent.uuid,
@@ -27,11 +28,12 @@ export default async function GlobalLineupsPage({ searchParams }: { searchParams
   } catch {
     agents = [];
   }
-  const maps = [...new Set([...MAP_POOL, ...MAP_NAMES])].sort((a, b) => a.localeCompare(b));
+  const maps = await lineupMaps();
+  const agent = typeof params.agent === 'string' && agents.some((item) => item.uuid === params.agent) ? params.agent : undefined;
   return (
     <CatalogFrame>
-      <PageHeader eyebrow="Shared by players" title="Global lineups" text="Lineups other players chose to share. Pick a map and an agent to find one fast." />
-      <LineupTabs active="global" />
+      <PageHeader title="Global lineups" text="Shared by other players. Pick a map and an agent to find one fast." />
+      <LineupTabs active="global" agent={agent} className="mb-8" />
       <GlobalLineups agents={agents} maps={maps} initialAgent={typeof params.agent === 'string' ? params.agent : ''} initialMap={typeof params.map === 'string' ? params.map : ''} />
     </CatalogFrame>
   );

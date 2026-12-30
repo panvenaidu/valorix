@@ -1,6 +1,9 @@
 import Link from 'next/link';
-import { SCENE_WIDTHS, artSet } from '@/lib/art';
-import type { CatalogOption, ValorantEndpoint } from '@/lib/valorant-catalog';
+import { ICON_WIDTHS, SCENE_WIDTHS, artSet } from '@/lib/art';
+import { TIER_FALLBACK } from '@/lib/game';
+import type { CatalogOption, ValorantEndpoint, ValorantEndpointCategory } from '@/lib/valorant-catalog';
+import { Caption, Stage, kit } from './kit';
+import styles from './collections.module.css';
 
 export const PAGE_SIZE = 36;
 
@@ -15,6 +18,15 @@ export function localizedString(value: unknown, language: string): string | unde
   }
   const first = Object.values(record).find((candidate) => typeof candidate === 'string');
   return typeof first === 'string' ? first : undefined;
+}
+
+/** "Purchase {Num} {Num}|plural(one=Shield,other=Shields)" is the game's own template for "Purchase Shields". */
+function tidyDirective(text: string) {
+  return text
+    .replace(/\{\w+\}\|plural\([^)]*other=([^),]+)[^)]*\)/gi, '$1')
+    .replace(/\{\w+\}/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
 }
 
 export function recordName(value: unknown, language: string): string {
@@ -33,7 +45,7 @@ export function recordName(value: unknown, language: string): string {
       'editionName',
     ]) {
       const result = localizedString(record[key], language);
-      if (result) return result;
+      if (result) return key === 'directive' ? tidyDirective(result) : result;
     }
     const asset = record.assetObjectName;
     if (typeof asset === 'string') {
@@ -46,7 +58,9 @@ export function recordName(value: unknown, language: string): string {
       const leaf = parts
         .at(-1)
         ?.replace(/\.[a-z0-9]+$/i, '')
+        .replace(/_?(?:Primary|Data)Asset(?:V\d+)?$/i, '')
         .replace(/[-_]+/g, ' ')
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
         .trim();
       if (leaf && !/^[0-9a-f-]{16,}$/i.test(leaf))
         return leaf.replace(/\b\w/g, (letter) => letter.toUpperCase());
@@ -128,6 +142,154 @@ export function makeFilterOptions(
   return controls;
 }
 
+/** One line about each category, used on the catalog page and at the top of the category itself. */
+export const CATEGORY_COPY: Record<string, string> = {
+  agents: 'Meet the agents and explore their abilities.',
+  buddies: 'Gun buddies, levels, and the details behind every charm.',
+  bundles: 'Featured collections and store bundles.',
+  ceremonies: 'Finishing moments and end-of-match effects.',
+  contracts: 'Progression paths, chapters, and contract rewards.',
+  'competitive-tiers': 'Rank emblems and competitive progression.',
+  'content-editions': 'The collection editions behind weapon releases.',
+  'content-tiers': 'Rarity tiers and their visual identity.',
+  currencies: 'The currencies used throughout VALORANT.',
+  events: 'Limited-time events and their game content.',
+  gamemodes: 'Modes, equipment, and ways to play.',
+  flex: 'The expressive items players can show off in game.',
+  gear: 'Equipment and tools used in the field.',
+  'level-borders': 'Player card borders earned as you level up.',
+  maps: 'Battlefields, layout details, and callouts.',
+  missions: 'Daily and weekly objectives for your next session.',
+  objectives: 'The goals that shape each round and mission.',
+  'player-cards': 'Artwork and banners for your player profile.',
+  'player-titles': 'Titles that add a little character to your name.',
+  seasons: 'Episodes, acts, and competitive season history.',
+  sprays: 'Sprays, their levels, and in-game animations.',
+  themes: 'The visual themes behind in-game releases.',
+  weapons: 'Weapons, skin collections, upgrades, and chromas.',
+  version: 'The current live game build and client version.',
+};
+
+const DAY = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+
+/** "Apr 30 – Jun 26, 2024". Undefined for the year 1 dates the game uses to say "none". */
+export function dateRange(start: unknown, end: unknown): string | undefined {
+  const read = (value: unknown) => {
+    const date = typeof value === 'string' ? new Date(value) : null;
+    return date && !Number.isNaN(date.getTime()) && date.getUTCFullYear() > 1970 ? date : null;
+  };
+  const from = read(start);
+  const to = read(end);
+  // Servers and browsers put different thin spaces around the dash, so they are all made plain.
+  if (from && to && to > from) return DAY.formatRange(from, to).replace(/\s*[–-]\s*/g, ' – ');
+  if (from) return `From ${DAY.format(from)}`;
+  if (to) return `Until ${DAY.format(to)}`;
+  return undefined;
+}
+
+export type ArtShape = {
+  shape: 'square' | 'wide' | 'tall';
+  /** The picture covers the whole tile. */
+  fill?: boolean;
+  /** White cutouts, and art painted for a dark ground, only show on near-black. */
+  dark?: boolean;
+};
+
+const SHAPES: Partial<Record<ValorantEndpointCategory, ArtShape>> = {
+  agents: { shape: 'square', fill: true, dark: true },
+  maps: { shape: 'wide', fill: true, dark: true },
+  bundles: { shape: 'wide', fill: true, dark: true },
+  weapons: { shape: 'wide' },
+  'player-cards': { shape: 'tall', fill: true },
+  // The Radiant badge glows white, so it needs a dark ground.
+  'competitive-tiers': { shape: 'square', dark: true },
+  gamemodes: { shape: 'square', dark: true },
+  gear: { shape: 'square', dark: true },
+  currencies: { shape: 'square', dark: true },
+  themes: { shape: 'square', dark: true },
+};
+const IMAGE_KEYS: Partial<Record<ValorantEndpointCategory, string[]>> = {
+  agents: ['displayIcon', 'bustPortrait', 'fullPortrait'],
+  maps: ['listViewIcon', 'splash', 'displayIcon'],
+  weapons: ['displayIcon', 'fullRender', 'killStreamIcon'],
+  bundles: ['displayIcon', 'displayIcon2', 'verticalPromoImage'],
+  'competitive-tiers': ['largeIcon', 'smallIcon'],
+  'player-cards': ['largeArt', 'displayIcon'],
+  sprays: ['fullTransparentIcon', 'displayIcon'],
+  'level-borders': ['smallPlayerCardAppearance', 'levelNumberAppearance'],
+  currencies: ['largeIcon', 'displayIcon'],
+};
+/** Collections that are words, not pictures. They read better as a list. */
+const TEXT_ONLY: ValorantEndpointCategory[] = ['ceremonies', 'content-editions', 'contracts', 'events', 'missions', 'objectives', 'player-titles', 'seasons'];
+
+export function isTextOnly(endpoint: ValorantEndpoint) {
+  return TEXT_ONLY.includes(endpoint.category);
+}
+
+export function gridClass(endpoint: ValorantEndpoint) {
+  if (isTextOnly(endpoint)) return kit.rows!;
+  const { shape } = SHAPES[endpoint.category] ?? { shape: 'square' as const };
+  return `${styles.grid} ${styles[shape]}`;
+}
+
+type Loose = Record<string, unknown>;
+
+function recordImage(endpoint: ValorantEndpoint, record: Loose): string | undefined {
+  const keys = IMAGE_KEYS[endpoint.category] ?? ['displayIcon', 'displayIconSmall', 'icon', 'image'];
+  const tiers = Array.isArray(record.tiers) ? (record.tiers as Loose[]) : [];
+  const image =
+    keys.map((key) => record[key]).find((candidate) => typeof candidate === 'string') ??
+    [...tiers].reverse().map((tier) => tier.largeIcon).find((candidate) => typeof candidate === 'string');
+  return typeof image === 'string' && image.startsWith('https://') ? image : undefined;
+}
+
+/** A small copy of the picture, no wider than its tile needs. */
+function tileArt(endpoint: ValorantEndpoint, image: string) {
+  switch (endpoint.category) {
+    case 'maps':
+    case 'bundles':
+      return artSet(image, SCENE_WIDTHS, '(max-width:640px) 105vw, (max-width:1024px) 54vw, 460px');
+    case 'agents':
+      return artSet(image, ICON_WIDTHS, '(max-width:640px) 46vw, 300px');
+    case 'player-cards':
+      return artSet(image, [160, 240, 320], '(max-width:640px) 46vw, 220px');
+    case 'weapons':
+      return artSet(image, [320, 480], '(max-width:640px) 80vw, 380px');
+    case 'sprays':
+      return artSet(image, [160, 240, 320], '(max-width:640px) 36vw, 200px');
+    default:
+      return { src: image };
+  }
+}
+
+function lastPart(value: unknown) {
+  return typeof value === 'string' ? value.split('::').pop()?.replace(/([a-z])([A-Z])/g, '$1 $2') : undefined;
+}
+
+/** "ACT I" says little on its own, so the episode comes from the season's file name: "Episode 8, Act 3". */
+export function seasonName(record: Record<string, unknown>): string | undefined {
+  const file = typeof record.assetPath === 'string' ? /Season_Episode([A-Z]?\d+(?:-\d+)?)(?:_Act(\d+))?_/i.exec(record.assetPath) : null;
+  if (!file) return undefined;
+  const episode = /^\d+$/.test(file[1]!) ? `Episode ${file[1]}` : file[2] ? file[1]!.replace(/-\d+$/, '') : file[1]!.replace('-', ', part ');
+  return file[2] ? `${episode}, Act ${file[2]}` : episode;
+}
+
+/** The small line under a name. */
+function recordNote(endpoint: ValorantEndpoint, record: Loose, label: string, locale: string): string | undefined {
+  if (endpoint.category === 'agents') {
+    const role = record.role && typeof record.role === 'object' ? (record.role as Loose).displayName : record.role;
+    return localizedString(role, locale) || 'Non-playable';
+  }
+  if (endpoint.category === 'seasons' || endpoint.category === 'events') return dateRange(record.startTime, record.endTime);
+  if (endpoint.category === 'missions') {
+    const xp = typeof record.xpGrant === 'number' && record.xpGrant > 0 ? `${record.xpGrant.toLocaleString('en-US')} XP` : undefined;
+    return [lastPart(record.type), xp, dateRange(record.activationDate, record.expirationDate)].filter(Boolean).join(' · ') || undefined;
+  }
+  if (endpoint.id === 'weapon-skins') return TIER_FALLBACK[String(record.contentTierUuid)]?.name;
+  const description = localizedString(record.description, locale) ?? localizedString(record.tacticalDescription, locale);
+  return description && description.trim().toLowerCase() !== label.trim().toLowerCase() ? description : undefined;
+}
+
 export function RecordCard({
   endpoint,
   value,
@@ -144,96 +306,71 @@ export function RecordCard({
   /** On screen when the page opens, so its picture is not held back. */
   first?: boolean;
 }) {
-  const label = recordName(value, locale);
+  const record = value && typeof value === 'object' ? (value as Loose) : {};
+  const name = recordName(value, locale);
+  const label =
+    (endpoint.category === 'player-titles' && localizedString(record.titleText, locale)) ||
+    (endpoint.category === 'seasons' && seasonName(record)) ||
+    name;
+  const note = recordNote(endpoint, record, label, locale);
   const id = recordId(value);
-  const record = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
-  const role =
-    record.role && typeof record.role === 'object'
-      ? (record.role as Record<string, unknown>).displayName
-      : record.role;
-  const description =
-    localizedString(record.description, locale) ??
-    localizedString(record.tacticalDescription, locale);
-  const roleName = localizedString(role, locale);
-  const imageKeys =
-    endpoint.category === 'agents'
-      ? ['displayIcon', 'bustPortrait', 'fullPortrait']
-      : endpoint.category === 'maps'
-        ? ['listViewIcon', 'splash', 'displayIcon']
-        : endpoint.category === 'weapons'
-          ? ['displayIcon', 'killStreamIcon']
-          : endpoint.category === 'bundles'
-            ? ['displayIcon', 'displayIcon2', 'verticalPromoImage']
-            : endpoint.category === 'competitive-tiers'
-              ? ['largeIcon', 'smallIcon']
-          : ['displayIcon', 'displayIconSmall', 'icon', 'image'];
-  const tierList = Array.isArray(record.tiers) ? (record.tiers as Record<string, unknown>[]) : [];
-  const image =
-    imageKeys.map((key) => record[key]).find((candidate) => typeof candidate === 'string') ??
-    [...tierList].reverse().map((tier) => tier.largeIcon).find((candidate) => typeof candidate === 'string');
   const href = id
     ? `${categoryHref}/${encodeURIComponent(id)}?${new URLSearchParams({ ...query, source: endpoint.id }).toString()}`
     : undefined;
-  const agent = endpoint.category === 'agents';
-  const map = endpoint.category === 'maps' || endpoint.category === 'bundles';
-  const card = (
-    <article data-fx="" className="group relative h-full overflow-hidden border border-white/[0.14] bg-[#0f151c] hover:border-[#ff4655]/50 hover:bg-[#121a23]">
-      {typeof image === 'string' && image.startsWith('https://') ? (
-        <div
-          className={
-            agent
-              ? 'aspect-[6/5] overflow-hidden bg-[radial-gradient(ellipse_at_bottom,#58313e,#15202d)]'
-              : map
-                ? 'aspect-video overflow-hidden bg-[#121a24]'
-                : 'grid h-44 place-items-center overflow-hidden bg-[radial-gradient(70%_60%_at_50%_50%,rgba(255,255,255,0.05),transparent_70%)]'
-          }
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- Catalog imagery is served by arbitrary upstream hosts. */}
-          <img
-            {...(agent || map ? artSet(image, SCENE_WIDTHS, agent ? '(max-width:768px) 46vw, 300px' : '(max-width:640px) 105vw, (max-width:1024px) 54vw, 440px') : { src: image })}
-            alt=""
-            loading={first ? 'eager' : 'lazy'}
-            fetchPriority={first ? 'high' : 'auto'}
-            className={`h-full w-full transition-transform duration-500 motion-safe:group-hover:scale-105 ${map ? 'object-cover' : agent ? 'object-contain object-bottom' : 'object-contain p-5 drop-shadow-[0_12px_18px_rgba(0,0,0,0.5)]'}`}
-          />
-        </div>
-      ) : (
-        <div className="grid h-20 place-items-center border-b border-white/[0.05] bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.02)_0_8px,transparent_8px_16px)]">
-          <span className="font-mono-hud text-[10px] tracking-[0.2em] text-[#8b94a1] uppercase">{endpoint.label}</span>
-        </div>
-      )}
-      <div className="p-4">
-        <h2
-          className={
-            agent || map
-              ? 'display text-3xl break-words text-[#f3f1ec]'
-              : 'text-[15px] font-semibold break-words text-[#e5e8ec] group-hover:text-white'
-          }
-        >
-          {label}
-        </h2>
-        {agent && (
-          <p className="mt-1.5 text-[10.5px] font-bold tracking-[0.16em] text-[#ff6b77] uppercase">
-            {roleName || 'Non-playable'}
-          </p>
+
+  if (isTextOnly(endpoint)) {
+    const words = (
+      <span>
+        <b>{label}</b>
+        {note && <small className="line-clamp-2">{note}</small>}
+      </span>
+    );
+    return (
+      <li>
+        {href ? (
+          <Link href={href} prefetch={false} className={kit.row}>
+            {words}
+          </Link>
+        ) : (
+          <div className={kit.row}>{words}</div>
         )}
-        {!agent && description && description.trim().toLowerCase() !== label.trim().toLowerCase() ? (
-          <p className="mt-2 line-clamp-2 text-[13px] leading-5 text-[#8a93a1]">{description}</p>
-        ) : null}
-      </div>
-      <span aria-hidden="true" className="absolute top-3 right-3 size-3 border-t-2 border-r-2 border-white/25 transition-all group-hover:size-4 group-hover:border-white/70" />
-    </article>
+      </li>
+    );
+  }
+
+  const { shape, fill, dark } = SHAPES[endpoint.category] ?? ({ shape: 'square' } as ArtShape);
+  const image = recordImage(endpoint, record);
+  const tier = endpoint.id === 'weapon-skins' ? TIER_FALLBACK[String(record.contentTierUuid)] : undefined;
+  const card = (
+    <>
+      <Stage
+        shape={shape}
+        fill={fill && Boolean(image)}
+        tone={dark ? 'tone-dark' : ''}
+        {...(image ? tileArt(endpoint, image) : {})}
+        loading={first ? 'eager' : 'lazy'}
+        fetchPriority={first ? 'high' : 'auto'}
+      />
+      <Caption title={label}>
+        {note && (
+          <span className={tier ? styles.tierNote : 'line-clamp-2'}>
+            {tier && <i aria-hidden="true" style={{ background: tier.color }} />}
+            {note}
+          </span>
+        )}
+      </Caption>
+    </>
   );
-  return href ? (
-    <Link
-      href={href}
-      prefetch={false}
-      className="min-w-0"
-    >
-      {card}
-    </Link>
-  ) : (
-    card
+  return (
+    <li className="min-w-0">
+      {href ? (
+        <Link href={href} prefetch={false} className={kit.item}>
+          {card}
+        </Link>
+      ) : (
+        <div className={kit.item}>{card}</div>
+      )}
+    </li>
   );
 }
 
@@ -248,41 +385,28 @@ export function Pagination({
   pageCount: number;
   query: Record<string, string>;
 }) {
+  if (pageCount <= 1) return null;
   const url = (nextPage: number) => {
     const search = new URLSearchParams({ ...query, page: String(nextPage) });
     return `${href}?${search.toString()}`;
   };
+  const step = (label: string, to: number, on: boolean, look: string) =>
+    on ? (
+      <Link className={`btn ${look}`} href={url(to)}>
+        {label}
+      </Link>
+    ) : (
+      <span className="btn btn-ghost pointer-events-none opacity-40" aria-disabled="true">
+        {label}
+      </span>
+    );
   return (
-    <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-6">
-      <p className="font-mono-hud text-xs tracking-[0.12em] text-[#8b94a1] uppercase">
-        Page {String(page).padStart(2, '0')} / {String(Math.max(pageCount, 1)).padStart(2, '0')}
+    <nav className={styles.pages} aria-label="Pages">
+      {step('Previous', page - 1, page > 1, 'btn-ghost')}
+      <p>
+        Page {page} of {pageCount}
       </p>
-      <div className="flex gap-2">
-        {page > 1 ? (
-          <Link
-            className="btn btn-ghost"
-            href={url(page - 1)}
-          >
-            Previous
-          </Link>
-        ) : (
-          <span className="btn btn-ghost pointer-events-none opacity-30">
-            Previous
-          </span>
-        )}
-        {page < pageCount ? (
-          <Link
-            className="btn btn-primary"
-            href={url(page + 1)}
-          >
-            Next
-          </Link>
-        ) : (
-          <span className="btn btn-ghost pointer-events-none opacity-30">
-            Next
-          </span>
-        )}
-      </div>
-    </div>
+      {step('Next', page + 1, page < pageCount, 'btn-primary')}
+    </nav>
   );
 }

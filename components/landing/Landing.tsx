@@ -1,208 +1,218 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { AccountBand, HeroActions, SearchLauncher } from './HeroActions';
+import { MapStage } from './MapStage';
+import { Shelf } from './Shelf';
+import { AgentScene } from '@/components/ui/AgentScene';
 import { RoadmapBand } from '@/components/upcoming/Roadmap';
 import { ICON_WIDTHS, PORTRAIT_WIDTHS, art, artSet } from '@/lib/art';
-import { MAP_POOL_PATCH, ROLES, agentArt, agentGradient, inPool, mapSites, plain, roleColor, type Agent, type GameMap } from '@/lib/game';
+import { MAP_POOL_PATCH, ROLES, agentArt, agentGradient, inPool, mapSites, roleColor, type Agent, type GameMap } from '@/lib/game';
+import styles from './landing.module.css';
 
-function Arrow() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <path d="M4 12h15m-6-6 6 6-6 6" />
-    </svg>
-  );
+export type HomeGun = { uuid: string; name: string; facts: Array<[string, string]> };
+
+const Portrait = ({ agent, sizes, eager, className }: { agent: Agent; sizes: string; eager?: boolean; className?: string }) => (
+  // eslint-disable-next-line @next/next/no-img-element -- small copy from /art
+  <img
+    {...artSet(agentArt(agent), PORTRAIT_WIDTHS, sizes)}
+    alt=""
+    className={className}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchPriority={eager ? 'high' : 'auto'}
+    decoding="async"
+  />
+);
+
+/** Words that come into focus one after another as they are scrolled past. */
+function Words({ text, from = 0, of }: { text: string; from?: number; of: number }) {
+  return text.split(' ').map((word, index) => (
+    <span key={index} className="word-in" style={{ ['--i' as string]: from + index, ['--of' as string]: of }}>
+      {word}{' '}
+    </span>
+  ));
 }
 
-function Tile({ href, kicker, title, text, children, className = '' }: { href: string; kicker: string; title: string; text: string; children?: React.ReactNode; className?: string }) {
+function Feature({ href, title, text, children, className = '' }: { href: string; title: string; text: string; children: React.ReactNode; className?: string }) {
   return (
-    <Link href={href} data-fx="" className={`group relative isolate flex min-h-64 flex-col justify-end overflow-hidden border border-white/[0.14] bg-[#0d1118] p-6 hover:border-[#ff4655]/55 ${className}`}>
-      {children}
-      <span className="relative">
-        <span className="text-[10.5px] font-bold tracking-[0.2em] text-[#ff6b77] uppercase">{kicker}</span>
-        <span className="display mt-2 block text-5xl text-[#f3f1ec]">{title}</span>
-        <span className="mt-2 block max-w-sm text-sm leading-6 text-[#a3acb8]">{text}</span>
+    <Link href={href} data-fx="" data-reveal="" className={`group card ${styles.feature} ${className}`}>
+      <span className={styles.featureCopy}>
+        <span className="t-head block">{title}</span>
+        <span className="t-body mt-2 block max-w-[26em]">{text}</span>
       </span>
-      <span className="absolute top-5 right-5 bead grid size-10 place-items-center text-white transition group-hover:bg-[#ff4655]!">
-        <Arrow />
-      </span>
+      <span className={styles.featureArt} aria-hidden="true">{children}</span>
     </Link>
   );
 }
 
-export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: GameMap[]; weaponCount: number }) {
+export function Landing({ agents, maps, weaponCount, gun, bundles }: { agents: Agent[]; maps: GameMap[]; weaponCount: number; gun: HomeGun | null; bundles: string[] }) {
   const day = Math.floor(Date.now() / 86_400_000);
-  const featured = agents.length ? agents[day % agents.length]! : null;
-  const gradient = featured ? agentGradient(featured) : ['#ff4655', '#7a1d2b', '#2a0f18', '#0a0d12'];
+  const pick = (offset: number) => (agents.length ? agents[(day + offset) % agents.length]! : null);
+  const [lead, left, right, last] = [pick(0), pick(7), pick(16), pick(22)];
   const callouts = maps.reduce((sum, map) => sum + (map.callouts?.length ?? 0), 0);
-  const color = roleColor(featured?.role?.displayName);
-  const icons = agents.slice(0, 12);
+  const count = `${agents.length || 30} agents. ${maps.length || 12} maps. ${weaponCount || 21} weapons. ${callouts || 'Hundreds of'} callouts.`;
+  const rest = 'All one search away.';
+  const words = count.split(' ').length + rest.split(' ').length;
+  const pool = maps.filter(inPool).map((map) => ({ id: map.uuid, name: map.displayName, splash: map.splash!, sites: mapSites(map), callouts: map.callouts?.length ?? 0 }));
+  const five = [3, 9, 14, 19, 25].map(pick).filter((agent): agent is Agent => Boolean(agent));
+  const clips = maps.slice(1, 4);
 
   return (
-    <div className="overflow-hidden">
-      {/* Hero */}
-      <section className="relative isolate border-b border-white/[0.06]">
-        <div className="grid-bg absolute inset-0 -z-10 opacity-70 [mask-image:radial-gradient(70%_70%_at_30%_40%,#000,transparent)]" aria-hidden="true" />
-        <div className="absolute -top-40 -left-40 -z-10 size-[620px] rounded-full bg-[#ff4655]/20 blur-[140px]" aria-hidden="true" />
-        <div className="mx-auto grid w-[var(--page-width)] grid-cols-[minmax(0,1fr)] items-center gap-10 pt-[120px] pb-14 md:pt-[152px] md:pb-20 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="stagger">
-            <span className="eyebrow">Your VALORANT companion</span>
-            <h1 className="display hero-title mt-5 text-[clamp(56px,17.5vw,64px)] md:text-[clamp(64px,10vw,150px)] text-[#f3f1ec]">
-              <span className="hero-line"><span>Play smarter.</span></span>{' '}
-              <span className="hero-line"><span><span className="text-[#ff4655]">Track</span> everything.</span></span>
-            </h1>
-            <p className="hero-lead mt-6 max-w-xl text-lg leading-8 text-[#a3acb8]">
-              Every agent, map and gun explained. Save your own lineups, plan comps with your squad and log your matches. Free, with everything saved to your account.
-            </p>
-            <div className="mt-8">
-              <SearchLauncher label={`Search ${agents.length || 30} agents, ${maps.length || 12} maps, ${weaponCount || 21} weapons…`} />
-            </div>
-            <div className="mt-6">
-              <HeroActions />
-            </div>
+    <div className="overflow-x-clip">
+      <section className={styles.hero} data-scrub="">
+        <div className={styles.heroCopy}>
+          <h1 className={`t-hero ${styles.heroTitle}`}>
+            Play smarter. <br />
+            Track everything.
+          </h1>
+          <p className="t-lead mx-auto mt-5 max-w-[34em]">Agents, maps and guns explained. Your lineups and matches, saved.</p>
+          <div className="mt-7">
+            <HeroActions />
           </div>
+        </div>
+        {lead && left && right && (
+          <div className={styles.cast} aria-hidden="true">
+            <Portrait agent={left} sizes="(max-width:760px) 92vw, 640px" className={styles.castLeft} />
+            <Portrait agent={right} sizes="(max-width:760px) 92vw, 640px" className={styles.castRight} />
+            <Portrait agent={lead} eager sizes="(max-width:760px) 132vw, 880px" className={styles.castLead} />
+          </div>
+        )}
+        {lead && (
+          <Link href={`/catalog/agents/${lead.uuid}`} className={`glass glass-thick gel ${styles.today}`}>
+            <span className="text-ink-2">Agent of the day</span> <span className="font-semibold">{lead.displayName}</span>
+          </Link>
+        )}
+      </section>
 
-          {featured && (
-            <Link
-              href={`/catalog/agents/${featured.uuid}`}
-              data-fx=""
-              data-depth="0.05"
-              className="group hero-card relative isolate block aspect-[4/5] max-h-[640px] w-full overflow-hidden border border-white/[0.14]"
-              style={{ background: `radial-gradient(90% 70% at 50% 35%, ${gradient[0]}55, transparent 70%), linear-gradient(160deg, ${gradient[1]}, ${gradient[3]})` }}
-            >
-              {featured.background && (
-                // eslint-disable-next-line @next/next/no-img-element -- small copy from /art
-                <img src={art(featured.background, 640)} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-contain opacity-25 mix-blend-screen" />
-              )}
-              {/* eslint-disable-next-line @next/next/no-img-element -- small copy from /art */}
-              <img
-                {...artSet(agentArt(featured), PORTRAIT_WIDTHS, '(max-width:1024px) 130vw, 705px')}
-                alt={`${featured.displayName} portrait`}
-                fetchPriority="high"
-                className="absolute inset-0 size-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
-              />
-              <span className="scan-line" aria-hidden="true" />
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#07090d] via-[#07090d]/80 to-transparent p-6 pt-24">
-                <span className="text-[10.5px] font-bold tracking-[0.22em] uppercase" style={{ color }}>
-                  Agent of the day · {featured.role?.displayName}
-                </span>
-                <span className="display mt-1 block text-7xl text-white">{featured.displayName}</span>
-                <span className="mt-2 line-clamp-2 block max-w-md text-sm leading-6 text-[#c3cad3]">{plain(featured.description)}</span>
-              </span>
-            </Link>
-          )}
+      <section className={`wrap section text-center ${styles.count}`} data-scrub="">
+        <h2 className="t-title mx-auto max-w-[17em]">
+          <Words text={count} of={words} /> <span className="text-ink-3"><Words text={rest} from={count.split(' ').length} of={words} /></span>
+        </h2>
+        <div className="mx-auto mt-10 max-w-xl">
+          <SearchLauncher label="Search agents, maps and weapons" />
         </div>
       </section>
 
-      {/* Numbers */}
-      <section className="border-b border-white/[0.06] bg-[#0a0d12]/70" aria-label="Valorix at a glance">
-        <dl className="mx-auto grid w-[var(--page-width)] grid-cols-2 md:grid-cols-4">
-          {[
-            [agents.length, 'Agents'],
-            [maps.length, 'Maps'],
-            [weaponCount, 'Weapons'],
-            [callouts, 'Callouts'],
-          ].map(([value, label], index) => (
-            <div key={String(label)} className={`px-2 py-7 md:px-6 ${index ? 'md:border-l md:border-white/[0.06]' : ''} ${index % 2 ? 'border-l border-white/[0.06] md:border-l' : ''}`}>
-              <dt className="text-[10.5px] font-bold tracking-[0.2em] text-[#8b94a1] uppercase">{label}</dt>
-              <dd data-count={value} className="display mt-1 text-6xl text-[#f3f1ec]">{value || '—'}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      {/* Features */}
-      <section className="mx-auto w-[var(--page-width)] py-20">
-        <span className="eyebrow">Everything in one place</span>
-        <h2 className="display mt-3 text-[clamp(44px,6vw,84px)] text-[#f3f1ec]">Learn it. Plan it. Track it.</h2>
-        <div className="stagger mt-10 grid gap-3 md:grid-cols-6">
-          <Tile href="/catalog/agents" kicker="Roster" title="Agents" text="Every agent's role, story and full ability kit." className="md:col-span-3 md:row-span-3 md:min-h-[780px]">
-            <div className="absolute inset-0 -z-10 grid grid-cols-4 gap-px opacity-80" aria-hidden="true">
-              {icons.map((agent) => (
-                <div key={agent.uuid} className="relative overflow-hidden bg-[#121823]">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- small copy from /art */}
-                  <img {...artSet(agent.displayIcon, ICON_WIDTHS, '(max-width:768px) 110px, 270px')} alt="" loading="lazy" className="absolute inset-0 size-full object-cover grayscale-[0.35] transition duration-500 group-hover:grayscale-0" />
-                </div>
-              ))}
-            </div>
-            <span className="absolute inset-0 -z-10 bg-gradient-to-t from-[#07090d] via-[#07090d]/70 to-[#07090d]/10" aria-hidden="true" />
-            <span className="scan-line -z-10" aria-hidden="true" />
-          </Tile>
-          <Tile href="/lineups" kicker="New · Your playbook" title="Lineups" text="Save clips or screenshots of your lineups for every agent. Folders, stars and search." className="md:col-span-3">
-            <div className="absolute top-6 right-6 -z-10 grid grid-cols-3 gap-1.5 opacity-70" aria-hidden="true">
-              {[0, 1, 2, 3, 4, 5].map((cell) => (
-                <span key={cell} style={{ ['--i' as string]: cell }} className={`cell-pulse h-10 w-16 rounded-xl border ${cell === 1 ? 'border-[#ff4655] bg-[#ff4655]/20' : 'border-white/15 bg-white/[0.03]'}`} />
-              ))}
-            </div>
-          </Tile>
-          <Tile href="/catalog/maps" kicker="Battlegrounds" title="Maps" text="Spike sites and an interactive callout map for each one." className="md:col-span-3">
-            <Image src="/dashboard/ascent.webp" alt="" fill sizes="(max-width:768px) 95vw, 48vw" className="-z-10 object-cover opacity-55 transition duration-700 group-hover:scale-105" />
-            <span className="absolute inset-0 -z-10 bg-gradient-to-t from-[#07090d] to-transparent" aria-hidden="true" />
-          </Tile>
-          <Tile href="/catalog/weapons" kicker="Arsenal" title="Weapons" text="Cost, fire rate, damage by range and every skin." className="md:col-span-3">
-            <Image src="/catalog/vandal.webp" alt="" width={520} height={180} className="absolute top-8 right-6 -z-10 w-[62%] -rotate-6 object-contain opacity-80 transition duration-700 group-hover:-rotate-3" />
-          </Tile>
-          <Tile href="/tools/team-builder" kicker="New tool" title="Team builder" text="Pick five agents and get a role balance score you can share." className="md:col-span-2">
-            <div className="absolute top-6 left-6 flex gap-1.5" aria-hidden="true">
-              {ROLES.map((role, index) => (
-                <span key={role} className="role-wave h-10 w-7 rounded-lg" style={{ background: roleColor(role), ['--i' as string]: index }} />
-              ))}
-              <span className="h-10 w-7 rounded-lg border border-dashed border-white/30" />
-            </div>
-          </Tile>
-          <Tile href="/performance" kicker="Your stats" title="Match log" text="Win rate, K/D and recent form, synced to your account." className="md:col-span-2">
-            <svg className="absolute top-6 right-6 left-6 -z-10 h-20 w-[calc(100%-48px)]" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0 48 L25 40 L50 44 L75 26 L100 32 L125 18 L150 22 L175 10 L200 14" pathLength={1} className="chart-draw" fill="none" stroke="#ff4655" strokeWidth="2.5" />
-              <path d="M0 48 L25 40 L50 44 L75 26 L100 32 L125 18 L150 22 L175 10 L200 14 V60 H0Z" fill="#ff4655" opacity="0.12" />
-            </svg>
-          </Tile>
-          <Tile href="/catalog" kicker="Everything else" title="Catalog" text="Skins, ranks, cards, sprays, bundles and seasons." className="md:col-span-2" />
-        </div>
-      </section>
-
-      {/* Maps rail */}
-      {maps.length > 0 && (
-        <section className="border-y border-white/[0.06] bg-[#0a0d12]/60 py-16" aria-label="Map pool">
-          <div className="mx-auto flex w-[var(--page-width)] flex-wrap items-end justify-between gap-4">
-            <div>
-              <span className="eyebrow">Current map pool · {MAP_POOL_PATCH}</span>
-              <h2 className="display mt-3 text-6xl text-[#f3f1ec]">In rotation now</h2>
-            </div>
-            <Link href="/catalog/maps" className="btn btn-ghost hidden sm:inline-flex">All maps <Arrow /></Link>
+      {agents.length > 0 && (
+        <section className={`tone-dark bg-canvas section ${styles.band}`} data-band="">
+          <div className="wrap flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+            <h2 className="t-title">Meet the agents.</h2>
+            <Link href="/catalog/agents" className="more pb-2">All {agents.length} agents</Link>
           </div>
-          <div className="no-scrollbar mx-auto mt-8 flex w-[var(--page-width)] snap-x gap-3 overflow-x-auto pb-2">
-            {[...maps].filter(inPool).map((map) => (
-              <Link key={map.uuid} data-reveal="" href={`/catalog/maps/${map.uuid}`} className="group relative isolate soft h-64 w-56 shrink-0 snap-start overflow-hidden border border-white/[0.14] sm:w-64">
-                {(map.listViewIconTall || map.splash) && (
-                  // eslint-disable-next-line @next/next/no-img-element -- small copy from /art
-                  <img {...artSet((map.listViewIconTall || map.splash)!, [480, 960], '455px')} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover transition duration-700 group-hover:scale-105" />
-                )}
-                <span className="absolute inset-0 -z-10 bg-gradient-to-t from-[#07090d] via-[#07090d]/30 to-transparent" />
-                <span className="absolute bottom-4 left-4">
-                  <span className="display block text-4xl text-white">{map.displayName}</span>
-                  <span className="text-[11px] font-bold tracking-[0.16em] text-[#c3cad3] uppercase">
-                    {mapSites(map) ?? '?'} sites · {map.callouts?.length ?? 0} callouts
-                  </span>
-                </span>
-              </Link>
-            ))}
-          </div>
+          <Shelf label="Agents">
+            {agents.map((agent) => {
+              const [own = '#ff8a8a', body, deep] = agentGradient(agent);
+              return (
+                <li key={agent.uuid}>
+                  <Link href={`/catalog/agents/${agent.uuid}`} prefetch={false} data-fx="" className={styles.agent} style={{ ['--a' as string]: body, ['--b' as string]: deep }}>
+                    <AgentScene name={agent.displayName} color={own} shade={0.9} className={styles.agentScene} />
+                    <span className={styles.agentName}>
+                      <span className="t-card block">{agent.displayName}</span>
+                      <span className="block text-[15px]" style={{ color: roleColor(agent.role?.displayName) }}>{agent.role?.displayName}</span>
+                    </span>
+                    <Portrait agent={agent} sizes="(max-width:760px) 420px, 560px" className={styles.agentArt} />
+                  </Link>
+                </li>
+              );
+            })}
+          </Shelf>
         </section>
       )}
 
+      {pool.length > 0 && <MapStage maps={pool} patch={MAP_POOL_PATCH} />}
+
+      {gun && (
+        <section className={`section text-center ${styles.guns}`} data-scrub="">
+          <div className="wrap">
+            <h2 className="t-title">Every gun, down to the numbers.</h2>
+            <p className="t-lead mx-auto mt-4 max-w-[30em] text-balance">Cost, fire rate and damage by range, plus every skin with its video.</p>
+          </div>
+          {/* The game's own picture of this skin is 512 pixels wide, so these are enlarged copies kept with the site. */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- already sized */}
+          <img
+            sizes="(max-width:1000px) 118vw, 1180px"
+            srcSet={[960, 1600, 2560].map((width) => `/images/gaia-vandal-${width}.webp ${width}w`).join(', ')}
+            src="/images/gaia-vandal-1600.webp"
+            width={2560}
+            height={700}
+            alt="Gaia's Vengeance Vandal in blue"
+            loading="lazy"
+            className={styles.gun}
+          />
+          <dl className={`wrap ${styles.facts}`}>
+            {gun.facts.map(([label, value]) => (
+              <div key={label}>
+                <dd className="t-head">{value}</dd>
+                <dt className="t-small mt-1">{label}</dt>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-9 flex flex-wrap justify-center gap-x-8 gap-y-3">
+            <Link href={`/catalog/weapons/${gun.uuid}`} className="more">See the {gun.name}</Link>
+            <Link href="/catalog/weapons" className="more">All {weaponCount} weapons</Link>
+          </p>
+        </section>
+      )}
+
+      <section className="tone-soft bg-canvas section">
+        <div className="wrap">
+          <h2 className="t-title max-w-[12em]">Built for the way you play.</h2>
+          <div className={styles.features}>
+            <Feature href="/lineups" title="Lineups" text="Save a clip or a few screenshots. Find it again mid-round." className={styles.wide}>
+              <span className={styles.clips}>
+                {clips.map((map, index) => (
+                  <span key={map.uuid} className={styles.clip}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- small copy from /art */}
+                    <img src={art(map.splash!, 640)} alt="" loading="lazy" />
+                    <span>
+                      <b>{['A site smoke', 'Post-plant molly', 'B main recon'][index]}</b>
+                      <small>{map.displayName}</small>
+                    </span>
+                  </span>
+                ))}
+              </span>
+            </Feature>
+            <Feature href="/tools/team-builder" title="Team builder" text="Pick five. See if the roles add up.">
+              <span className={styles.squad}>
+                {five.map((agent) => (
+                  // eslint-disable-next-line @next/next/no-img-element -- small copy from /art
+                  <img key={agent.uuid} {...artSet(agent.displayIcon, ICON_WIDTHS, '96px')} alt="" loading="lazy" />
+                ))}
+              </span>
+              <span className={styles.balance}>
+                {ROLES.map((role, index) => (
+                  <i key={role} className="role-wave" style={{ background: roleColor(role), height: `${[92, 58, 76, 44][index]}%`, ['--i' as string]: index }} />
+                ))}
+              </span>
+            </Feature>
+            <Feature href="/performance" title="Match log" text="Win rate, K/D and form, from scores you log or a screenshot.">
+              <svg className={styles.chart} viewBox="0 0 400 170" preserveAspectRatio="none">
+                <path d="M0 140 C40 120 60 128 100 112 S160 118 200 84 S260 92 300 58 S360 52 400 20 V170 H0Z" fill="var(--brand)" opacity="0.1" />
+                <path d="M0 140 C40 120 60 128 100 112 S160 118 200 84 S260 92 300 58 S360 52 400 20" pathLength={1} className="chart-draw" fill="none" stroke="var(--brand)" strokeWidth="3.5" vectorEffect="non-scaling-stroke" />
+              </svg>
+            </Feature>
+            <Feature href="/catalog" title="The whole catalog" text="Skins, bundles, player cards, sprays, ranks and seasons." className={styles.wide}>
+              <span className={styles.stack}>
+                {bundles.map((src) => (
+                  // eslint-disable-next-line @next/next/no-img-element -- small copy from /art
+                  <img key={src} src={art(src, 640)} alt="" loading="lazy" />
+                ))}
+              </span>
+            </Feature>
+          </div>
+        </div>
+      </section>
+
       <RoadmapBand />
 
-      {/* Account */}
-      <section className="mx-auto w-[var(--page-width)] py-20">
-        <div className="soft relative isolate overflow-hidden border border-[#ff4655]/30 bg-[radial-gradient(70%_120%_at_100%_0%,rgba(255,70,85,0.28),transparent_60%),#0d1118] p-8 sm:p-12">
-          <div className="grid-bg drift absolute -inset-14 -z-10 opacity-40" aria-hidden="true" />
-          <span className="eyebrow">Free account</span>
-          <h2 className="display mt-3 max-w-2xl text-[clamp(44px,6vw,80px)] text-[#f3f1ec]">Your stats, on every device</h2>
-          <p className="mt-4 max-w-xl leading-7 text-[#a3acb8]">
-            Sign in with your email. Your lineups, match log, main agent and rank follow you from your phone to your laptop, and only you can see them.
-          </p>
-          <div className="mt-8">
-            <AccountBand />
+      <section className={`tone-dark bg-canvas ${styles.close}`} data-band="" data-scrub="">
+        <div className={`wrap ${styles.closeInner}`}>
+          <div className={styles.closeCopy}>
+            <h2 className="t-title">On your phone. On your laptop. Always yours.</h2>
+            <p className="t-lead mt-5 max-w-[26em]">One free account keeps your lineups, matches and main agent in step. Only you can see them.</p>
+            <div className="mt-8">
+              <AccountBand />
+            </div>
           </div>
+          {last && <Portrait agent={last} sizes="(max-width:760px) 120vw, 820px" className={styles.closeArt} />}
         </div>
       </section>
     </div>

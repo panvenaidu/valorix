@@ -13,7 +13,7 @@ export function MatchRow({ match, className }: MatchRowProps) {
   return (
     <div
       className={cn(
-        'group relative flex items-center gap-3 py-3 pr-3 pl-4 opacity-95 transition-[background-color,transform,opacity] duration-150 ease-out hover:scale-[1.01] hover:bg-white/4 hover:opacity-100',
+        'group relative flex items-center gap-3 py-3 pr-3 pl-4 opacity-95 transition-[background-color,transform,opacity] duration-150 ease-out hover:scale-[1.01] hover:bg-fill hover:opacity-100',
         className,
       )}
     >
@@ -35,37 +35,37 @@ export function MatchRow({ match, className }: MatchRowProps) {
 
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">
-          <span className="text-text-primary truncate text-[13px] font-medium">{match.map}</span>
+          <span className="text-ink truncate text-[13px] font-medium">{match.map}</span>
           <span
             className={cn(
               'shrink-0 text-[10px] font-semibold tracking-wide uppercase',
-              isWin ? 'text-brand' : 'text-text-tertiary',
+              isWin ? 'text-brand' : 'text-ink-3',
             )}
           >
             {isWin ? 'Win' : 'Loss'}
           </span>
         </div>
-        <p className="text-text-tertiary truncate text-[11px]">
+        <p className="text-ink-3 truncate text-[11px]">
           {match.agent} · {match.playedAgo}
         </p>
       </div>
 
       <div className="shrink-0 text-right">
-        <p className="text-text-primary text-[13px] font-medium tabular-nums">
+        <p className="text-ink text-[13px] font-medium tabular-nums">
           {match.roundsWon}
-          <span className="text-text-tertiary mx-0.5">–</span>
+          <span className="text-ink-3 mx-0.5">–</span>
           {match.roundsLost}
         </p>
-        <p className="text-text-tertiary text-[11px] tabular-nums">
+        <p className="text-ink-3 text-[11px] tabular-nums">
           {match.kills}/{match.deaths}/{match.assists}
         </p>
       </div>
 
       <div className="hidden w-14 shrink-0 text-right sm:block">
-        <p className="text-text-secondary text-[13px] font-medium tabular-nums">
+        <p className="text-ink-2 text-[13px] font-medium tabular-nums">
           {match.combatScore}
         </p>
-        <p className="text-text-tertiary text-[10px] tracking-wide uppercase">ACS</p>
+        <p className="text-ink-3 text-[10px] tracking-wide uppercase">ACS</p>
       </div>
     </div>
   );

@@ -1,0 +1,323 @@
+/* ── The five ── */
+.stage {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1 / 2;
+  overflow: hidden;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.filled {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.filled > img {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The agent's name running down behind them. Only transforms and opacity move, so five of these
+   cost the phone almost nothing. The art has empty space above and below, which each copy crops off. */
+.behind,
+.names {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.behind {
+  overflow: hidden;
+}
+.names {
+  opacity: 0;
+}
+.names[data-ready] {
+  opacity: 0.4;
+}
+/* A light in the agent's own colour that wanders behind the name. */
+.light {
+  position: absolute;
+  inset: -20% -45% 30%;
+  background: radial-gradient(closest-side, var(--light), transparent);
+  opacity: 0.6;
+}
+.run {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: block;
+  width: calc(var(--name) * 100%);
+  translate: -50% 0;
+}
+.run img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  aspect-ratio: 700 / 900;
+  object-fit: cover;
+}
+/* The small picture the grid already has, there from the first frame. */
+.quick {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  transition: opacity 0.12s;
+}
+.quick[data-gone] {
+  opacity: 0;
+}
+.full {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  opacity: 0;
+  transform: scale(1.62);
+  transform-origin: 50% 6%;
+  transition: opacity 0.3s, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.full[data-ready] {
+  opacity: 1;
+  transform: scale(1.5);
+}
+.remove {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--canvas) 55%, transparent);
+}
+.caption {
+  display: block;
+  height: 32px;
+  font-size: 12px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+.caption a {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── What it adds up to. Room is kept for the longest sentence so picks never push the grid. ── */
+.verdict {
+  margin-top: 18px;
+  min-height: 124px;
+  text-align: center;
+}
+.verdict h2 {
+  max-width: 22ch;
+  margin-inline: auto;
+  font-size: clamp(22px, 3.4vw, 40px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.verdict p:not(.balance) {
+  max-width: 46ch;
+  margin: 10px auto 0;
+  font-size: 15px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.balance { min-height: 21px; }
+.dot { width: 9px; height: 9px; border-radius: 999px; }
+.have { font-variant-numeric: tabular-nums; opacity: 0.7; }
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+@media (max-width: 420px) { .actions :global(.btn) { padding-inline: 17px; white-space: nowrap; } }
+@media (max-width: 350px) { .actions { gap: 6px; } .actions :global(.btn) { padding-inline: 12px; font-size: 15px; } }
+
+/* ── Every agent ── */
+.picker {
+  margin-top: 32px;
+}
+.picker > :first-child {
+  margin-inline: auto;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 10px;
+  margin-top: 22px;
+}
+.pick {
+  position: relative;
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  text-align: center;
+  touch-action: manipulation;
+  user-select: none;
+  transition: opacity 0.2s;
+}
+.pick:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+.tile {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 18px;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s;
+}
+.tile {
+  position: relative;
+}
+.face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pick[aria-pressed='true'] .tile {
+  box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--brand);
+}
+.pick:active:not(:disabled) .tile {
+  transform: scale(0.95);
+}
+@media (hover: hover) {
+  .pick:hover:not(:disabled) .face {
+    transform: scale(1.05);
+  }
+}
+.number {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.name {
+  display: block;
+  margin-top: 8px;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── The five, following you down the page. It moves and never fades: fading a parent breaks the glass. ── */
+.dock {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px calc(14px + env(safe-area-inset-bottom));
+  pointer-events: none;
+  visibility: hidden;
+  transform: translate3d(0, 120%, 0);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s 0.45s;
+}
+.dock[data-open] {
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+.dockBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 999px;
+  pointer-events: auto;
+}
+.faces {
+  display: flex;
+}
+.faces > span {
+  width: 30px;
+  height: 30px;
+  overflow: hidden;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--card);
+}
+.faces > span + span {
+  margin-left: -7px;
+}
+.faces img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 641px) {
+  .stage { gap: 14px; }
+  .slot { aspect-ratio: 2 / 3; border-radius: 18px; font-size: 21px; }
+  .remove { top: 10px; right: 10px; width: 26px; height: 26px; }
+  .caption { height: 40px; font-size: 15px; line-height: 40px; }
+  .verdict p:not(.balance) { font-size: 17px; }
+  .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px 14px; }
+}
+@media (min-width: 1025px) {
+  .stage { max-width: 1120px; margin-inline: auto; }
+  .grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .faces > span { width: 36px; height: 36px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .run { animation: run 13s linear infinite; }
+  .light { animation: light 7s ease-in-out infinite alternate; }
+  .stage[data-away] :is(.run, .light) { animation-play-state: paused; }
+
+  /* A pick: the light comes on, the name rushes past and slows down, the agent steps in. */
+  .names[data-ready] { animation: names-in 0.5s ease backwards; }
+  .filled[data-fresh] { animation: slot-in 0.55s cubic-bezier(0.2, 1.3, 0.4, 1) calc(var(--turn, 0) * 80ms) backwards; }
+  [data-fresh] .names[data-ready] { animation: names-rush 1.5s cubic-bezier(0.12, 0.8, 0.2, 1) calc(var(--turn, 0) * 80ms) backwards; }
+  .filled[data-fresh]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, transparent, rgba(255, 255, 255, 0.55) 50%, transparent);
+    pointer-events: none;
+    opacity: 0;
+    animation: sweep 0.75s cubic-bezier(0.3, 0.6, 0.2, 1) calc(var(--turn, 0) * 80ms);
+  }
+}
+@keyframes run { from { transform: none; } to { transform: translate3d(0, 33.3333%, 0); } }
+@keyframes light { from { transform: translate3d(-24%, 0, 0); } to { transform: translate3d(24%, 34%, 0) scale(1.15); } }
+@keyframes names-in { from { opacity: 0; } }
+@keyframes names-rush {
+  from { opacity: 0; transform: translate3d(0, -85%, 0) scale(1.35); }
+  22% { opacity: 1; }
+  45% { opacity: 0.85; }
+}
+@keyframes slot-in { from { transform: scale(0.9); } }
+@keyframes sweep { from { opacity: 1; transform: translate3d(0, 100%, 0); } to { opacity: 0; transform: translate3d(0, -100%, 0); } }

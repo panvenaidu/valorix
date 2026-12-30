@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { CONSENT_EVENT, CONSENT_OPEN_EVENT, GA_ID, type Consent, readConsent, saveConsent } from '@/lib/analytics';
+import styles from './consent.module.css';
 
 let loaded = false;
 
@@ -55,13 +56,13 @@ export function ConsentBanner() {
   return (
     <section
       aria-label="Cookie choice"
-      className="glass glass-thick fixed inset-x-3 bottom-3 z-[90] mx-auto max-w-xl p-5 sm:bottom-5"
+      className={`glass glass-thick ${styles.banner}`}
     >
-      <p className="text-sm leading-6 text-[#d5dae0]">
+      <p className={`t-body ${styles.text}`}>
         Can we use Google Analytics cookies to see which pages people use? It helps us improve Valorix. Sign-in and saving your stuff work either way.{' '}
-        <Link href="/privacy#cookies" className="font-semibold text-[#ff6b77] underline underline-offset-2">Cookie details</Link>
+        <Link href="/privacy#cookies">Cookie details</Link>
       </p>
-      <div className="mt-4 flex flex-wrap gap-3">
+      <div className={styles.actions}>
         <button type="button" className="btn btn-primary cursor-pointer" onClick={() => choose('granted')}>
           Allow analytics
         </button>

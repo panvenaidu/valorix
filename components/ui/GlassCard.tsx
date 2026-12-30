@@ -50,7 +50,7 @@ export function GlassCard({
       {locked ? (
         <>
           <span
-            className="text-text-tertiary absolute top-6 left-6 z-[4] text-xs font-semibold tracking-wide"
+            className="text-ink-3 absolute top-6 left-6 z-[4] text-xs font-semibold tracking-wide"
             aria-hidden="true"
           >
             Coming Soon
@@ -63,20 +63,20 @@ export function GlassCard({
         <h3
           className={cn(
             'text-base font-semibold',
-            isPrimary ? 'text-text-primary' : 'text-text-secondary',
+            isPrimary ? 'text-ink' : 'text-ink-2',
           )}
         >
           {title}
         </h3>
-        <p className="text-text-secondary mt-2 text-sm leading-relaxed">{description}</p>
+        <p className="text-ink-2 mt-2 text-sm leading-relaxed">{description}</p>
       </div>
     </motion.div>
   );
 }
 
 /**
- * Padlock glyph for locked cards. The default rgba(255,70,85,0.4) and its
- * hover-brightened rgba(255,70,85,0.6) come from `opacity`, not a color
+ * Padlock glyph for locked cards. The default color-mix(in srgb, var(--brand) 40%, transparent) and its
+ * hover-brightened color-mix(in srgb, var(--brand) 60%, transparent) come from `opacity`, not a color
  * change, so the transition stays inside the transform/opacity-only rule
  * the rest of the glass system uses. `.liquid-glass:hover` toggles it —
  * see `.lg-lock-icon` in globals.css.

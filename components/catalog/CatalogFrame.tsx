@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { CatalogNavigation } from './CatalogNavigation';
 import { InstallApp } from '@/components/layout/AppShell';
 import { CookieSettingsButton } from '@/components/layout/Consent';
+import { ThemeChoice } from '@/components/layout/Theme';
 import styles from './catalog-frame.module.css';
 
 export function CatalogFrame({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
@@ -15,14 +16,13 @@ export function CatalogFrame({ children, wide = false }: { children: ReactNode; 
       <main id="main-content" tabIndex={-1} className={wide ? styles.under : styles.content}>
         {children}
       </main>
-      <footer className={styles.footer}>
+      <footer className={`tone-soft ${styles.footer}`}>
         <div className={styles.footerInner}>
           <div className={styles.footerBrand}>
-            <Link href="/" className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[0.15em] [-webkit-text-stroke:0.9px_currentColor] [paint-order:stroke_fill]">
-              VALORIX
-            </Link>
-            <p>Your VALORANT companion. Learn every agent, map and gun, save your lineups, plan comps with your squad, and track your own matches.</p>
-            <InstallApp className="mt-4" />
+            <Link href="/" className={`wordmark ${styles.footerMark}`}>Valorix</Link>
+            <p>Your VALORANT companion. Agents, maps, guns, lineups and your own matches in one place.</p>
+            <ThemeChoice />
+            <InstallApp className="mt-5" />
           </div>
           <div>
             <h2>Explore</h2>
@@ -67,7 +67,6 @@ export function CatalogFrame({ children, wide = false }: { children: ReactNode; 
             </p>
           </div>
         </div>
-        <div className={styles.watermark} aria-hidden="true">VALORIX</div>
       </footer>
     </div>
   );

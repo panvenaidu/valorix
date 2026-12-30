@@ -5,8 +5,11 @@ import { ServiceWorker } from '@/components/layout/AppShell';
 import { ConsentBanner } from '@/components/layout/Consent';
 import { Backdrop } from '@/components/layout/Backdrop';
 import { Glass } from '@/components/layout/Glass';
+import { ThemeBar } from '@/components/layout/Theme';
 import { Motion } from '@/components/layout/Motion';
+import { THEME_SCRIPT } from '@/lib/theme';
 import './globals.css';
+import './theme.css';
 import './motion.css';
 import './glass.css';
 
@@ -64,7 +67,6 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0c1016',
   width: 'device-width',
   initialScale: 1,
 };
@@ -76,8 +78,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} dark`} suppressHydrationWarning>
-      <body className="bg-bg-primary text-text-primary flex min-h-screen flex-col font-sans antialiased">
+    <html lang="en" data-theme="dark" className={inter.variable} suppressHydrationWarning>
+      <body className="flex min-h-screen flex-col">
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <ThemeBar />
         <Backdrop />
         {children}
         <Motion />

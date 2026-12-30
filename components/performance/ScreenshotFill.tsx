@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { AGENT_NAMES, MAP_NAMES } from '@/lib/roster';
+import styles from './performance.module.css';
 
 export type MatchFill = Partial<Record<'map' | 'agent' | 'teamScore' | 'opponentScore' | 'kills' | 'deaths' | 'assists', string>>;
 
@@ -108,13 +109,13 @@ export function ScreenshotFill({ onFill }: { onFill: (values: MatchFill) => void
   }
 
   return (
-    <div className="soft border border-dashed border-white/15 bg-white/[0.02] p-4">
-      <label className="flex cursor-pointer flex-wrap items-center justify-between gap-3">
+    <div className={styles.shot}>
+      <label>
         <span>
-          <span className="block font-semibold text-[#eef0f3]">Fill from a screenshot</span>
-          <span className="block text-xs text-[#7c8592]">Upload your end-of-match screen and we&apos;ll read the score and your K/D/A.</span>
+          <b>Fill from a screenshot</b>
+          Upload your end-of-match screen and we&apos;ll read the score and your K/D/A.
         </span>
-        <span className="btn btn-ghost pointer-events-none">{state === 'loading' ? 'Loading reader…' : state === 'reading' ? 'Reading…' : 'Upload'}</span>
+        <span className={`btn btn-ghost ${styles.upload}`}>{state === 'loading' ? 'Loading reader…' : state === 'reading' ? 'Reading…' : 'Upload'}</span>
         <input
           type="file"
           accept="image/*"
@@ -127,8 +128,8 @@ export function ScreenshotFill({ onFill }: { onFill: (values: MatchFill) => void
           }}
         />
       </label>
-      {message && <p role="status" className="mt-3 text-sm text-[#a3acb8]">{message}</p>}
-      <p className="mt-2 text-[11px] text-[#8b94a1]">The screenshot is read on your device and isn&apos;t uploaded.</p>
+      {message && <p role="status" className={styles.shotMessage}>{message}</p>}
+      <p className={`t-fine ${styles.fine}`}>The screenshot is read on your device and isn&apos;t uploaded.</p>
     </div>
   );
 }

@@ -1,11 +1,10 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 
-const REVEAL = '[data-reveal], main h2.display, main .stagger > *';
+const REVEAL = '[data-reveal], main .stagger > *';
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const inLineups = (path: string) => path === '/lineups' || path.startsWith('/lineups/');
 
 /** Runs a number up to its real value. The server already printed the real value, so nothing is lost without it. */
 function countUp(element: HTMLElement) {
@@ -22,24 +21,16 @@ function countUp(element: HTMLElement) {
 }
 
 /**
- * One motion system for every page: things below the fold play in when they are reached, cards lean
- * toward the pointer, and moving between pages gets a loading line and a quick slash. Content is only
+ * One motion system for every page: things below the fold settle in when they are reached, cards lean a
+ * little toward the pointer, and anything marked data-scrub is told how far it has travelled up the
+ * screen (--p, from 0 at the bottom to 1 at the top) so its CSS can move with the scroll. Content is only
  * ever hidden by this script and only while it is off screen, so pages work the same without it.
  */
 export function Motion() {
   const path = usePathname();
-  const last = useRef(path);
-  const wentBack = useRef(false);
-  const [slash, setSlash] = useState(0);
-  const progress = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     delete document.documentElement.dataset.nav;
-    const from = last.current;
-    last.current = path;
-    // Phones animate the back swipe themselves, and lineups should feel instant.
-    if (from !== path && !wentBack.current && !(inLineups(from) && inLineups(path))) setSlash((count) => count + 1);
-    wentBack.current = false;
   }, [path]);
 
   useEffect(() => {
@@ -84,19 +75,14 @@ export function Motion() {
 
   useEffect(() => {
     let timer = 0;
-    const onBack = () => {
-      wentBack.current = true;
-    };
     const onClick = (event: MouseEvent) => {
       if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = (event.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
       if (!link || link.target || link.origin !== window.location.origin || link.pathname === window.location.pathname) return;
-      wentBack.current = false;
       document.documentElement.dataset.nav = '';
       window.clearTimeout(timer);
       timer = window.setTimeout(() => delete document.documentElement.dataset.nav, 8000);
     };
-    window.addEventListener('popstate', onBack);
     window.addEventListener('click', onClick);
 
     let frame = 0;
@@ -110,21 +96,50 @@ export function Motion() {
         const y = (event.clientY - box.top) / box.height;
         card.style.setProperty('--mx', `${x * 100}%`);
         card.style.setProperty('--my', `${y * 100}%`);
-        card.style.setProperty('--rx', `${(0.5 - y) * 7}deg`);
-        card.style.setProperty('--ry', `${(x - 0.5) * 9}deg`);
+        card.style.setProperty('--rx', `${(0.5 - y) * 3}deg`);
+        card.style.setProperty('--ry', `${(x - 0.5) * 4}deg`);
       });
     };
     const tilts = window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced();
     if (tilts) document.addEventListener('pointermove', onMove, { passive: true });
     const lights = window.matchMedia('(pointer: coarse)').matches && !reduced();
     let lit = new Set<HTMLElement>();
+    /* Only what is on screen, or about to be, is measured while scrolling. */
+    const near = new Set<HTMLElement>();
+    const travel = () => {
+      const h = window.innerHeight;
+      // All the measuring first, then all the writing, so the browser lays the page out once.
+      const places = [...near].map((element) => {
+        const box = element.getBoundingClientRect();
+        return [element, Math.min(1, Math.max(0, (h - box.top) / (h + box.height))).toFixed(4)] as const;
+      });
+      places.forEach(([element, p]) => element.style.setProperty('--p', p));
+    };
+    const close = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => (entry.isIntersecting ? near.add(entry.target as HTMLElement) : near.delete(entry.target as HTMLElement)));
+        travel();
+      },
+      { rootMargin: '20% 0px' },
+    );
+    const known = new WeakSet<Element>();
+    const find = () =>
+      document.querySelectorAll<HTMLElement>('[data-scrub]').forEach((element) => {
+        if (known.has(element)) return;
+        known.add(element);
+        close.observe(element);
+      });
+    const arrivals = new MutationObserver(find);
+    if (!reduced()) {
+      find();
+      arrivals.observe(document.body, { childList: true, subtree: true });
+    }
     let scrolling = 0;
     const onScroll = () => {
       if (scrolling) return;
       scrolling = requestAnimationFrame(() => {
         scrolling = 0;
-        const room = document.documentElement.scrollHeight - window.innerHeight;
-        progress.current?.style.setProperty('--read', room > 200 ? String(Math.min(1, window.scrollY / room)) : '0');
+        travel();
         if (!lights) return;
         const next = new Set<HTMLElement>();
         for (const share of window.scrollY > 40 ? [0.2, 0.5, 0.8] : []) {
@@ -139,25 +154,15 @@ export function Motion() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
+      close.disconnect();
+      arrivals.disconnect();
       cancelAnimationFrame(scrolling);
       window.clearTimeout(timer);
       cancelAnimationFrame(frame);
-      window.removeEventListener('popstate', onBack);
       window.removeEventListener('click', onClick);
       document.removeEventListener('pointermove', onMove);
     };
   }, []);
 
-  return (
-    <>
-      <div ref={progress} className="scroll-line" aria-hidden="true" />
-      <div className="nav-line" aria-hidden="true" />
-      {slash > 0 && (
-        <div key={slash} className="page-slash" aria-hidden="true">
-          <i />
-          <i />
-        </div>
-      )}
-    </>
-  );
+  return <div className="nav-line" aria-hidden="true" />;
 }

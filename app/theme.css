@@ -1,0 +1,138 @@
+/* Every colour on the site is named here, once. White and blue is the main theme, dark and red the other.
+   A tone re-names the same colours for the box it sits on, so anything inside it follows by itself:
+   tone-dark for art that was painted for dark, tone-soft for a quiet grey ground with white cards. */
+:root {
+  color-scheme: light;
+  --canvas: #ffffff;
+  --soft: #f5f5f7;
+  --card: #f5f5f7;
+  --fill: #e8e8ed;
+  --ink: #1d1d1f;
+  --ink-2: #515154;
+  --ink-3: #66666b;
+  --line: rgba(0, 0, 0, 0.1);
+  --brand: #0071e3;
+  --brand-hover: #0066cc;
+  --brand-ink: #0066cc;
+  --on-brand: #ffffff;
+  --good: #0a7548;
+  --warn: #8f5a00;
+  --bad: #c9152b;
+  --role-duelist: #c9253a;
+  --role-initiator: #8f5a00;
+  --role-controller: #6645d6;
+  --role-sentinel: #0a7260;
+  --art-shadow: rgba(0, 0, 0, 0.26);
+
+  --glass: rgba(255, 255, 255, 0.68);
+  --glass-solid: #fbfbfd;
+  --glass-clear: rgba(226, 226, 232, 0.62);
+  --glass-line: rgba(0, 0, 0, 0.09);
+  --glass-top: rgba(255, 255, 255, 0.95);
+  --glass-press: rgba(0, 0, 0, 0.06);
+  --glass-drop: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -12px rgba(0, 0, 0, 0.18);
+  --glass-light: 255, 255, 255;
+  --shine: 0.3;
+  --veil: rgba(232, 232, 237, 0.6);
+
+  /* The moving background: ground, the two lights and the line colour, as red, green, blue. */
+  --bg-ground: #ffffff;
+  --bg-one: 0, 113, 227;
+  --bg-two: 116, 170, 240;
+  --bg-ink: 62, 84, 120;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #000000;
+  --soft: #0e0e10;
+  --card: #161618;
+  --fill: #2a2a2d;
+  --ink: #f5f5f7;
+  --ink-2: #b0b0b6;
+  --ink-3: #919197;
+  --line: rgba(255, 255, 255, 0.13);
+  --brand: #dc2b3d;
+  --brand-hover: #c92236;
+  --brand-ink: #ff6472;
+  --good: #3fd8a5;
+  --warn: #f6b545;
+  --bad: #ff6472;
+  --art-shadow: rgba(0, 0, 0, 0.7);
+
+  --bg-ground: #000000;
+  --bg-one: 255, 70, 85;
+  --bg-two: 150, 34, 52;
+  --bg-ink: 236, 232, 225;
+}
+
+[data-theme='dark'],
+.tone-dark {
+  --role-duelist: #ff6b74;
+  --role-initiator: #f6b545;
+  --role-controller: #ab95ff;
+  --role-sentinel: #3fd8b5;
+  --glass: rgba(34, 34, 38, 0.62);
+  --glass-solid: #1c1c1f;
+  --glass-clear: rgba(52, 52, 58, 0.5);
+  --glass-line: rgba(255, 255, 255, 0.13);
+  --glass-top: rgba(255, 255, 255, 0.26);
+  --glass-press: rgba(255, 255, 255, 0.1);
+  --glass-drop: 0 14px 34px -14px rgba(0, 0, 0, 0.7);
+  --glass-light: 255, 255, 255;
+  --shine: 0.08;
+  --veil: rgba(0, 0, 0, 0.55);
+}
+
+.tone-dark {
+  color-scheme: dark;
+  color: var(--ink);
+  --canvas: #0a0a0b;
+  --soft: #161618;
+  --card: #1d1d1f;
+  --fill: #323236;
+  --ink: #f5f5f7;
+  --ink-2: #c2c2c8;
+  --ink-3: #9a9aa1;
+  --line: rgba(255, 255, 255, 0.14);
+  --brand-ink: #4aa8ff;
+  --good: #3fd8a5;
+  --warn: #f6b545;
+  --bad: #ff6472;
+  --art-shadow: rgba(0, 0, 0, 0.7);
+}
+[data-theme='dark'] .tone-dark {
+  --canvas: #111113;
+  --brand-ink: #ff6472;
+}
+.tone-soft {
+  --canvas: #f5f5f7;
+  --card: #ffffff;
+}
+[data-theme='dark'] .tone-soft {
+  --canvas: #0e0e10;
+  --card: #1a1a1d;
+}
+
+/* The switch sweeps the new theme in from the button that was pressed. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-turning]::view-transition-old(root),
+  html[data-turning]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  html[data-turning]::view-transition-new(root) {
+    animation: theme-sweep 0.6s cubic-bezier(0.4, 0, 0.15, 1) both;
+  }
+}
+@keyframes theme-sweep {
+  from { clip-path: circle(0 at var(--tx, 100%) var(--ty, 0)); }
+  to { clip-path: circle(var(--tr, 150vmax) at var(--tx, 100%) var(--ty, 0)); }
+}
+[data-theme='dark'] .theme-to-dark,
+html:not([data-theme='dark']) .theme-to-light {
+  display: none;
+}
+.theme-choice {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}

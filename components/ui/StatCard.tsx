@@ -14,14 +14,14 @@ interface StatCardProps {
 const TREND_COLOR: Record<HeadlineStat['trend'], string> = {
   up: 'text-success',
   down: 'text-warning',
-  flat: 'text-text-tertiary',
+  flat: 'text-ink-3',
 };
 
 export function StatCard({ stat, emphasis = false, comparison = 'vs last 20', className }: StatCardProps) {
   return (
     <div className={cn('border-border bg-surface rounded-lg border p-4', className)}>
 
-      <p className="text-text-tertiary truncate text-[10px] font-medium tracking-[0.08em] whitespace-nowrap uppercase">
+      <p className="text-ink-3 truncate text-[10px] font-medium tracking-[0.08em] whitespace-nowrap uppercase">
         {stat.label}
       </p>
 
@@ -29,7 +29,7 @@ export function StatCard({ stat, emphasis = false, comparison = 'vs last 20', cl
         <p
           className={cn(
             'text-xl leading-none font-semibold tabular-nums',
-            emphasis ? 'text-brand' : 'text-text-primary',
+            emphasis ? 'text-brand' : 'text-ink',
           )}
         >
           {stat.value}
@@ -47,7 +47,7 @@ export function StatCard({ stat, emphasis = false, comparison = 'vs last 20', cl
         <span className={cn('text-xs font-semibold tabular-nums', TREND_COLOR[stat.trend])}>
           {stat.delta}
         </span>
-        <span className="text-text-secondary truncate text-[11px]">{comparison}</span>
+        <span className="text-ink-2 truncate text-[11px]">{comparison}</span>
       </div>
     </div>
   );

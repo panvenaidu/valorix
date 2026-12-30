@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { CatalogFrame } from '@/components/catalog/CatalogFrame';
 import { PageHeader } from '@/components/catalog/PageHeader';
 import { TeamBuilder, type PickAgent } from '@/components/tools/TeamBuilder';
-import { agentGradient, cleanAgents, type Agent } from '@/lib/game';
+import { agentArt, agentGradient, cleanAgents, type Agent } from '@/lib/game';
 import { listValorantCatalog } from '@/services/valorant';
 
 export const metadata: Metadata = {
@@ -21,24 +21,20 @@ export default async function Page() {
       name: agent.displayName,
       role: agent.role?.displayName ?? 'Agent',
       icon: agent.displayIcon,
-      roleIcon: agent.role?.displayIcon,
+      portrait: agentArt(agent),
+      names: agent.background ?? '',
       gradient: agentGradient(agent),
-      bg: agent.background ?? undefined,
     }));
   } catch {
     agents = [];
   }
   return (
     <CatalogFrame>
-      <PageHeader
-        eyebrow="Tool"
-        title="Team builder"
-        text="Pick five agents and see how well your comp covers every role. Share the link with your squad."
-      />
+      <PageHeader title="Team builder" text="Pick five agents, see what your team is missing, share the link." />
       {agents.length ? (
         <TeamBuilder agents={agents} />
       ) : (
-        <p className="panel p-8 text-center text-[#8f98a5]">Agent data is not available right now. Try again in a moment.</p>
+        <p className="card card-pad t-body text-center">Agent data is not available right now. Try again in a moment.</p>
       )}
     </CatalogFrame>
   );

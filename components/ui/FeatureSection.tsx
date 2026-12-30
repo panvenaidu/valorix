@@ -44,14 +44,14 @@ export function FeatureSection({
             <p className="text-brand text-xs font-semibold tracking-[0.18em] uppercase">{eyebrow}</p>
             <h2
               id={headingId}
-              className="text-text-primary mt-3 text-2xl font-semibold tracking-tight sm:text-3xl"
+              className="text-ink mt-3 text-2xl font-semibold tracking-tight sm:text-3xl"
             >
               {title}
             </h2>
           </RevealOnScroll>
 
           <RevealOnScroll delay={0.1}>
-            <p className="text-text-secondary mt-4 text-base leading-relaxed">{description}</p>
+            <p className="text-ink-2 mt-4 text-base leading-relaxed">{description}</p>
           </RevealOnScroll>
         </div>
       </div>

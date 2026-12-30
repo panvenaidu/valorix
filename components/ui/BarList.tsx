@@ -19,7 +19,7 @@ export function BarList({ items, highlightAbove = 60, className }: BarListProps)
         const isStrong = item.winRate >= highlightAbove;
         return (
           <li key={item.map} className="flex items-center gap-3">
-            <span className="text-text-secondary w-16 shrink-0 truncate text-[11px]">{item.map}</span>
+            <span className="text-ink-2 w-16 shrink-0 truncate text-[11px]">{item.map}</span>
 
             <span className="bg-bg-primary/60 h-1.5 min-w-0 flex-1 overflow-hidden rounded-full">
               <span
@@ -31,7 +31,7 @@ export function BarList({ items, highlightAbove = 60, className }: BarListProps)
             <span
               className={cn(
                 'w-8 shrink-0 text-right text-[11px] font-medium tabular-nums',
-                isStrong ? 'text-brand' : 'text-text-secondary',
+                isStrong ? 'text-brand' : 'text-ink-2',
               )}
             >
               {item.winRate}%

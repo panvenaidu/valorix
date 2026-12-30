@@ -4,8 +4,10 @@ import { notFound } from 'next/navigation';
 import { CatalogFrame } from '@/components/catalog/CatalogFrame';
 import { profileIds } from '@/components/catalog/Profile';
 import { LineupLibrary } from '@/components/lineups/LineupLibrary';
-import { MAP_POOL, cleanAgents, roleColor, type Agent } from '@/lib/game';
-import { MAP_NAMES } from '@/lib/roster';
+import { LineupTabs } from '@/components/lineups/LineupTabs';
+import styles from '@/components/lineups/lineups.module.css';
+import { agentGradient, cleanAgents, roleColor, type Agent } from '@/lib/game';
+import { lineupMaps } from '@/lib/lineup-maps';
 import { art } from '@/lib/art';
 import { listValorantCatalog } from '@/services/valorant';
 
@@ -38,22 +40,26 @@ export default async function AgentLineupsPage({ params }: { params: Promise<{ a
   const agent = await findAgent((await params).agent);
   if (!agent) notFound();
   const color = roleColor(agent.role?.displayName);
+  const gradient = agentGradient(agent);
   return (
     <CatalogFrame>
-      <header className="rise mb-8 flex items-center gap-4 sm:gap-6">
-        {/* eslint-disable-next-line @next/next/no-img-element -- remote agent icon */}
-        <img src={art(agent.displayIcon, 320)} alt="" className="size-20 shrink-0 border border-white/10 object-cover sm:size-28" style={{ boxShadow: `inset 0 -3px 0 ${color}` }} />
-        <div className="min-w-0">
-          <nav aria-label="Breadcrumb" className="text-[11px] font-bold tracking-[0.16em] text-[#8b94a1] uppercase">
-            <Link href="/lineups" className="hover:text-white">Lineups</Link> <span aria-hidden="true">/</span> <span className="text-[#c7ced7]">{agent.displayName}</span>
-          </nav>
-          <h1 className="display mt-2 text-[clamp(48px,8vw,104px)] leading-[0.9] text-[#f3f1ec]">{agent.displayName}</h1>
-          <Link href={`/catalog/agents/${agent.uuid}`} className="mt-2 inline-block text-sm font-semibold hover:underline" style={{ color }}>
-            {agent.role?.displayName ?? 'Agent'} · See abilities
-          </Link>
+      <header className={`rise ${styles.agentHead}`}>
+        <nav aria-label="Breadcrumb" className="t-small">
+          <Link href="/lineups" className="hover:text-ink hover:underline">All agents</Link>
+        </nav>
+        <div className={styles.agentName}>
+          <span className={`tone-dark ${styles.agentFace}`} style={{ background: `linear-gradient(180deg, ${gradient[0]}, ${gradient[1]} 50%, ${gradient[2]})` }}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- game art */}
+            <img src={art(agent.displayIcon, 320)} alt="" fetchPriority="high" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="t-title break-words">{agent.displayName}</h1>
+            <Link href={`/catalog/agents/${agent.uuid}`} className="more mt-1">{agent.role?.displayName ?? 'Agent'} abilities</Link>
+          </div>
         </div>
+        <LineupTabs active="agents" agent={agent.uuid} />
       </header>
-      <LineupLibrary agent={{ uuid: agent.uuid, name: agent.displayName, icon: art(agent.displayIcon, 160), color }} maps={[...new Set([...MAP_POOL, ...MAP_NAMES])]} />
+      <LineupLibrary agent={{ uuid: agent.uuid, name: agent.displayName, icon: art(agent.displayIcon, 160), color }} maps={await lineupMaps()} />
     </CatalogFrame>
   );
 }

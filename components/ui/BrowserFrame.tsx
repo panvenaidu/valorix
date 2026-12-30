@@ -89,11 +89,11 @@ export function BrowserFrame({
         {chrome === 'browser' ? (
           <div className="border-border bg-bg-tertiary/40 flex h-8 items-center gap-2 border-b px-3 sm:h-10 sm:gap-3 sm:px-4">
             <div className="flex shrink-0 gap-1 sm:gap-1.5" aria-hidden="true">
-              <span className="size-2 rounded-full bg-white/12 sm:size-2.5" />
-              <span className="size-2 rounded-full bg-white/12 sm:size-2.5" />
-              <span className="size-2 rounded-full bg-white/12 sm:size-2.5" />
+              <span className="size-2 rounded-full bg-fill sm:size-2.5" />
+              <span className="size-2 rounded-full bg-fill sm:size-2.5" />
+              <span className="size-2 rounded-full bg-fill sm:size-2.5" />
             </div>
-            <div className="bg-bg-primary/60 text-text-tertiary mx-auto w-full max-w-[220px] truncate rounded-md px-2 py-1 text-center text-[9px] sm:px-3 sm:text-[10px]">
+            <div className="bg-bg-primary/60 text-ink-3 mx-auto w-full max-w-[220px] truncate rounded-md px-2 py-1 text-center text-[9px] sm:px-3 sm:text-[10px]">
               {title ?? 'valorix.gg'}
             </div>
             <div className="w-8 shrink-0 sm:w-[42px]" aria-hidden="true" />
@@ -102,7 +102,7 @@ export function BrowserFrame({
           <div className="border-border bg-bg-tertiary/40 flex h-9 items-center justify-between border-b px-3 sm:h-10 sm:px-4">
             <div className="flex items-center gap-2">
               <span className="bg-brand size-1.5 rounded-full" aria-hidden="true" />
-              <span className="text-text-secondary text-xs font-medium">{title}</span>
+              <span className="text-ink-2 text-xs font-medium">{title}</span>
             </div>
             <div className="flex gap-1" aria-hidden="true">
               <span className="bg-text-tertiary/40 size-1 rounded-full" />

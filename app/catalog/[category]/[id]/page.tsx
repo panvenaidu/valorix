@@ -4,11 +4,14 @@ import type { Metadata } from 'next';
 import { CatalogFrame } from '@/components/catalog/CatalogFrame';
 import { detailMetadata, isProfile, renderProfile } from '@/components/catalog/Profile';
 import { CatalogRecord } from '@/components/catalog/CatalogRecord';
-import { recordName } from '@/components/catalog/catalog-utils';
+import { recordName, seasonName } from '@/components/catalog/catalog-utils';
 import { VALORANT_ENDPOINTS } from '@/lib/valorant-catalog';
 import { getValorantCatalogDetail, listValorantCatalog, ValorantApiError } from '@/services/valorant';
 import { TierLadder, type TierSet } from '@/components/catalog/TierLadder';
 import { BundleProfile, type Bundle, type BundleItem } from '@/components/bundles/BundleProfile';
+import { SkinProfile, type SkinRecord } from '@/components/weapons/SkinProfile';
+import { kit } from '@/components/catalog/kit';
+import { tierMap, type ContentTier, type Weapon } from '@/lib/game';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 type PageProps = { params: Promise<{ category: string; id: string }>; searchParams: SearchParams };
@@ -17,9 +20,24 @@ function one(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { category, id } = await params;
-  return detailMetadata(category, id);
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+  const [{ category, id }, raw] = await Promise.all([params, searchParams]);
+  const source = one(raw.source) ?? category;
+  if (isProfile(category) && source === category) return detailMetadata(category, id);
+  const detail = VALORANT_ENDPOINTS.find((endpoint) => endpoint.category === category && endpoint.dataShape === 'item' && endpoint.parent === source);
+  if (!detail) return detailMetadata(category, id);
+  try {
+    const { data } = await getValorantCatalogDetail<unknown>(detail.id, id, { language: 'en-US' });
+    const name = ((category === 'seasons' && seasonName(data as Record<string, unknown>)) || recordName(data, 'en-US')).replace(/\s+/g, ' ');
+    return {
+      title: name,
+      description: `${name} in VALORANT: artwork and details on Valorix.`,
+      // A second collection in a category is only found with its source in the address.
+      alternates: { canonical: `/catalog/${category}/${id}${source === category ? '' : `?source=${source}`}` },
+    };
+  } catch {
+    return detailMetadata(category, id);
+  }
 }
 
 export default async function CatalogDetailPage({ params, searchParams }: PageProps) {
@@ -50,7 +68,7 @@ export default async function CatalogDetailPage({ params, searchParams }: PagePr
   try {
     const response = await getValorantCatalogDetail(detail.id, id, { language });
     const record = response.data;
-    const title = recordName(record, language);
+    const title = (category === 'seasons' && seasonName(record as Record<string, unknown>)) || recordName(record, language);
     if (language === 'en-US' && isProfile(category) && detail.parent === category) return await renderProfile(category, record);
     if (detail.id === 'competitive-tier') {
       return (
@@ -64,6 +82,15 @@ export default async function CatalogDetailPage({ params, searchParams }: PagePr
       return (
         <CatalogFrame>
           <BundleProfile bundle={bundle} items={await bundleItems(bundle.displayName)} />
+        </CatalogFrame>
+      );
+    }
+    if (language === 'en-US' && detail.id === 'weapon-skin') {
+      const skin = record as SkinRecord;
+      const { tier, weapon } = await skinContext(id, (record as { contentTierUuid?: string | null }).contentTierUuid);
+      return (
+        <CatalogFrame wide>
+          <SkinProfile skin={skin} tier={tier} weapon={weapon} />
         </CatalogFrame>
       );
     }
@@ -81,26 +108,31 @@ export default async function CatalogDetailPage({ params, searchParams }: PagePr
     if (error instanceof ValorantApiError && error.status === 404) notFound();
     return (
       <CatalogFrame>
-        <div className="border-border bg-surface mx-auto my-auto w-full max-w-2xl rounded-2xl border p-7 text-center">
-          <p className="text-brand text-xs font-semibold tracking-[0.2em] uppercase">
-            Record unavailable
-          </p>
-          <h1 className="mt-3 text-2xl font-bold">
-            Could not load this {collection.label.toLowerCase()} record
+        <section className={kit.empty}>
+          <h1>
+            <b>Could not load this {collection.label.toLowerCase()} record</b>
           </h1>
-          <p className="text-text-secondary mt-3 text-sm leading-6">
-            The record may have been removed or the upstream catalog is temporarily unavailable.
-          </p>
-          <Link
-            href={collectionHref}
-            className="bg-brand-dark hover:bg-[#c02232] mt-6 inline-flex rounded-lg px-4 py-2 text-sm font-semibold text-white"
-          >
+          <p>It may have been removed, or the game data is unavailable for a moment.</p>
+          <Link href={collectionHref} className="btn btn-primary">
             Back to {collection.label}
           </Link>
-        </div>
+        </section>
       </CatalogFrame>
     );
   }
+}
+
+/** A skin's edition, and the gun it belongs to. Both are extras, so neither can break the page. */
+async function skinContext(id: string, tierId?: string | null) {
+  const [tiers, weapons] = await Promise.all([
+    listValorantCatalog<ContentTier>('content-tiers').then((result) => result.data, () => undefined),
+    listValorantCatalog<Weapon>('weapons').then((result) => result.data, () => [] as Weapon[]),
+  ]);
+  const owner = weapons.find((weapon) => weapon.skins?.some((skin) => skin.uuid === id));
+  return {
+    tier: tierId ? tierMap(tiers)[tierId] : undefined,
+    weapon: owner ? { uuid: owner.uuid, displayName: owner.displayName } : undefined,
+  };
 }
 
 type Named = { uuid: string; displayName: string } & Record<string, unknown>;
@@ -133,10 +165,11 @@ async function bundleItems(bundleName: string): Promise<BundleItem[]> {
       name: item.displayName,
       kind: MELEE.test(item.displayName.slice(prefix.length)) ? 'Melee' : 'Weapon',
       image: text(item.displayIcon),
+      href: `/catalog/weapons/${item.uuid}?source=weapon-skins`,
     })),
-    ...buddies.map((item) => ({ uuid: item.uuid, name: item.displayName, kind: 'Buddy', image: text(item.displayIcon) })),
-    ...cards.map((item) => ({ uuid: item.uuid, name: item.displayName, kind: 'Player card', image: text(item.largeArt) ?? text(item.displayIcon) })),
-    ...sprays.map((item) => ({ uuid: item.uuid, name: item.displayName, kind: 'Spray', image: text(item.fullTransparentIcon) ?? text(item.displayIcon) })),
-    ...titles.map((item) => ({ uuid: item.uuid, name: text(item.titleText) ?? item.displayName, kind: 'Title', image: null })),
+    ...buddies.map((item) => ({ uuid: item.uuid, name: item.displayName, kind: 'Buddy', image: text(item.displayIcon), href: `/catalog/buddies/${item.uuid}` })),
+    ...cards.map((item) => ({ uuid: item.uuid, name: item.displayName, kind: 'Player card', image: text(item.largeArt) ?? text(item.displayIcon), href: `/catalog/player-cards/${item.uuid}` })),
+    ...sprays.map((item) => ({ uuid: item.uuid, name: item.displayName, kind: 'Spray', image: text(item.fullTransparentIcon) ?? text(item.displayIcon), href: `/catalog/sprays/${item.uuid}` })),
+    ...titles.map((item) => ({ uuid: item.uuid, name: text(item.titleText) ?? item.displayName, kind: 'Title', image: null, href: `/catalog/player-titles/${item.uuid}` })),
   ];
 }

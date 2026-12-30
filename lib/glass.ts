@@ -203,8 +203,7 @@ function lens(group: HTMLElement, still: boolean, hovers: boolean) {
     }
     goal = { l: item.offsetLeft, r: item.offsetLeft + item.offsetWidth, t: item.offsetTop, h: item.offsetHeight };
     const picked = item.matches(PICKED);
-    drop.style.setProperty('--lens', picked ? getComputedStyle(item).getPropertyValue('--chip') || '#ff4655' : '#fff');
-    drop.style.setProperty('--lens-mix', picked ? '' : '12%');
+    drop.toggleAttribute('data-on', picked);
     drop.style.opacity = '1';
     if (picked && name) rested.set(name, { ...goal });
     if (!now || still) {

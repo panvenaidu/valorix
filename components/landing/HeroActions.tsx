@@ -6,7 +6,7 @@ import { displayName, useSession } from '@/lib/auth';
 export function HeroActions() {
   const { session, ready } = useSession();
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="flex flex-wrap items-center justify-center gap-3">
       {ready && session ? (
         <Link href="/performance" className="btn btn-primary">
           Log a match, {displayName(session.user)}
@@ -19,9 +19,6 @@ export function HeroActions() {
       <Link href="/lineups" className="btn btn-ghost">
         My lineups
       </Link>
-      <Link href="/tools/team-builder" className="btn btn-ghost">
-        Build a team
-      </Link>
     </div>
   );
 }
@@ -31,14 +28,14 @@ export function SearchLauncher({ label }: { label: string }) {
     <button
       type="button"
       onClick={() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }))}
-      className="glass gel group flex h-14 w-full max-w-xl cursor-pointer items-center gap-3 rounded-full! px-5 text-left text-[15px] text-[#c3cad3] transition-colors hover:text-white"
+      className="glass gel flex h-15 w-full cursor-pointer items-center gap-3.5 rounded-full! px-6 text-left text-ink-2"
     >
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff4655" strokeWidth="2" aria-hidden="true">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
         <circle cx="10.5" cy="10.5" r="6.5" />
         <path d="m15.5 15.5 5 5" />
       </svg>
       <span className="flex-1 truncate">{label}</span>
-      <kbd className="hidden rounded border border-white/15 px-1.5 py-0.5 text-[11px] text-[#aab2bd] sm:block">⌘ K</kbd>
+      <kbd className="t-small hidden sm:block">⌘ K</kbd>
     </button>
   );
 }
