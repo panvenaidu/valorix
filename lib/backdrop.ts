@@ -116,7 +116,7 @@ function ribbons(colors: Rgb[], word?: string): Scene {
         const phase = k * 1.9 + y * 0.0022 * (k % 2 ? -1 : 1);
         for (let j = 0; j < threads; j++) {
           const q = j / (threads - 1) - 0.5;
-          c.strokeStyle = `rgba(${color},${0.3 - Math.abs(q) * 0.4})`;
+          c.strokeStyle = `rgba(${color},${0.46 - Math.abs(q) * 0.62})`;
           c.lineWidth = 1.1;
           c.beginPath();
           for (let x = -step; x <= w + step; x += step) {
