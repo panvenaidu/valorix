@@ -356,7 +356,7 @@ async function renderFeatured(category: string, role?: string) {
             title="Weapons"
             text="Every gun in the buy menu with cost, fire rate, magazine and headshot damage. Open one for full stats and skins."
             aside={
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <Stat value={weapons.length} label="Weapons" />
                 <Stat value={response.data.reduce((sum, weapon) => sum + (weapon.skins?.length ?? 0), 0)} label="Skins" />
               </div>

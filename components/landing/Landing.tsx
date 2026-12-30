@@ -45,7 +45,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
         <div className="mx-auto grid w-[var(--page-width)] grid-cols-[minmax(0,1fr)] items-center gap-10 py-14 md:py-20 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="stagger">
             <span className="eyebrow">Your VALORANT companion</span>
-            <h1 className="display hero-title mt-5 text-[clamp(64px,10vw,150px)] text-[#f3f1ec]">
+            <h1 className="display hero-title mt-5 text-[clamp(56px,17.5vw,64px)] md:text-[clamp(64px,10vw,150px)] text-[#f3f1ec]">
               <span className="hero-line"><span>Play smarter.</span></span>{' '}
               <span className="hero-line"><span><span className="text-[#ff4655]">Track</span> everything.</span></span>
             </h1>
@@ -161,7 +161,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
       {/* Maps rail */}
       {maps.length > 0 && (
         <section className="border-y border-white/[0.06] bg-[#0a0d12]/60 py-16" aria-label="Map pool">
-          <div className="mx-auto flex w-[var(--page-width)] items-end justify-between gap-4">
+          <div className="mx-auto flex w-[var(--page-width)] flex-wrap items-end justify-between gap-4">
             <div>
               <span className="eyebrow">Current map pool · {MAP_POOL_PATCH}</span>
               <h2 className="display mt-3 text-6xl text-[#f3f1ec]">In rotation now</h2>
