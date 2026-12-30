@@ -26,9 +26,19 @@ export function Sheet({ label, screen = false, onClose, children }: { label: str
       event.preventDefault();
       close.current();
     };
+    // A second Escape, or Back on Android, can close it without asking. It comes back if the owner keeps it.
+    const onClosed = (event: Event) => {
+      if (event.target !== node) return;
+      close.current();
+      setTimeout(() => {
+        if (node.isConnected && !node.open) node.showModal();
+      }, 0);
+    };
     node.addEventListener('cancel', onCancel);
+    node.addEventListener('close', onClosed);
     return () => {
       node.removeEventListener('cancel', onCancel);
+      node.removeEventListener('close', onClosed);
       node.close();
       opener?.focus?.({ preventScroll: true });
     };
