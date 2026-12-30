@@ -197,7 +197,6 @@ main h1.display {
 @keyframes slash-a { from { transform: translate3d(-200%, 0, 0) skewX(-18deg); } to { transform: translate3d(760%, 0, 0) skewX(-18deg); } }
 @keyframes slash-b { from { transform: translate3d(-1400%, 0, 0) skewX(-18deg); } to { transform: translate3d(4200%, 0, 0) skewX(-18deg); } }
 /* page intros slide without fading: text that starts invisible delays the first full view */
-@keyframes slide-up { from { transform: translate3d(0, 28px, 0); } to { transform: none; } }
 header.rise { animation-name: slide-up; }
 @keyframes uncover { from { clip-path: inset(-12% 100% -12% 0); } to { clip-path: inset(-12% 0 -12% 0); } }
 @keyframes uncover-edge { from { left: 0; opacity: 1; transform: translateX(-100%); } 85% { opacity: 1; } to { left: 100%; opacity: 0; transform: translateX(-100%); } }
