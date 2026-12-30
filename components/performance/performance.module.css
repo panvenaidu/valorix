@@ -1,0 +1,508 @@
+.page {
+  width: 100%;
+}
+.saved {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.saved i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 9px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: var(--warn);
+}
+.saved i[data-on] {
+  background: var(--good);
+}
+.saved a {
+  font-weight: 600;
+  color: var(--brand-ink);
+}
+.saved a:hover {
+  text-decoration: underline;
+}
+.move {
+  margin-top: 16px;
+}
+
+/* ── Summary: one big number beside the agent played most ── */
+.summary {
+  display: grid;
+  gap: 16px;
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 440px;
+  padding: 32px 26px;
+  border-radius: var(--r-card);
+  color: var(--ink);
+  background: var(--canvas);
+}
+.portrait {
+  position: absolute;
+  right: -46%;
+  bottom: -26%;
+  width: auto;
+  max-width: none;
+  height: 104%;
+}
+/* A shade from the stage's own colour, so words over the art stay easy to read. */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, var(--canvas) 18%, transparent 66%);
+}
+.lead {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 376px;
+}
+.rate {
+  margin-top: 6px;
+  margin-left: -0.05em;
+  font-size: clamp(112px, 15vw, 196px);
+  font-weight: 600;
+  line-height: 0.92;
+  letter-spacing: -0.065em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.rate span {
+  margin-left: 0.06em;
+  font-size: 0.46em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  vertical-align: 0.72em;
+  color: var(--ink-2);
+}
+.heroText {
+  max-width: 15em;
+  margin-top: 14px;
+}
+.start {
+  max-width: 9ch;
+}
+.heroButton {
+  margin-top: 24px;
+}
+.form {
+  margin-top: auto;
+  width: 100%;
+  padding-top: 28px;
+}
+.form h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.form ol {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 32px));
+  gap: clamp(3px, 0.8vw, 6px);
+  margin-top: 10px;
+}
+.form li {
+  --tone: var(--warn);
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: clamp(12px, 3.4vw, 14px);
+  font-weight: 600;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 20%, var(--canvas));
+}
+.form li[data-result='Win'] {
+  --tone: var(--good);
+}
+.form li[data-result='Loss'] {
+  --tone: var(--bad);
+}
+
+.figures {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.figure {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  min-width: 0;
+  padding: 22px;
+  border-radius: var(--r-card);
+  background: var(--card);
+}
+.figure:last-child {
+  grid-column: 1 / -1;
+}
+.figure dt {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.figure b {
+  display: block;
+  font-size: clamp(44px, 5vw, 60px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.figure dd span {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.43;
+  overflow-wrap: anywhere;
+  color: var(--ink-2);
+}
+
+/* ── The form, and what it adds up to ── */
+.work {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+.results {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  align-content: start;
+}
+.panel {
+  min-width: 0;
+  padding: 28px 22px;
+  border-radius: var(--r-card);
+  background: var(--card);
+}
+.log {
+  scroll-margin-top: 84px;
+}
+.sub {
+  margin-top: 8px;
+}
+.fields {
+  display: grid;
+  gap: 24px;
+  margin-top: 22px;
+}
+.pair {
+  display: grid;
+  gap: 16px;
+}
+.number {
+  text-align: center;
+  font-size: 19px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.save {
+  width: 100%;
+}
+.shot {
+  padding: 18px;
+  border-radius: var(--r-sm);
+  background: var(--canvas);
+}
+.shot label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+}
+.shot label > span:first-child {
+  flex: 1 1 210px;
+  font-size: 14px;
+  line-height: 1.43;
+  color: var(--ink-2);
+}
+.shot b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.upload {
+  pointer-events: none;
+}
+.shot label:focus-within .upload {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.shotMessage {
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 1.47;
+  color: var(--ink);
+}
+.fine {
+  margin-top: 12px;
+}
+
+/* ── Kills chart ── */
+.plot {
+  position: relative;
+  height: 190px;
+  margin: 34px 0 6px;
+  padding-right: 34px;
+}
+.grid {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1px;
+  margin-right: 34px;
+  background: var(--line);
+  pointer-events: none;
+}
+.grid i {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 10px);
+  transform: translateY(-50%);
+  font-size: 12px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+.columns {
+  position: relative;
+  display: flex;
+  height: 100%;
+}
+.columns button {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.columns button[data-dim] {
+  opacity: 0.4;
+}
+.columns button:focus-visible {
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+.column {
+  position: relative;
+  width: min(24px, 62%);
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--brand);
+}
+.column b {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* ── History ── */
+.history {
+  margin-top: 14px;
+}
+.history li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+}
+.history li + li {
+  border-top: 1px solid var(--line);
+}
+.thumb {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: var(--fill);
+}
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.where {
+  flex: 1;
+  min-width: 0;
+}
+.where p:first-child,
+.result p:first-child {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.where p:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.where p + p,
+.result p + p {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.43;
+  color: var(--ink-2);
+}
+.result {
+  flex-shrink: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.result [data-result] {
+  --tone: var(--warn);
+  display: inline-block;
+  margin-right: 5px;
+  padding: 1px 8px;
+  border-radius: 99px;
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 8%, transparent);
+}
+.result [data-result='Win'] {
+  --tone: var(--good);
+}
+.result [data-result='Loss'] {
+  --tone: var(--bad);
+}
+.remove {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+  border-radius: 50%;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+.remove:is(:hover, :focus-visible) {
+  color: var(--bad);
+  background: var(--fill);
+}
+.more {
+  width: 100%;
+  margin-top: 14px;
+}
+
+@media (max-width: 480px) {
+  .clock {
+    display: none;
+  }
+  .history li {
+    gap: 10px;
+  }
+  .thumb {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+  }
+}
+@media (max-width: 374px) {
+  .portrait {
+    right: -66%;
+  }
+  .thumb {
+    display: none;
+  }
+  .panel {
+    padding-inline: 18px;
+  }
+}
+@media (min-width: 620px) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .portrait {
+    right: -6%;
+    bottom: -34%;
+    height: 128%;
+  }
+  .panel {
+    padding: 32px;
+  }
+  .figures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .figure:last-child {
+    grid-column: auto;
+  }
+  /* With nothing logged yet the form stands alone, at a comfortable reading width. */
+  .work[data-single] {
+    justify-items: center;
+  }
+  .work[data-single] .panel {
+    width: 100%;
+    max-width: 680px;
+  }
+}
+@media (min-width: 1000px) {
+  .summary:not([data-empty]) {
+    grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
+  }
+  .hero {
+    min-height: 500px;
+    padding: 40px 44px;
+  }
+  .lead {
+    min-height: 420px;
+  }
+  .portrait {
+    right: -19%;
+  }
+  .summary[data-empty] .portrait {
+    right: 4%;
+  }
+  .figures {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .figure {
+    padding: 24px 26px;
+  }
+  .work {
+    align-items: start;
+  }
+  .work:not([data-single]) {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  }
+  .work:not([data-single]) .log {
+    position: sticky;
+    top: 92px;
+  }
+}
+@media (min-width: 1200px) {
+  .portrait {
+    right: -13%;
+  }
+}
