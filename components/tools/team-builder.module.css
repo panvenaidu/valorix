@@ -110,7 +110,8 @@
   gap: 8px;
   margin-top: 14px;
 }
-@media (max-width: 420px) { .actions :global(.btn) { padding-inline: 17px; font-size: 16px; } }
+@media (max-width: 420px) { .actions :global(.btn) { padding-inline: 17px; white-space: nowrap; } }
+@media (max-width: 350px) { .actions { gap: 6px; } .actions :global(.btn) { padding-inline: 12px; font-size: 15px; } }
 
 /* ── Every agent ── */
 .picker {
