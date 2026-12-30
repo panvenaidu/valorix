@@ -1,15 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ICON_WIDTHS, art, artSet } from '@/lib/art';
 import { ROLES, roleColor } from '@/lib/game';
+import styles from './team-builder.module.css';
 
-export type PickAgent = { uuid: string; name: string; role: string; icon: string; roleIcon?: string; gradient?: string[]; bg?: string };
+export type PickAgent = { uuid: string; name: string; role: string; icon: string; portrait: string; gradient: string[] };
 
 const SIZE = 5;
-// The slots reuse the picture the grid already loaded.
-const face = (icon: string) => artSet(icon, ICON_WIDTHS, '(max-width:640px) 31vw, (max-width:1024px) 19vw, 170px');
+// The five reuse the picture the grid already loaded, so a pick shows at once.
+const face = (icon: string) => artSet(icon, ICON_WIDTHS, '(max-width:640px) 22vw, (max-width:1024px) 14vw, 110px');
+// The portrait is about square and fills the height of its slot, so its width follows that height.
+const portrait = (src: string) => artSet(src, [320, 480, 640, 960], '(max-width:640px) 36vw, (max-width:1100px) 26vw, 400px');
 const ADVICE: Record<string, string> = {
   Controller: 'No controller means no smokes. Sites get hard to take and hold.',
   Initiator: 'No initiator means nobody gathers info or flushes corners before your team walks in.',
@@ -26,10 +29,55 @@ function shuffle<T>(items: T[]) {
   return copy;
 }
 
+const warmed = new Set<string>();
+/** Fetches the tall picture as the pointer lands, before the pick itself. */
+function warm(src: string) {
+  if (warmed.has(src)) return;
+  warmed.add(src);
+  const { sizes, srcSet, src: plain } = portrait(src);
+  const image = new Image();
+  if (sizes) image.sizes = sizes;
+  if (srcSet) image.srcset = srcSet;
+  image.src = plain;
+}
+
+function ground(agent: PickAgent) {
+  return { background: `linear-gradient(180deg, ${agent.gradient[0]}, ${agent.gradient[1]} 45%, ${agent.gradient[2]})` };
+}
+
+function list(words: string[]) {
+  return words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
+}
+
+function Portrait({ agent }: { agent: PickAgent }) {
+  const [ready, setReady] = useState(false);
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element -- small copy the grid already loaded */}
+      <img {...face(agent.icon)} alt="" draggable={false} className={styles.quick} data-gone={ready || undefined} />
+      {/* eslint-disable-next-line @next/next/no-img-element -- game art */}
+      <img
+        {...portrait(agent.portrait)}
+        ref={(node) => {
+          if (node?.complete && node.naturalWidth) setReady(true);
+        }}
+        alt=""
+        draggable={false}
+        decoding="async"
+        onLoad={() => setReady(true)}
+        className={styles.full}
+        data-ready={ready || undefined}
+      />
+    </>
+  );
+}
+
 export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
   const [team, setTeam] = useState<string[]>([]);
   const [filter, setFilter] = useState('All');
   const [copied, setCopied] = useState(false);
+  const [away, setAway] = useState(false);
+  const hero = useRef<HTMLOListElement>(null);
   const byId = useMemo(() => new Map(agents.map((agent) => [agent.uuid, agent])), [agents]);
 
   useEffect(() => {
@@ -42,10 +90,27 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
 
   useEffect(() => setCopied(false), [team]);
 
+  useEffect(() => {
+    if (!hero.current || !('IntersectionObserver' in window)) return;
+    // The top bar covers the first 72px of the screen.
+    const seen = new IntersectionObserver(([entry]) => setAway(Boolean(entry && !entry.isIntersecting && entry.boundingClientRect.top < 72)), { rootMargin: '-72px 0px 0px' });
+    seen.observe(hero.current);
+    return () => seen.disconnect();
+  }, []);
+
   function shareUrl() {
     const url = new URL(window.location.href);
     url.searchParams.set('team', team.map((id) => byId.get(id)?.name ?? '').join(','));
     return url.toString();
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(shareUrl());
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
   }
 
   const picked = team.map((id) => byId.get(id)).filter((agent): agent is PickAgent => Boolean(agent));
@@ -53,6 +118,19 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
   const missing = ROLES.filter((role) => counts[role] === 0);
   const stacked = ROLES.filter((role) => (counts[role] ?? 0) >= 3);
   const score = Math.max(0, 100 - missing.length * 22 - stacked.length * 15);
+
+  let verdict = 'Pick five agents.';
+  let detail = 'See at a glance which roles your team covers and what it’s missing.';
+  if (picked.length && missing.length) {
+    verdict = `You still need ${list(missing.map((role) => `${role === 'Initiator' ? 'an' : 'a'} ${role.toLowerCase()}`))}.`;
+    detail = ADVICE[missing[0]!]!;
+  } else if (picked.length && stacked.length) {
+    verdict = 'Every role is covered, but one is crowded.';
+    detail = `Three or more ${stacked[0]!.toLowerCase()}s leaves other jobs uncovered.`;
+  } else if (picked.length) {
+    verdict = 'Every role is covered.';
+    detail = picked.length < SIZE ? 'The last pick is yours to play with.' : 'This is a solid starting comp.';
+  }
 
   function toggle(id: string) {
     setTeam((current) =>
@@ -67,60 +145,101 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
   }
 
   const shown = agents.filter((agent) => filter === 'All' || agent.role === filter);
+  const bar = away && picked.length > 0;
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-      <section aria-label="Pick agents">
-        <div className="glass rail mb-4">
-        <div className="rail-track no-scrollbar" data-lens="" role="group" aria-label="Filter by role">
-          {['All', ...ROLES].map((role) => (
-            <button
-              key={role}
-              type="button"
-              className="chip shrink-0"
-              aria-pressed={filter === role}
-              style={{ ['--chip' as string]: role === 'All' ? 'var(--brand)' : roleColor(role) }}
-              onClick={() => setFilter(role)}
-            >
-              {role}
-            </button>
+    <div>
+      <section aria-label="Your team">
+        <ol ref={hero} className={styles.stage}>
+          {Array.from({ length: SIZE }, (_, slot) => {
+            const agent = picked[slot];
+            return (
+              <li key={slot} className="min-w-0">
+                {agent ? (
+                  <button
+                    key={agent.uuid}
+                    type="button"
+                    onClick={() => toggle(agent.uuid)}
+                    className={`tone-dark ${styles.slot} ${styles.filled}`}
+                    style={ground(agent)}
+                    aria-label={`Remove ${agent.name}`}
+                    title={`Remove ${agent.name}`}
+                  >
+                    <Portrait agent={agent} />
+                    <span className={styles.remove} aria-hidden="true">
+                      <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m2 2 6 6m0-6L2 8" /></svg>
+                    </span>
+                  </button>
+                ) : (
+                  <span className={`${styles.slot} bg-fill text-ink-3`} aria-hidden="true">{slot + 1}</span>
+                )}
+                {/* This line keeps its height when a slot is empty, so the page never moves under a tap. */}
+                <span className={styles.caption}>
+                  {agent && <Link href={`/catalog/agents/${agent.uuid}`} title={`${agent.name}'s abilities`} className="text-ink hover:text-brand-ink">{agent.name}</Link>}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+
+        <div className={styles.verdict}>
+          <h2 className="text-ink" aria-live="polite">{verdict}</h2>
+          <p className="text-ink-2">{detail}</p>
+        </div>
+
+        <dl className={styles.counts}>
+          {ROLES.map((role) => (
+            <div key={role}>
+              <dd className="text-ink">{counts[role]}</dd>
+              <dt className="text-ink-2"><i style={{ background: roleColor(role) }} aria-hidden="true" />{role}</dt>
+            </div>
           ))}
+          <div>
+            <dd className="text-ink">{picked.length ? score : '–'}</dd>
+            <dt className="text-ink-2">Balance<span className="sr-only"> out of 100</span></dt>
+          </div>
+        </dl>
+
+        <div className={styles.actions}>
+          <button type="button" onClick={balanced} className={`btn cursor-pointer ${picked.length ? 'btn-ghost' : 'btn-primary'}`}>Random balanced team</button>
+          <button type="button" onClick={copy} disabled={!picked.length} className={`btn cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${picked.length ? 'btn-primary' : 'btn-ghost'}`}>
+            {copied ? 'Link copied' : 'Copy link'}
+          </button>
+          <button type="button" onClick={() => setTeam([])} disabled={!picked.length} className="btn btn-ghost cursor-pointer disabled:cursor-not-allowed disabled:opacity-40">Clear</button>
         </div>
+      </section>
+
+      <section aria-label="Pick agents" className={styles.picker}>
+        <div className="glass rail">
+          <div className="rail-track no-scrollbar" data-lens="" role="group" aria-label="Filter by role">
+            {['All', ...ROLES].map((role) => (
+              <button key={role} type="button" className="chip shrink-0" aria-pressed={filter === role} onClick={() => setFilter(role)}>
+                {role}
+              </button>
+            ))}
+          </div>
         </div>
-        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 xl:grid-cols-6">
+        <ul className={styles.grid}>
           {shown.map((agent, index) => {
             const on = team.includes(agent.uuid);
-            const full = !on && team.length >= SIZE;
             return (
-              <li key={agent.uuid}>
+              <li key={agent.uuid} className="min-w-0">
                 <button
                   type="button"
                   onClick={() => toggle(agent.uuid)}
-                  disabled={full}
+                  onPointerEnter={(event) => event.pointerType === 'mouse' && warm(agent.portrait)}
+                  onPointerDown={() => warm(agent.portrait)}
+                  disabled={!on && team.length >= SIZE}
                   aria-pressed={on}
-                  className={`soft-sm relative block w-full cursor-pointer touch-manipulation overflow-hidden border text-left select-none transition-[border-color,opacity] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-35 ${on ? 'agent-glow' : 'bg-[#0f141b] hover:border-line'}`}
-                  style={{
-                    borderColor: on ? roleColor(agent.role) : 'color-mix(in srgb, var(--ink) 7%, transparent)',
-                    boxShadow: on ? `inset 0 0 0 1px ${roleColor(agent.role)}` : undefined,
-                    ...(on && agent.gradient
-                      ? { ['--g1' as string]: agent.gradient[0], ['--g2' as string]: agent.gradient[1], ['--g3' as string]: agent.gradient[2], ['--g4' as string]: agent.gradient[3] }
-                      : {}),
-                  }}
+                  className={styles.pick}
                 >
-                  <span className="relative block aspect-square w-full overflow-hidden">
-                    {on && agent.bg && <span className="name-scroll" style={{ backgroundImage: `url(${art(agent.bg, 320)})` }} aria-hidden="true" />}
-                    {/* eslint-disable-next-line @next/next/no-img-element -- remote agent icon */}
-                    <img {...face(agent.icon)} alt="" decoding="async" loading={index < 9 ? 'eager' : 'lazy'} draggable={false} className={`pointer-events-none relative h-full w-full object-cover ${on ? '' : 'opacity-80'}`} />
+                  <span className={`${styles.tile} ${on ? 'tone-dark' : 'bg-fill'}`} style={on ? ground(agent) : undefined}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- game art */}
+                    <img {...face(agent.icon)} alt="" decoding="async" loading={index < 8 ? 'eager' : 'lazy'} draggable={false} />
                   </span>
-                  <span className="block truncate px-2 pt-1.5 text-[13px] font-semibold text-ink">{agent.name}</span>
-                  <span className="block px-2 pb-2 text-[10px] font-bold tracking-[0.14em] uppercase" style={{ color: roleColor(agent.role) }}>
-                    {agent.role}
-                  </span>
-                  {on && (
-                    <span className="pop display absolute top-1.5 right-1.5 grid size-6 rounded-full place-items-center text-sm text-canvas" style={{ background: roleColor(agent.role) }}>
-                      {team.indexOf(agent.uuid) + 1}
-                    </span>
-                  )}
+                  {on && <span className={`${styles.number} bg-brand text-on-brand`} aria-hidden="true">{team.indexOf(agent.uuid) + 1}</span>}
+                  <span className={`${styles.name} text-ink`}>{agent.name}</span>
+                  <span className="sr-only">, {agent.role}</span>
                 </button>
               </li>
             );
@@ -128,91 +247,23 @@ export function TeamBuilder({ agents }: { agents: PickAgent[] }) {
         </ul>
       </section>
 
-      <aside className="panel p-5 lg:sticky lg:top-24" aria-label="Your team">
-        <div className="flex items-baseline justify-between">
-          <h2 className="display text-4xl text-ink">Your five</h2>
-          <span className="font-mono-hud text-sm text-ink-3">{picked.length}/{SIZE}</span>
+      <div className={styles.dock} data-open={bar || undefined} inert={!bar}>
+        <div className={`glass glass-thick ${styles.dockBar}`}>
+          <span className={styles.faces} aria-hidden="true">
+            {Array.from({ length: SIZE }, (_, slot) => {
+              const agent = picked[slot];
+              return (
+                <span key={slot} className={agent ? 'tone-dark' : 'bg-fill'} style={agent ? ground(agent) : undefined}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- game art */}
+                  {agent && <img src={art(agent.icon, 160)} alt="" />}
+                </span>
+              );
+            })}
+          </span>
+          <span className="text-ink text-sm whitespace-nowrap tabular-nums">{picked.length} of {SIZE}</span>
+          <button type="button" onClick={copy} className="btn btn-primary cursor-pointer">{copied ? 'Copied' : 'Copy link'}</button>
         </div>
-        <ol className="mt-4 grid grid-cols-5 gap-2">
-          {Array.from({ length: SIZE }, (_, slot) => {
-            const agent = picked[slot];
-            return (
-              <li key={slot} className="soft-sm aspect-square overflow-hidden border border-dashed border-line bg-fill">
-                {agent ? (
-                  <button type="button" onClick={() => toggle(agent.uuid)} className="h-full w-full cursor-pointer" aria-label={`Remove ${agent.name}`} title={`Remove ${agent.name}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- remote agent icon */}
-                    <img key={agent.uuid} {...face(agent.icon)} alt="" className="pop h-full w-full object-cover" />
-                  </button>
-                ) : (
-                  <span className="grid h-full place-items-center text-lg text-white/20" aria-hidden="true">+</span>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-
-        <div className="mt-5 space-y-2">
-          {ROLES.map((role) => (
-            <div key={role} className="flex items-center gap-3 text-sm">
-              <span className="w-24 text-ink-2">{role}</span>
-              <span className="flex flex-1 gap-1">
-                {[0, 1, 2].map((step) => (
-                  <span key={step} className="role-fill h-2 flex-1" style={{ background: (counts[role] ?? 0) > step ? roleColor(role) : 'color-mix(in srgb, var(--ink) 7%, transparent)' }} />
-                ))}
-              </span>
-              <span className="font-mono-hud w-4 text-right text-ink-3">{counts[role]}</span>
-            </div>
-          ))}
-        </div>
-
-        {picked.length > 0 && (
-          <div className="mt-5 border-t border-line pt-4">
-            <p className="text-[10.5px] font-bold tracking-[0.18em] text-ink-3 uppercase">Balance</p>
-            <p className="display mt-1 text-5xl" style={{ color: score >= 80 ? 'var(--good)' : score >= 50 ? 'var(--warn)' : 'var(--bad)' }}>
-              <span key={score} className="pop inline-block">{score}</span>
-              <span className="text-2xl text-ink-3">/100</span>
-            </p>
-            <ul className="mt-3 space-y-2 text-sm leading-6 text-ink-2">
-              {missing.map((role) => <li key={role}>{ADVICE[role]}</li>)}
-              {stacked.map((role) => <li key={role}>Three or more {role.toLowerCase()}s leaves other jobs uncovered.</li>)}
-              {!missing.length && !stacked.length && <li>Every role is covered. This is a solid starting comp.</li>}
-            </ul>
-          </div>
-        )}
-
-        <div className="mt-5 flex flex-wrap gap-2">
-          <button type="button" onClick={balanced} className="btn btn-primary cursor-pointer">Random balanced team</button>
-          {picked.length > 0 && (
-            <>
-              <button
-                type="button"
-                className="btn btn-ghost cursor-pointer"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(shareUrl());
-                    setCopied(true);
-                  } catch {
-                    setCopied(false);
-                  }
-                }}
-              >
-                {copied ? 'Link copied' : 'Copy link'}
-              </button>
-              <button type="button" className="btn btn-ghost cursor-pointer" onClick={() => setTeam([])}>Clear</button>
-            </>
-          )}
-        </div>
-        {picked.length > 0 && (
-          <p className="mt-4 text-xs text-ink-3">
-            Tap an agent to see their kit: {picked.map((agent, i) => (
-              <span key={agent.uuid}>
-                {i ? ', ' : ''}
-                <Link className="text-ink-2 underline-offset-2 hover:underline" href={`/catalog/agents/${agent.uuid}`}>{agent.name}</Link>
-              </span>
-            ))}
-          </p>
-        )}
-      </aside>
+      </div>
     </div>
   );
 }

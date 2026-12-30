@@ -1,13 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { db, useSession } from '@/lib/auth';
+import type { LineupMap } from '@/lib/lineup-maps';
 import { publicRows, signedUrls } from '@/lib/storage';
 import { track } from '@/lib/analytics';
-import { LineupMedia, Lightbox } from './LineupMedia';
-
-export type GlobalAgent = { uuid: string; name: string; icon: string; color: string };
+import { type LineupAgent, filesOf } from './lineup';
+import { Icon } from './Icons';
+import { LineupTile } from './LineupTile';
+import { MapShelf } from './MapTiles';
+import { Menu } from './Menu';
+import { Viewer } from './Viewer';
+import styles from './lineups.module.css';
 
 type PublicLineup = {
   id: string;
@@ -24,18 +29,11 @@ type PublicLineup = {
 };
 
 const PAGE = 24;
-const label = 'block text-[10.5px] font-bold tracking-[0.16em] text-ink-3 uppercase';
 
-export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agents: GlobalAgent[]; maps: string[]; initialAgent: string; initialMap: string }) {
+export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agents: LineupAgent[]; maps: LineupMap[]; initialAgent: string; initialMap: string }) {
   const { session } = useSession();
-  const chips = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const box = chips.current;
-    const picked = box?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (box && picked) box.scrollLeft = picked.offsetLeft - box.offsetLeft - 16;
-  }, []);
   const [agent, setAgent] = useState(agents.some((item) => item.uuid === initialAgent) ? initialAgent : '');
-  const [map, setMap] = useState(maps.includes(initialMap) ? initialMap : '');
+  const [map, setMap] = useState(maps.some((item) => item.name === initialMap) ? initialMap : '');
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
   const [rows, setRows] = useState<PublicLineup[]>([]);
@@ -43,15 +41,22 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
   const [loading, setLoading] = useState(true);
   const [more, setMore] = useState(false);
   const [error, setError] = useState('');
-  const [lightbox, setLightbox] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [reported, setReported] = useState<Set<string>>(new Set());
+  const [said, setSaid] = useState('');
   const request = useRef(0);
-  const byAgent = new Map(agents.map((item) => [item.uuid, item]));
+  const byAgent = useMemo(() => new Map(agents.map((item) => [item.uuid, item])), [agents]);
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(query.trim().replace(/[,()*%\\"':.]/g, ' ').trim().slice(0, 60)), 300);
     return () => clearTimeout(timer);
   }, [query]);
+
+  useEffect(() => {
+    if (!said) return;
+    const timer = setTimeout(() => setSaid(''), 3200);
+    return () => clearTimeout(timer);
+  }, [said]);
 
   async function load(offset: number) {
     const id = ++request.current;
@@ -76,7 +81,7 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
       const page = list.slice(0, PAGE);
       setMore(list.length > PAGE);
       setRows((current) => (offset ? [...current, ...page] : page));
-      const signed = await signedUrls(page.flatMap((row) => [...row.media, ...(row.poster ? [row.poster] : [])])).catch(() => ({}));
+      const signed = await signedUrls(page.flatMap(filesOf)).catch(() => ({}));
       if (id === request.current) setUrls((current) => ({ ...current, ...signed }));
     } catch {
       if (id === request.current) setError('Could not load Global lineups. Try again in a moment.');
@@ -97,25 +102,29 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
 
   async function report(row: PublicLineup) {
     if (!window.confirm(`Report "${row.title}" as wrong or not OK to show? After a few reports it's hidden from Global.`)) return;
+    setOpenId(null);
     setReported((current) => new Set(current).add(row.id));
+    setSaid('Thanks. It is hidden for you now.');
     track('lineup_report', { map: row.map });
     await db('lineup_reports', { method: 'POST', body: JSON.stringify({ lineup_id: row.id }), headers: { Prefer: 'return=minimal' } }).catch(() => undefined);
   }
 
-  const agentInfo = agent ? byAgent.get(agent) : undefined;
+  const picked = agent ? byAgent.get(agent) : undefined;
+  const shown = rows.filter((row) => !reported.has(row.id));
+  const open = shown.find((row) => row.id === openId);
+  const mayReport = (row: PublicLineup) => Boolean(session && session.user.id !== row.user_id);
+  const caption = (row: PublicLineup) => [byAgent.get(row.agent)?.name ?? 'Agent', row.map, `by ${row.author || 'Player'}`].join(' · ');
 
   return (
-    <div className="space-y-5">
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
-        <label className="relative block">
+    <div>
+      <MapShelf maps={maps} value={map} onChange={setMap} />
+      <div className={styles.tools}>
+        <label className={styles.search}>
           <span className="sr-only">Search Global lineups</span>
-          <svg className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-3" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <circle cx="10.5" cy="10.5" r="6.5" />
-            <path d="m15.5 15.5 5 5" />
-          </svg>
-          <input className="field pl-10" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search, like B site smoke" />
+          <Icon name="search" size={18} />
+          <input className="field" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search, like B site smoke" />
         </label>
-        <label>
+        <label className={styles.agentPick}>
           <span className="sr-only">Agent</span>
           <select className="field" value={agent} onChange={(event) => setAgent(event.target.value)}>
             <option value="">All agents</option>
@@ -123,77 +132,67 @@ export function GlobalLineups({ agents, maps, initialAgent, initialMap }: { agen
           </select>
         </label>
       </div>
-      <div>
-        <span className={label}>Map</span>
-        <div className="glass rail mt-2">
-        <div ref={chips} className="rail-track no-scrollbar" data-lens="" role="group" aria-label="Filter by map">
-          <button type="button" className="chip shrink-0 cursor-pointer" aria-pressed={!map} onClick={() => setMap('')}>All maps</button>
-          {maps.map((name) => (
-            <button key={name} type="button" className="chip shrink-0 cursor-pointer" aria-pressed={map === name} onClick={() => setMap(map === name ? '' : name)}>
-              {name}
-            </button>
-          ))}
-        </div>
-        </div>
-      </div>
 
-      {error && <p role="alert" className="border border-warn/40 bg-warn/10 px-4 py-3 text-sm text-warn">{error}</p>}
+      {error && <p role="alert" className={styles.alert}>{error}</p>}
 
       {loading && rows.length === 0 ? (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {[0, 1, 2].map((key) => <div key={key} className="panel aspect-video animate-pulse" />)}
-        </div>
-      ) : rows.length === 0 ? (
-        <div className="panel px-6 py-14 text-center">
-          <h2 className="display text-4xl text-ink">Nothing here yet</h2>
-          <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-ink-2">
-            No public lineups{agentInfo ? ` for ${agentInfo.name}` : ''}{map ? ` on ${map}` : ''} yet. Save one and switch on Share to Global to be the first.
-          </p>
-          <Link href={agentInfo ? `/lineups/${agentInfo.uuid}` : '/lineups'} className="btn btn-primary mt-6">Add a lineup</Link>
-        </div>
+        <ul className={styles.cards} aria-label="Loading">
+          {[0, 1, 2].map((key) => <li key={key} className={styles.ghost} />)}
+        </ul>
+      ) : shown.length === 0 ? (
+        !error && (
+          <section className={styles.welcome}>
+            <h2>{search ? 'No matches' : 'Be the first'}</h2>
+            <p>
+              No shared lineups{picked ? ` for ${picked.name}` : ''}{map ? ` on ${map}` : ''}{search ? ` match “${search}”` : ' yet'}. Save one of yours and switch on Share to Global.
+            </p>
+            <Link href={picked ? `/lineups/${picked.uuid}` : '/lineups'} className="btn btn-primary mt-7">Add a lineup</Link>
+          </section>
+        )
       ) : (
         <>
-          <ul className="quick grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {rows.filter((row) => !reported.has(row.id)).map((row) => {
+          <ul className={styles.cards} aria-busy={loading}>
+            {shown.map((row) => {
               const who = byAgent.get(row.agent);
               return (
                 <li key={row.id}>
-                  <article className="panel overflow-hidden">
-                    <LineupMedia kind={row.kind} media={row.media} poster={row.poster} urls={urls} onOpen={setLightbox} />
-                    <div className="flex items-start gap-3 p-3">
-                      {who && (
-                        // eslint-disable-next-line @next/next/no-img-element -- remote agent icon
-                        <img src={who.icon} alt="" className="size-10 shrink-0 rounded-xl border border-line object-cover" style={{ boxShadow: `inset 0 -2px 0 ${who.color}` }} />
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <h3 className="truncate font-semibold text-ink">{row.title}</h3>
-                        <p className="mt-0.5 truncate text-xs text-ink-3">
-                          {who?.name ?? 'Agent'} · {row.map} · by {row.author || 'Player'}
-                        </p>
-                        {row.note && <p className="mt-1.5 line-clamp-3 text-sm text-ink-2">{row.note}</p>}
-                      </div>
-                      {session && session.user.id !== row.user_id && (
-                        <button type="button" onClick={() => report(row)} className="shrink-0 cursor-pointer px-1 py-1 text-xs text-ink-3 hover:text-brand-ink">
-                          Report
-                        </button>
-                      )}
+                  <LineupTile row={row} title={row.title} urls={urls} onOpen={() => setOpenId(row.id)} />
+                  <div className={styles.cardText}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- small copy of agent art */}
+                    {who && <img src={who.icon} alt="" className={`${styles.face} tone-dark`} />}
+                    <div className="min-w-0 flex-1">
+                      <h3>{row.title}</h3>
+                      <p>{caption(row)}</p>
                     </div>
-                  </article>
+                    {mayReport(row) && <Menu label={`More for ${row.title}`} items={[{ text: 'Report', act: () => report(row), bad: true }]} />}
+                  </div>
                 </li>
               );
             })}
           </ul>
           {more && (
-            <div className="text-center">
-              <button type="button" disabled={loading} onClick={() => load(rows.length)} className="btn btn-ghost cursor-pointer disabled:opacity-50">
-                {loading ? 'Loading…' : 'Show more'}
-              </button>
+            <div className="mt-10 text-center">
+              <button type="button" disabled={loading} onClick={() => load(rows.length)} className="btn btn-ghost">{loading ? 'Loading…' : 'Show more'}</button>
             </div>
           )}
         </>
       )}
-      <p className="text-xs leading-5 text-ink-3">Lineups here were shared by players. Report anything that&apos;s wrong or not OK, and it&apos;s hidden after a few reports.</p>
-      <Lightbox src={lightbox} onClose={() => setLightbox(null)} />
+
+      <p className={styles.foot}><Icon name="globe" size={16} /> Shared by players. Report anything wrong, and it&apos;s hidden after a few reports.</p>
+
+      {open && (
+        <Viewer
+          key={open.id}
+          row={open}
+          title={open.title}
+          caption={caption(open)}
+          note={open.note}
+          urls={urls}
+          onClose={() => setOpenId(null)}
+          actions={mayReport(open) ? <button type="button" className={styles.pill} onClick={() => report(open)}>Report</button> : undefined}
+        />
+      )}
+      <div role="status" className={styles.toast} data-on={said ? '' : undefined}>{said && <><Icon name="check" size={18} />{said}</>}</div>
     </div>
   );
 }
