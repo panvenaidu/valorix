@@ -12,7 +12,8 @@ export function WeaponsBrowser({ weapons }: { weapons: Weapon[] }) {
 
   return (
     <div>
-      <nav className={`${styles.jump} no-scrollbar`} aria-label="Jump to weapon class">
+      <div className={`glass rail ${styles.jump}`}>
+      <nav className="rail-track no-scrollbar" data-lens="" aria-label="Jump to weapon class">
         {groups.map((group) => (
           <a key={group.key} href={`#${group.key.toLowerCase()}`} className="chip">
             {group.label}
@@ -23,6 +24,7 @@ export function WeaponsBrowser({ weapons }: { weapons: Weapon[] }) {
           All skins →
         </Link>
       </nav>
+      </div>
       <div className={styles.groups}>
         {groups.map((group) => (
           <section key={group.key} id={group.key.toLowerCase()} aria-labelledby={`g-${group.key}`} className={styles.group}>

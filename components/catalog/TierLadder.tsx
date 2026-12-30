@@ -32,7 +32,7 @@ export function TierLadder({ set, name }: { set: TierSet; name: string }) {
             <h2 className="display text-3xl" style={{ color }}>{title(division)}</h2>
             <ul className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
               {list.map((tier) => (
-                <li key={tier.tier} className="border border-white/[0.07] bg-[#0f151c] p-4 text-center">
+                <li key={tier.tier} className="rounded-[18px] border border-white/[0.07] bg-[#0f151c] p-4 text-center">
                   {/* eslint-disable-next-line @next/next/no-img-element -- remote rank badge */}
                   <img src={tier.largeIcon!} alt="" loading="lazy" className="mx-auto h-20 w-20 object-contain" />
                   <p className="mt-2 text-sm font-semibold text-[#e5e8ec]">{title(tier.tierName)}</p>

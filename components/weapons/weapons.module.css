@@ -1,16 +1,13 @@
 .jump {
   position: sticky;
-  top: 72px;
+  top: 78px;
   z-index: 10;
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  margin: 0 -12px 18px;
-  padding: 12px;
-  background: rgba(9, 13, 18, 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  margin-bottom: 26px;
+}
+@media (max-width: 940px) {
+  .jump {
+    top: 68px;
+  }
 }
 .groups {
   display: grid;
@@ -146,7 +143,7 @@
   width: var(--page-width);
   margin: 0 auto;
   min-height: clamp(520px, 70svh, 720px);
-  padding: 36px 0 48px;
+  padding: 108px 0 48px;
   display: flex;
   flex-direction: column;
 }
@@ -364,6 +361,7 @@
   gap: 12px;
 }
 .skin {
+  border-radius: 18px;
   display: flex;
   flex-direction: column;
   padding: 18px;

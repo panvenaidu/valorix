@@ -27,7 +27,7 @@ export function BundleProfile({ bundle, items }: { bundle: Bundle; items: Bundle
         <span aria-hidden="true">/</span>
         <span aria-current="page" className="truncate text-[#a9b1bd]">{bundle.displayName}</span>
       </nav>
-      <section className="relative isolate overflow-hidden border border-white/[0.08] bg-[#0f151c]">
+      <section className="relative isolate overflow-hidden rounded-[22px] border border-white/[0.08] bg-[#0f151c]">
         {banner && (
           // eslint-disable-next-line @next/next/no-img-element -- remote bundle art
           <img {...artSet(banner, [640, 960, 1280, 1920], '(max-width:1200px) 104vw, 1152px')} alt="" fetchPriority="high" className="aspect-[16/7] w-full object-cover" />
@@ -50,7 +50,7 @@ export function BundleProfile({ bundle, items }: { bundle: Bundle; items: Bundle
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {list.map((item) => {
               const card = (
-                <div className="group h-full border border-white/[0.07] bg-[radial-gradient(80%_60%_at_50%_45%,rgba(255,255,255,0.05),transparent_70%),#0f151c] p-4 transition-colors hover:border-[#ff4655]/50">
+                <div className="group h-full rounded-[22px] border border-white/[0.07] bg-[radial-gradient(80%_60%_at_50%_45%,rgba(255,255,255,0.05),transparent_70%),#0f151c] p-4 transition-colors hover:border-[#ff4655]/50">
                   <div className={`grid place-items-center ${kind === 'Player card' ? 'h-48' : 'h-28'}`}>
                     {item.image ? (
                       // eslint-disable-next-line @next/next/no-img-element -- remote item art

@@ -22,7 +22,7 @@ function Tile({ href, kicker, title, text, children, className = '' }: { href: s
         <span className="display mt-2 block text-5xl text-[#f3f1ec]">{title}</span>
         <span className="mt-2 block max-w-sm text-sm leading-6 text-[#a3acb8]">{text}</span>
       </span>
-      <span className="absolute top-5 right-5 grid size-9 place-items-center border border-white/15 text-white transition group-hover:border-[#ff4655] group-hover:bg-[#ff4655]">
+      <span className="absolute top-5 right-5 bead grid size-10 place-items-center text-white transition group-hover:bg-[#ff4655]!">
         <Arrow />
       </span>
     </Link>
@@ -43,7 +43,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
       <section className="relative isolate border-b border-white/[0.06]">
         <div className="grid-bg absolute inset-0 -z-10 opacity-70 [mask-image:radial-gradient(70%_70%_at_30%_40%,#000,transparent)]" aria-hidden="true" />
         <div className="absolute -top-40 -left-40 -z-10 size-[620px] rounded-full bg-[#ff4655]/20 blur-[140px]" aria-hidden="true" />
-        <div className="mx-auto grid w-[var(--page-width)] grid-cols-[minmax(0,1fr)] items-center gap-10 py-14 md:py-20 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="mx-auto grid w-[var(--page-width)] grid-cols-[minmax(0,1fr)] items-center gap-10 pt-[120px] pb-14 md:pt-[152px] md:pb-20 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="stagger">
             <span className="eyebrow">Your VALORANT companion</span>
             <h1 className="display hero-title mt-5 text-[clamp(56px,17.5vw,64px)] md:text-[clamp(64px,10vw,150px)] text-[#f3f1ec]">
@@ -130,7 +130,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
           <Tile href="/lineups" kicker="New · Your playbook" title="Lineups" text="Save clips or screenshots of your lineups for every agent. Folders, stars and search." className="md:col-span-3">
             <div className="absolute top-6 right-6 -z-10 grid grid-cols-3 gap-1.5 opacity-70" aria-hidden="true">
               {[0, 1, 2, 3, 4, 5].map((cell) => (
-                <span key={cell} style={{ ['--i' as string]: cell }} className={`cell-pulse h-10 w-16 border ${cell === 1 ? 'border-[#ff4655] bg-[#ff4655]/20' : 'border-white/15 bg-white/[0.03]'}`} />
+                <span key={cell} style={{ ['--i' as string]: cell }} className={`cell-pulse h-10 w-16 rounded-xl border ${cell === 1 ? 'border-[#ff4655] bg-[#ff4655]/20' : 'border-white/15 bg-white/[0.03]'}`} />
               ))}
             </div>
           </Tile>
@@ -144,9 +144,9 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
           <Tile href="/tools/team-builder" kicker="New tool" title="Team builder" text="Pick five agents and get a role balance score you can share." className="md:col-span-2">
             <div className="absolute top-6 left-6 flex gap-1.5" aria-hidden="true">
               {ROLES.map((role, index) => (
-                <span key={role} className="role-wave h-10 w-7" style={{ background: roleColor(role), ['--i' as string]: index }} />
+                <span key={role} className="role-wave h-10 w-7 rounded-lg" style={{ background: roleColor(role), ['--i' as string]: index }} />
               ))}
-              <span className="h-10 w-7 border border-dashed border-white/30" />
+              <span className="h-10 w-7 rounded-lg border border-dashed border-white/30" />
             </div>
           </Tile>
           <Tile href="/performance" kicker="Your stats" title="Match log" text="Win rate, K/D and recent form, synced to your account." className="md:col-span-2">
@@ -171,7 +171,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
           </div>
           <div className="no-scrollbar mx-auto mt-8 flex w-[var(--page-width)] snap-x gap-3 overflow-x-auto pb-2">
             {[...maps].filter(inPool).map((map) => (
-              <Link key={map.uuid} data-reveal="" href={`/catalog/maps/${map.uuid}`} className="group relative isolate h-64 w-56 shrink-0 snap-start overflow-hidden border border-white/[0.08] sm:w-64">
+              <Link key={map.uuid} data-reveal="" href={`/catalog/maps/${map.uuid}`} className="group relative isolate soft h-64 w-56 shrink-0 snap-start overflow-hidden border border-white/[0.08] sm:w-64">
                 {(map.listViewIconTall || map.splash) && (
                   // eslint-disable-next-line @next/next/no-img-element -- small copy from /art
                   <img {...artSet((map.listViewIconTall || map.splash)!, [480, 960], '455px')} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover transition duration-700 group-hover:scale-105" />
@@ -193,7 +193,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
 
       {/* Account */}
       <section className="mx-auto w-[var(--page-width)] py-20">
-        <div className="relative isolate overflow-hidden border border-[#ff4655]/30 bg-[radial-gradient(70%_120%_at_100%_0%,rgba(255,70,85,0.28),transparent_60%),#0d1118] p-8 sm:p-12">
+        <div className="soft relative isolate overflow-hidden border border-[#ff4655]/30 bg-[radial-gradient(70%_120%_at_100%_0%,rgba(255,70,85,0.28),transparent_60%),#0d1118] p-8 sm:p-12">
           <div className="grid-bg drift absolute -inset-14 -z-10 opacity-40" aria-hidden="true" />
           <span className="eyebrow">Free account</span>
           <h2 className="display mt-3 max-w-2xl text-[clamp(44px,6vw,80px)] text-[#f3f1ec]">Your stats, on every device</h2>

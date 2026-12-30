@@ -12,7 +12,7 @@ export function CatalogFrame({ children, wide = false }: { children: ReactNode; 
         Skip to content
       </a>
       <CatalogNavigation />
-      <main id="main-content" tabIndex={-1} className={wide ? undefined : styles.content}>
+      <main id="main-content" tabIndex={-1} className={wide ? styles.under : styles.content}>
         {children}
       </main>
       <footer className={styles.footer}>

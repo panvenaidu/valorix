@@ -115,7 +115,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl overflow-hidden border border-white/[0.08] bg-[#0c0f15] md:grid-cols-[1fr_1.05fr]">
+    <div className="mx-auto grid w-full max-w-5xl panel overflow-hidden md:grid-cols-[1fr_1.05fr]">
       <aside className="relative hidden min-h-[560px] overflow-hidden bg-[radial-gradient(120%_80%_at_0%_100%,rgba(255,70,85,0.35),transparent_60%),#10141c] p-10 md:block">
         <div className="grid-bg drift absolute -inset-14 opacity-60" aria-hidden="true" />
         <div className="relative">
@@ -138,7 +138,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
         {mode !== 'forgot' && (
           <>
-            <button type="button" onClick={google} className="mt-7 flex h-12 w-full cursor-pointer items-center justify-center gap-3 border border-white/15 bg-white text-sm font-semibold text-[#111] transition hover:bg-[#ece8e1]">
+            <button type="button" onClick={google} className="mt-7 flex h-12 w-full cursor-pointer items-center gel justify-center gap-3 rounded-full border border-white/15 bg-white text-sm font-semibold text-[#111] transition hover:bg-[#ece8e1]">
               <GoogleMark /> Continue with Google
             </button>
             <div className="my-6 flex items-center gap-3 text-[11px] font-bold tracking-[0.2em] text-[#8b94a1] uppercase">
@@ -180,7 +180,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                 />
-                <button type="button" onClick={() => setShow(!show)} className="absolute inset-y-0 right-3 cursor-pointer text-xs font-semibold tracking-normal text-[#a9b1bd] normal-case hover:text-white" aria-label={show ? 'Hide password' : 'Show password'}>
+                <button type="button" onClick={() => setShow(!show)} className="absolute inset-y-0 right-5 cursor-pointer text-xs font-semibold tracking-normal text-[#a9b1bd] normal-case hover:text-white" aria-label={show ? 'Hide password' : 'Show password'}>
                   {show ? 'Hide' : 'Show'}
                 </button>
               </span>

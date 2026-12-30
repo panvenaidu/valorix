@@ -151,10 +151,8 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
           }
         />
         {related.length ? (
-          <nav
-            className="no-scrollbar mb-5 flex max-w-full gap-2 overflow-x-auto pb-1"
-            aria-label="Related collections"
-          >
+          <div className="glass rail mb-5">
+          <nav className="rail-track no-scrollbar" data-lens="" aria-label="Related collections">
             {related.map((endpoint) => (
               <Link
                 key={endpoint.id}
@@ -165,9 +163,11 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
               </Link>
             ))}
           </nav>
+          </div>
         ) : null}
         {selected.id === 'weapon-skins' && (
-          <nav className="no-scrollbar mb-5 flex gap-2 overflow-x-auto pb-1" aria-label="Filter by edition">
+          <div className="glass rail mb-5">
+          <nav className="rail-track no-scrollbar" data-lens="" aria-label="Filter by edition">
             {[{ name: 'All', color: '#ff4655' }, ...Object.values(TIER_FALLBACK).sort((a, b) => b.rank - a.rank)].map((tier) => {
               const on = tier.name === 'All' ? !tierId : tierName?.toLowerCase() === tier.name.toLowerCase();
               const params = new URLSearchParams({ endpoint: selected.id, language, ...(q ? { q } : {}), ...(tier.name === 'All' ? {} : { tier: tier.name }) });
@@ -178,6 +178,7 @@ export default async function CatalogCategoryPage({ params, searchParams }: Page
               );
             })}
           </nav>
+          </div>
         )}
         <CatalogControls
           key={`${selected.id}:${language}:${q}`}

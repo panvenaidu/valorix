@@ -63,14 +63,14 @@ export function Welcome() {
               <span className="wl-rule" aria-hidden="true" />
             </div>
 
-            <div className="wl-panel relative mt-8 w-full overflow-hidden border border-white/10 bg-[#0d1118]/85 text-left">
+            <div className="wl-panel glass relative mt-8 w-full overflow-hidden text-left">
               <span className="wl-scan" aria-hidden="true" />
               <p className="border-b border-white/10 px-5 py-3 text-[12px] font-bold tracking-[0.2em] text-[#a9b1bd] uppercase">Status</p>
               <ul>
                 {PENDING.map((name, i) => (
                   <li key={name} className="wl-row flex items-center justify-between gap-4 px-5 py-3.5 text-[15px] font-semibold not-first:border-t not-first:border-white/[0.07]" style={{ '--i': i } as Vars}>
                     {name}
-                    <span className="wl-badge inline-flex shrink-0 items-center gap-2 border border-[#f6b545]/35 bg-[#f6b545]/10 px-2.5 py-1 text-[12px] text-[#f6d28a]">
+                    <span className="wl-badge inline-flex shrink-0 items-center gap-2 rounded-full border border-[#f6b545]/35 bg-[#f6b545]/10 px-2.5 py-1 text-[12px] text-[#f6d28a]">
                       <span className="wl-dot relative size-1.5 rounded-full bg-[#f6b545]" aria-hidden="true" />
                       Pending
                     </span>

@@ -394,7 +394,7 @@ function LineupCard({
       <div className="relative">
         <LineupMedia kind={row.kind} media={row.media} poster={row.poster} urls={urls} onOpen={onOpen} />
         {row.is_public && (
-          <span className="pointer-events-none absolute top-2 left-2 bg-[#3fd8b5] px-2 py-0.5 text-[10px] font-bold tracking-[0.14em] text-[#06130f] uppercase">Public</span>
+          <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-[#3fd8b5] px-2.5 py-0.5 text-[10px] font-bold tracking-[0.14em] text-[#06130f] uppercase">Public</span>
         )}
       </div>
       {editing ? (
@@ -450,7 +450,7 @@ function LineupCard({
           </button>
           <details className="relative shrink-0">
             <summary className="grid size-9 cursor-pointer list-none place-items-center text-xl leading-none text-[#8f98a5] hover:text-white" aria-label="More options">⋯</summary>
-            <div className="pop absolute right-0 bottom-10 z-10 w-44 origin-bottom-right border border-white/10 bg-[#121823] py-1 text-sm shadow-xl">
+            <div className="glass glass-thick pop-menu absolute right-0 bottom-10 z-10 w-48 origin-bottom-right overflow-hidden p-1.5 text-sm">
               {([
                 ['Edit', () => setEditing(true)],
                 [row.is_public ? 'Make private' : 'Share to Global', () => onSave({ is_public: !row.is_public })],
@@ -464,12 +464,12 @@ function LineupCard({
                     (event.currentTarget.closest('details') as HTMLDetailsElement).open = false;
                     action();
                   }}
-                  className="block w-full cursor-pointer px-3 py-2 text-left text-[#d5dae0] hover:bg-white/5"
+                  className="block w-full cursor-pointer rounded-2xl px-3 py-2 text-left text-[#d5dae0] hover:bg-white/5"
                 >
                   {text}
                 </button>
               ))}
-              <button type="button" onClick={onDelete} className="block w-full cursor-pointer px-3 py-2 text-left text-[#ff6b77] hover:bg-white/5">Delete</button>
+              <button type="button" onClick={onDelete} className="block w-full cursor-pointer rounded-2xl px-3 py-2 text-left text-[#ff6b77] hover:bg-white/5">Delete</button>
             </div>
           </details>
         </div>
@@ -481,7 +481,7 @@ function LineupCard({
 function ShareToggle({ defaultChecked = false }: { defaultChecked?: boolean }) {
   return (
     <label className="flex cursor-pointer items-start gap-3 border border-white/10 bg-white/[0.02] p-3">
-      <input type="checkbox" name="public" defaultChecked={defaultChecked} className="mt-1 size-4 accent-[#ff4655]" />
+      <input type="checkbox" name="public" defaultChecked={defaultChecked} className="switch mt-0.5" />
       <span>
         <span className="block text-sm font-semibold text-[#eef0f3]">Share to Global</span>
         <span className="block text-xs leading-5 text-[#7c8592]">Anyone can find it in Global, with your display name. You can make it private again any time.</span>
@@ -618,9 +618,9 @@ function AddLineup({
       </div>
       <div>
         <span className={label}>Type</span>
-        <div className="mt-2 inline-flex border border-white/10" role="group" aria-label="Lineup type">
+        <div className="segment glass mt-2" data-lens="" role="group" aria-label="Lineup type">
           {(['video', 'photos'] as const).map((value) => (
-            <button key={value} type="button" disabled={busy} aria-pressed={kind === value} onClick={() => { setKind(value); setFiles([]); setError(''); }} className={`cursor-pointer px-5 py-2.5 text-sm font-semibold ${kind === value ? 'bg-[#d6293a] text-white' : 'text-[#a3acb8] hover:text-white'}`}>
+            <button key={value} type="button" disabled={busy} aria-pressed={kind === value} onClick={() => { setKind(value); setFiles([]); setError(''); }}>
               {value === 'video' ? 'Video' : 'Photos'}
             </button>
           ))}

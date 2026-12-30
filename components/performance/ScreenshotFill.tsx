@@ -108,7 +108,7 @@ export function ScreenshotFill({ onFill }: { onFill: (values: MatchFill) => void
   }
 
   return (
-    <div className="border border-dashed border-white/15 bg-white/[0.02] p-4">
+    <div className="soft border border-dashed border-white/15 bg-white/[0.02] p-4">
       <label className="flex cursor-pointer flex-wrap items-center justify-between gap-3">
         <span>
           <span className="block font-semibold text-[#eef0f3]">Fill from a screenshot</span>

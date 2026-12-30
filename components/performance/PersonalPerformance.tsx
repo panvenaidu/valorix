@@ -231,7 +231,7 @@ export function PersonalPerformance() {
           <p className="mt-3.5 max-w-xl leading-relaxed text-[#8f98a5]">
             Log each match and watch your win rate, K/D and form take shape.
           </p>
-          <p className="mt-4 inline-flex flex-wrap items-center gap-x-3 gap-y-1 border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-[#a9b1bd]">
+          <p className="mt-4 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-[#a9b1bd]">
             <span className={`size-2 rounded-full ${cloud ? 'bg-[#3fd8b5]' : 'bg-[#f6b545]'}`} aria-hidden="true" />
             {cloud ? (
               <>Saved to your account{cloudBusy ? ' · syncing…' : ''}</>

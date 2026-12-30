@@ -14,7 +14,7 @@ function countUp(element: HTMLElement) {
   if (!(text instanceof Text) || !Number.isFinite(target) || target <= 0) return;
   const start = performance.now();
   const step = (now: number) => {
-    const done = Math.min(1, (now - start) / 900);
+    const done = Math.min(1, Math.max(0, now - start) / 900);
     text.nodeValue = String(Math.round(target * (1 - (1 - done) ** 4)));
     if (done < 1) requestAnimationFrame(step);
   };
