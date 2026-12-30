@@ -67,7 +67,6 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: 'var(--card)',
   width: 'device-width',
   initialScale: 1,
 };
@@ -80,7 +79,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
-      <body className="bg-bg-primary text-ink flex min-h-screen flex-col font-sans antialiased">
+      <body className="flex min-h-screen flex-col">
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <ThemeBar />
         <Backdrop />
         {children}
         <Motion />

@@ -23,6 +23,8 @@
   --role-controller: #6645d6;
   --role-sentinel: #0a7260;
   --art-shadow: rgba(0, 0, 0, 0.26);
+  /* Guns are painted light grey for a dark page. This gives them back their weight on white. */
+  --steel: brightness(0.78) contrast(1.32);
 
   --glass: rgba(255, 255, 255, 0.68);
   --glass-solid: #fbfbfd;
@@ -67,6 +69,7 @@
 
 [data-theme='dark'],
 .tone-dark {
+  --steel: brightness(1);
   --role-duelist: #ff6b74;
   --role-initiator: #f6b545;
   --role-controller: #ab95ff;
