@@ -436,11 +436,15 @@ function radar(word?: string): Scene {
         const a = (i / 12) * TAU;
         line(c, x + Math.cos(a) * r * 0.05, cy + Math.sin(a) * r * 0.05, x + Math.cos(a) * r, cy + Math.sin(a) * r, CREAM, 0.05);
       }
-      for (let i = 0; i < 30; i++) {
-        c.fillStyle = `rgba(${AMBER},${0.13 * (1 - i / 30) ** 1.6})`;
+      if (c.createConicGradient) {
+        const beam = c.createConicGradient(angle - 1, x, cy);
+        beam.addColorStop(0, `rgba(${AMBER},0)`);
+        beam.addColorStop(1 / TAU, `rgba(${AMBER},0.2)`);
+        beam.addColorStop(1 / TAU + 0.001, `rgba(${AMBER},0)`);
+        c.fillStyle = beam;
         c.beginPath();
         c.moveTo(x, cy);
-        c.arc(x, cy, r, angle - (i + 1) * 0.032, angle - i * 0.032);
+        c.arc(x, cy, r, angle - 1, angle);
         c.fill();
       }
       line(c, x, cy, x + Math.cos(angle) * r, cy + Math.sin(angle) * r, AMBER, 0.65, 1.6);
