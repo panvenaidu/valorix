@@ -6,7 +6,7 @@
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  height: clamp(640px, 100svh, 1060px);
+  height: clamp(640px, 100svh, 1240px);
   overflow: clip;
 }
 .heroCopy {
@@ -27,6 +27,11 @@
   z-index: 1;
   flex: 1;
   pointer-events: none;
+  /* The cast fades into the page instead of ending on a hard line. */
+  -webkit-mask: linear-gradient(#000 74%, transparent);
+  mask: linear-gradient(#000 74%, transparent);
+  /* Room for art and shadows that reach past the sides. */
+  overflow: visible;
 }
 .cast img {
   position: absolute;
@@ -36,15 +41,15 @@
 }
 .castLead {
   top: 0;
-  width: min(980px, 118svh);
-  margin-left: calc(min(980px, 118svh) / -2);
+  width: min(1180px, 118svh);
+  margin-left: calc(min(1180px, 118svh) / -2);
   transform: translate3d(0, calc(var(--q) * -5%), 0) scale(calc(1 + var(--q) * 0.1));
 }
 .castLeft,
 .castRight {
   top: 7%;
-  width: min(760px, 90svh);
-  margin-left: calc(min(760px, 90svh) / -2);
+  width: min(900px, 90svh);
+  margin-left: calc(min(900px, 90svh) / -2);
 }
 .castLeft {
   transform: translate3d(calc(clamp(-430px, -31vw, -150px) - var(--q) * 90px), calc(var(--q) * 6%), 0);
