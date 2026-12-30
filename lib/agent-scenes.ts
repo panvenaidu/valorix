@@ -284,9 +284,13 @@ let programs = new Map<SceneName, { program: WebGLProgram; ready?: Ready | null 
 let frame = 0;
 let last = 0;
 let slow = 0;
+let turn = 0;
 /** Pixels per CSS pixel and frames a second, lowered step by step on devices that can't keep up. The last one is a still picture. */
 const LEVELS = [[2, 30], [1.5, 30], [1, 30], [1, 15], [1, 0]] as const;
-let level = 0;
+/** The first few pictures are small and come one a frame, to learn what this device can do before asking for more. */
+const TRIAL = 2;
+let level = TRIAL;
+let costs: number[] | null = [];
 
 function start(): WebGL2RenderingContext | null {
   if (gl !== undefined) return gl;
@@ -331,14 +335,24 @@ function program(scene: SceneName): Ready | null {
   return (entry.ready = { program: entry.program, at });
 }
 
+/** True when pictures stand still: people who asked for less motion, or a device that can't keep up. */
+const resting = () => Boolean(still?.matches) || !LEVELS[level]![1];
+
 function draw(card: Card, now: number): boolean {
   const ready = program(card.scene);
-  if (!ready || !gl) return programs.get(card.scene)?.ready === null;
+  if (!ready || !gl) {
+    // One that can't run here keeps its plain colour.
+    card.drawn = programs.get(card.scene)?.ready === null;
+    return card.drawn;
+  }
   const { canvas, pen, colors } = card;
   const scale = Math.min(window.devicePixelRatio || 1, LEVELS[level]![0]);
   const w = Math.round(canvas.clientWidth * scale);
   const h = Math.round(canvas.clientHeight * scale);
   if (!w || !h) return true;
+  // A still picture that is already there needs no second coat.
+  if (card.drawn && canvas.width === w && canvas.height === h && resting()) return true;
+  const began = performance.now();
   if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
   const board = gl.canvas as HTMLCanvasElement;
   if (board.width < w) board.width = w;
@@ -352,6 +366,7 @@ function draw(card: Card, now: number): boolean {
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   // GL counts up from the bottom, the 2D canvas down from the top.
   pen.drawImage(board, 0, board.height - h, w, h, 0, 0, w, h);
+  costs?.push(performance.now() - began);
   if (!card.drawn) {
     card.drawn = true;
     canvas.dataset.on = '';
@@ -359,12 +374,35 @@ function draw(card: Card, now: number): boolean {
   return true;
 }
 
+/** Picks the quality from the trial: full where it is cheap, a still where painting would hold up taps and scrolling. */
+function judge() {
+  if (!costs || costs.length < 4) return;
+  // The quickest one counts, since the first ones also pay for setting up.
+  const round = Math.min(...costs) * cards.size;
+  level = round > 60 ? LEVELS.length - 1 : round > 33 ? 3 : 0;
+  costs = null;
+}
+
 function tick(now: number) {
   frame = 0;
   if (!cards.size || !gl || gl.isContextLost()) return;
+  const all = [...cards.values()];
+  const waiting = all.filter((card) => !card.drawn);
+  if (costs && still?.matches) {
+    costs = null;
+    level = 0;
+  }
+  // During the trial, and wherever pictures stand still, one card a frame keeps every frame short.
+  if (costs || (waiting.length && resting())) {
+    const next = waiting.find((card) => draw(card, now) && card.drawn);
+    if (!next && !waiting.length) draw(all[turn++ % all.length]!, now);
+    judge();
+    last = now;
+    return wake();
+  }
   const gap = now - last;
   const wanted = 1000 / (LEVELS[level]![1] || 60);
-  const moving = !still?.matches && LEVELS[level]![1] > 0;
+  const moving = !resting();
   if (moving && gap < wanted - 6) return wake();
   // A run of late frames means the device is struggling, so paint a little less.
   slow = Math.max(0, slow + (gap > wanted * 1.7 && gap < 400 ? 2 : -1));
