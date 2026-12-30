@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { CatalogFrame } from '@/components/catalog/CatalogFrame';
 import { Landing } from '@/components/landing/Landing';
+import { Welcome } from '@/components/welcome/Welcome';
 import { cleanAgents, isStandardMap, type Agent, type GameMap } from '@/lib/game';
 import { listValorantCatalog } from '@/services/valorant';
 
@@ -14,12 +15,15 @@ export default async function Home() {
     listValorantCatalog<{ uuid: string }>('weapons'),
   ]);
   return (
-    <CatalogFrame wide>
-      <Landing
-        agents={agents.status === 'fulfilled' ? cleanAgents(agents.value.data) : []}
-        maps={maps.status === 'fulfilled' ? maps.value.data.filter(isStandardMap) : []}
-        weaponCount={weapons.status === 'fulfilled' ? weapons.value.data.length : 0}
-      />
-    </CatalogFrame>
+    <>
+      <Welcome />
+      <CatalogFrame wide>
+        <Landing
+          agents={agents.status === 'fulfilled' ? cleanAgents(agents.value.data) : []}
+          maps={maps.status === 'fulfilled' ? maps.value.data.filter(isStandardMap) : []}
+          weaponCount={weapons.status === 'fulfilled' ? weapons.value.data.length : 0}
+        />
+      </CatalogFrame>
+    </>
   );
 }
