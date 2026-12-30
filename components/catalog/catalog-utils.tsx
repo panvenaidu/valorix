@@ -20,6 +20,15 @@ export function localizedString(value: unknown, language: string): string | unde
   return typeof first === 'string' ? first : undefined;
 }
 
+/** "Purchase {Num} {Num}|plural(one=Shield,other=Shields)" is the game's own template for "Purchase Shields". */
+function tidyDirective(text: string) {
+  return text
+    .replace(/\{\w+\}\|plural\([^)]*other=([^),]+)[^)]*\)/gi, '$1')
+    .replace(/\{\w+\}/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 export function recordName(value: unknown, language: string): string {
   if (value && typeof value === 'object') {
     const record = value as Record<string, unknown>;
@@ -36,7 +45,7 @@ export function recordName(value: unknown, language: string): string {
       'editionName',
     ]) {
       const result = localizedString(record[key], language);
-      if (result) return result;
+      if (result) return key === 'directive' ? tidyDirective(result) : result;
     }
     const asset = record.assetObjectName;
     if (typeof asset === 'string') {
@@ -49,7 +58,9 @@ export function recordName(value: unknown, language: string): string {
       const leaf = parts
         .at(-1)
         ?.replace(/\.[a-z0-9]+$/i, '')
+        .replace(/_?(?:Primary|Data)Asset(?:V\d+)?$/i, '')
         .replace(/[-_]+/g, ' ')
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
         .trim();
       if (leaf && !/^[0-9a-f-]{16,}$/i.test(leaf))
         return leaf.replace(/\b\w/g, (letter) => letter.toUpperCase());
@@ -169,7 +180,8 @@ export function dateRange(start: unknown, end: unknown): string | undefined {
   };
   const from = read(start);
   const to = read(end);
-  if (from && to && to > from) return DAY.formatRange(from, to);
+  // Servers and browsers put different thin spaces around the dash, so they are all made plain.
+  if (from && to && to > from) return DAY.formatRange(from, to).replace(/\s*[–-]\s*/g, ' – ');
   if (from) return `From ${DAY.format(from)}`;
   if (to) return `Until ${DAY.format(to)}`;
   return undefined;
