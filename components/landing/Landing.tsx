@@ -49,7 +49,7 @@ export function Landing({ agents, maps, weaponCount }: { agents: Agent[]; maps: 
               <span className="hero-line"><span>Play smarter.</span></span>{' '}
               <span className="hero-line"><span><span className="text-[#ff4655]">Track</span> everything.</span></span>
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-[#a3acb8]">
+            <p className="hero-lead mt-6 max-w-xl text-lg leading-8 text-[#a3acb8]">
               Every agent, map and gun explained. Save your own lineups, plan comps with your squad and log your matches. Free, with everything saved to your account.
             </p>
             <div className="mt-8">

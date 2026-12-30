@@ -109,6 +109,8 @@ main h1.display {
   main h1.hero-title::after { content: none; }
   .hero-line > span { animation: hero-line 0.75s var(--m-out) 0.05s backwards; }
   .hero-line:nth-child(2) > span { animation-delay: 0.14s; }
+  /* Slides without fading, so the main text is readable from the first frame. */
+  .stagger > .hero-lead { animation-name: slide-up; }
 
   [data-show='wait'] { opacity: 0; animation: none !important; }
   [data-show='in']:not(h2) { animation: reveal 0.62s var(--m-out) calc(var(--n, 0) * 55ms) backwards !important; }
@@ -163,6 +165,7 @@ main h1.display {
 @keyframes slash-b { from { transform: translate3d(-1400%, 0, 0) skewX(-18deg); } to { transform: translate3d(4200%, 0, 0) skewX(-18deg); } }
 @keyframes uncover { from { clip-path: inset(-12% 100% -12% 0); } to { clip-path: inset(-12% 0 -12% 0); } }
 @keyframes uncover-edge { from { left: 0; opacity: 1; transform: translateX(-100%); } 85% { opacity: 1; } to { left: 100%; opacity: 0; transform: translateX(-100%); } }
+@keyframes slide-up { from { transform: translate3d(0, 28px, 0); } to { transform: none; } }
 @keyframes hero-line { from { transform: translate3d(0, 112%, 0) skewY(5deg); } to { transform: none; } }
 @keyframes reveal { from { opacity: 0; transform: translate3d(0, 38px, 0) scale(0.97); } to { opacity: 1; transform: none; } }
 @keyframes draw-x { from { transform: scaleX(0); } to { transform: none; } }
