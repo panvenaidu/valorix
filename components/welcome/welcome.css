@@ -48,6 +48,7 @@
   min-height: 100%;
   padding: 20px;
   text-align: center;
+  outline: none;
 }
 .wl-word {
   display: flex;

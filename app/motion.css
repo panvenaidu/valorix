@@ -50,7 +50,7 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.16), transparent 70%);
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--glass-light), var(--shine)), transparent 70%);
   opacity: 0;
   pointer-events: none;
 }

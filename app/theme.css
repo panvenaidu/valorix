@@ -28,12 +28,13 @@
 
   --glass: rgba(255, 255, 255, 0.68);
   --glass-solid: #fbfbfd;
-  --glass-clear: rgba(255, 255, 255, 0.5);
+  --glass-clear: rgba(226, 226, 232, 0.62);
   --glass-line: rgba(0, 0, 0, 0.09);
   --glass-top: rgba(255, 255, 255, 0.95);
   --glass-press: rgba(0, 0, 0, 0.06);
   --glass-drop: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -12px rgba(0, 0, 0, 0.18);
   --glass-light: 255, 255, 255;
+  --shine: 0.3;
   --veil: rgba(232, 232, 237, 0.6);
 
   /* The moving background: ground, the two lights and the line colour, as red, green, blue. */
@@ -82,6 +83,7 @@
   --glass-press: rgba(255, 255, 255, 0.1);
   --glass-drop: 0 14px 34px -14px rgba(0, 0, 0, 0.7);
   --glass-light: 255, 255, 255;
+  --shine: 0.08;
   --veil: rgba(0, 0, 0, 0.55);
 }
 

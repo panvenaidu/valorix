@@ -16,7 +16,7 @@ export function Welcome() {
     <>
       <dialog id="welcome" aria-labelledby="welcome-title" suppressHydrationWarning>
         <div className="wl-glass" aria-hidden="true"><i /><i /></div>
-        <div className="wl-body">
+        <div className="wl-body" tabIndex={-1} autoFocus>
           <div className="my-auto flex w-full max-w-[560px] flex-col items-center py-6">
             <h2 id="welcome-title" className="wl-word wordmark" aria-label="Valorix">
               {WORD.map((letter, i) => (
@@ -36,7 +36,7 @@ export function Welcome() {
               Once Riot approves, you&apos;ll log in directly with your official Riot account. Easy to use.
             </p>
             <form method="dialog" className="wl-in mt-8" style={{ ['--i' as string]: 4 }}>
-              <button type="submit" autoFocus className="btn btn-primary">Check out what we&apos;ve built so far</button>
+              <button type="submit" className="btn btn-primary">Check out what we&apos;ve built so far</button>
             </form>
           </div>
           <p className="t-fine pb-2">Valorix isn&apos;t endorsed by Riot Games.</p>

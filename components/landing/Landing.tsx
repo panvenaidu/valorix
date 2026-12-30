@@ -75,7 +75,7 @@ export function Landing({ agents, maps, weaponCount, gun, bundles }: { agents: A
           </div>
         )}
         {lead && (
-          <Link href={`/catalog/agents/${lead.uuid}`} className={`glass gel ${styles.today}`}>
+          <Link href={`/catalog/agents/${lead.uuid}`} className={`glass glass-thick gel ${styles.today}`}>
             <span className="text-ink-2">Agent of the day</span> <span className="font-semibold">{lead.displayName}</span>
           </Link>
         )}
